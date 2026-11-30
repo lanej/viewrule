@@ -135,10 +135,14 @@ compositionRoot.addEventListener("click", (event) => {
     output.textContent = `${count} active filter${count === 1 ? "" : "s"}`;
     if (action === "remove")
       /** @type {HTMLButtonElement} */ (
-        sample.querySelector(".scope-filter:not([hidden]), [data-scope-action='restore']")
+        sample.querySelector(
+          ".scope-filter:not([hidden]), [data-scope-action='restore']",
+        )
       ).focus();
   } else if (action === "range") {
-    for (const control of sample.querySelectorAll("[data-scope-action='range']"))
+    for (const control of sample.querySelectorAll(
+      "[data-scope-action='range']",
+    ))
       control.setAttribute("aria-pressed", String(control === button));
     output.textContent = `Selected range: ${button.textContent}`;
   } else {

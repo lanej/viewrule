@@ -2285,24 +2285,34 @@ test(
           const filters = page.locator(
             '[data-case="removable-filters"] .scope-good',
           );
-          await filters.getByRole("button", { name: "Remove carrier filter" }).click();
+          await filters
+            .getByRole("button", { name: "Remove carrier filter" })
+            .click();
           assert.equal(
             await filters.locator("[data-scope-output]").textContent(),
             "1 active filter",
           );
-          await filters.getByRole("button", { name: "Restore filters" }).click();
+          await filters
+            .getByRole("button", { name: "Restore filters" })
+            .click();
           assert.equal(
             await filters.locator("[data-scope-output]").textContent(),
             "2 active filters",
           );
-          const ranges = page.locator('[data-case="selected-state"] .scope-good');
+          const ranges = page.locator(
+            '[data-case="selected-state"] .scope-good',
+          );
           await ranges.getByRole("button", { name: "30 days" }).click();
           assert.equal(
-            await ranges.getByRole("button", { name: "30 days" }).getAttribute("aria-pressed"),
+            await ranges
+              .getByRole("button", { name: "30 days" })
+              .getAttribute("aria-pressed"),
             "true",
           );
           assert.equal(
-            await ranges.getByRole("button", { name: "7 days" }).getAttribute("aria-pressed"),
+            await ranges
+              .getByRole("button", { name: "7 days" })
+              .getAttribute("aria-pressed"),
             "false",
           );
           await ranges.getByRole("button", { name: "7 days" }).click();
