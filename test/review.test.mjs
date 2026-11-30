@@ -2303,12 +2303,22 @@ test(
             looseParts[1],
             "The independent parts demonstrate the displaced state at the authored strip width",
           );
-          for (const part of [".scope-route-a-part", ".scope-route-b-part", ".scope-value"]) {
-            const colors = await annotations.locator(part).evaluateAll((nodes) =>
-              nodes.map((node) => globalThis.getComputedStyle(node).color),
-            );
+          for (const part of [
+            ".scope-route-a-part",
+            ".scope-route-b-part",
+            ".scope-value",
+          ]) {
+            const colors = await annotations
+              .locator(part)
+              .evaluateAll((nodes) =>
+                nodes.map((node) => globalThis.getComputedStyle(node).color),
+              );
             assert.equal(colors.length, 2);
-            assert.equal(colors[0], colors[1], "The color mapping is held constant");
+            assert.equal(
+              colors[0],
+              colors[1],
+              "The color mapping is held constant",
+            );
           }
           for (const example of await cases.all()) {
             const good = example.locator(".scope-good .scope-preview");
