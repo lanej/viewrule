@@ -4,6 +4,23 @@ import path from "node:path";
 import { pathToFileURL } from "node:url";
 import { chromium } from "playwright";
 
+// Compare the report overlay against the original PNG in page coordinates.
+function assertScaledBox(box, imageBox, rawBox, width, height, label) {
+  const scaleX = imageBox.width / width,
+    scaleY = imageBox.height / height;
+  const expected = {
+    x: imageBox.x + rawBox.x * scaleX,
+    y: imageBox.y + rawBox.y * scaleY,
+    width: rawBox.width * scaleX,
+    height: rawBox.height * scaleY,
+  };
+  for (const [dimension, value] of Object.entries(expected))
+    assert.ok(
+      Math.abs(box[dimension] - value) < 1,
+      `${label} ${dimension}: ${box[dimension]} vs ${value}`,
+    );
+}
+
 // The installed regression and focused source check share these exact assertions.
 export async function runCompositionScenario({
   cli,
@@ -115,6 +132,202 @@ export async function runCompositionScenario({
       assert.ok(chrome.valid && chrome.ratio < 0.45);
     }
   }
+  // The DR-021 gallery carries the same metadata on accepted and rejected
+  // treatments. The authored role policy and measured CSS are separate.
+  const semanticRules = JSON.parse(
+    await readFile(
+      path.join(exampleDirectory, "semantic-treatment-rules.json"),
+      "utf8",
+    ),
+  );
+  // A required target that vanished still needs an addressable finding.
+  semanticRules.push({
+    ...semanticRules[0],
+    id: "absent-semantic-target",
+    pages: ["semantic-missing"],
+    selector: ".missing-semantic-target",
+  });
+  await writeFile(rulesPath, JSON.stringify(semanticRules));
+  await writeFile(
+    path.join(project, "semantic-missing-checkpoint.mjs"),
+    `export default async function ({ page }) {
+      await page.evaluate(() => {
+        const carriers = document.querySelectorAll('.scope-good .scope-carrier');
+        carriers[0].removeAttribute('data-semantic-role');
+        carriers[1].setAttribute('data-treatment', 'unknown');
+        carriers[2].setAttribute('data-treatment', 'tinted-pill');
+        Object.assign(carriers[2].style, {
+          color: 'rgb(237, 191, 132)',
+          backgroundColor: 'rgb(73, 52, 38)',
+          borderRadius: '5px',
+          paddingLeft: '7px',
+          paddingRight: '7px'
+        });
+        document.querySelector('[data-case="compound-one-hue"] .scope-good .scope-value').style.display = 'none';
+      });
+    }`,
+  );
+  const semanticPath =
+    "/examples/composition.html?rule=DR-021&mode=semantic-treatment&quality=";
+  await writeFile(
+    path.join(project, ".ui-review/config.json"),
+    JSON.stringify({
+      ...compositionConfig,
+      accessibility: false,
+      pages: [
+        {
+          name: "semantic-good",
+          path: semanticPath + "good",
+          ready: "#composition-examples[data-ready]",
+        },
+        {
+          name: "semantic-bad",
+          path: semanticPath + "bad",
+          ready: "#composition-examples[data-ready]",
+        },
+        {
+          name: "semantic-missing",
+          path: semanticPath + "good",
+          ready: "#composition-examples[data-ready]",
+          checkpoints: [
+            {
+              name: "missing-declaration",
+              setup: "semantic-missing-checkpoint.mjs",
+            },
+          ],
+        },
+      ],
+      viewports: [compositionConfig.viewports[1]],
+    }),
+  );
+  const semanticCheck = await cli(["check"]);
+  assert.equal(
+    semanticCheck.code,
+    1,
+    semanticCheck.stderr || semanticCheck.stdout,
+  );
+  const semanticReportFile = JSON.parse(semanticCheck.stdout).report;
+  const semanticReport = JSON.parse(await readFile(semanticReportFile, "utf8"));
+  const semanticDirectory = path.join(
+    compositionEvidence,
+    "semantic-treatment-report",
+  );
+  await cp(path.dirname(semanticReportFile), semanticDirectory, {
+    recursive: true,
+  });
+  for (const capture of semanticReport.pages) {
+    const measurements = capture.metrics.semanticTreatments;
+    const evaluation = capture.metrics.evaluations.find(
+      (entry) => entry.rule === "composition-semantic-treatment",
+    );
+    assert.equal(
+      measurements.length,
+      capture.name === "semantic-missing" ? 7 : 6,
+    );
+    assert.equal(
+      new Set(measurements.map((entry) => entry.observationId)).size,
+      measurements.length,
+    );
+    const coverage = capture.designCoverage.find(
+      (entry) => entry.id === "DR-021",
+    );
+    assert.equal(coverage.enforcement, "review");
+    if (capture.name === "semantic-good") {
+      assert.deepEqual(capture.findings, []);
+      assert.equal(evaluation.status, "checked");
+      assert.ok(measurements.every((entry) => entry.passed && entry.permitted));
+      assert.equal(coverage.status, "checks-passed");
+    } else {
+      assert.ok(capture.findings.length);
+      assert.ok(
+        capture.findings.every(
+          (entry) =>
+            measurements.some(
+              (measurement) =>
+                measurement.observationId === entry.observationId &&
+                measurement.rule === entry.rule,
+            ) &&
+            entry.identity &&
+            entry.designRules.includes("DR-021"),
+        ),
+      );
+      assert.equal(coverage.status, "findings");
+      if (capture.name === "semantic-bad") {
+        assert.equal(evaluation.status, "checked");
+        assert.ok(
+          capture.findings.every((entry) => entry.outcome === "violation"),
+        );
+        assert.ok(
+          measurements.every(
+            (entry) => entry.permitted && entry.passed === false,
+          ),
+        );
+        assert.ok(
+          measurements.some((entry) =>
+            entry.styles.some(
+              (style) =>
+                style.property === "background-color" &&
+                !style.allowed.includes(style.actual),
+            ),
+          ),
+        );
+        assert.ok(
+          measurements
+            .find((entry) => entry.treatment === "compound-pill")
+            .styles.some(
+              (style) =>
+                style.element.includes("scope-key") &&
+                style.property === "color" &&
+                !style.allowed.includes(style.actual),
+            ),
+        );
+      } else {
+        assert.equal(evaluation.status, "unassessed");
+        assert.ok(
+          measurements.some(
+            (entry) => entry.role === null && entry.status === "unassessed",
+          ),
+        );
+        assert.ok(
+          measurements.some(
+            (entry) =>
+              entry.treatment === "unknown" && entry.status === "unassessed",
+          ),
+        );
+        const disallowed = measurements.find(
+          (entry) => entry.permitted === false,
+        );
+        assert.equal(disallowed.passed, false);
+        assert.ok(
+          disallowed.styles.every((style) =>
+            style.allowed.includes(style.actual),
+          ),
+          "Even correctly rendered styling must fail if the role forbids it",
+        );
+        const compound = measurements.find(
+          (entry) => entry.treatment === "compound-pill",
+        );
+        assert.ok(compound.parts.some((part) => part.matched === 0));
+        const compoundFindings = capture.findings.filter(
+          (entry) => entry.observationId === compound.observationId,
+        );
+        // The same owner has the wrong child count and a missing required part.
+        assert.deepEqual(
+          new Set(compoundFindings.map((entry) => entry.outcome)),
+          new Set(["violation", "unassessed"]),
+        );
+        assert.ok(
+          compoundFindings.every((entry) => entry.element === compound.element),
+        );
+        const absent = capture.findings.find(
+          (entry) => entry.rule === "absent-semantic-target",
+        );
+        assert.equal(absent.outcome, "unassessed");
+        assert.equal(absent.box, null);
+      }
+    }
+  }
+
   // Peer inference is advisory discovery, not an implicit rule. The rejected
   // form exposes a same-row control offset without any authored selector; the
   // accepted counterpart aligns the same three controls.
@@ -283,6 +496,287 @@ export async function runCompositionScenario({
     const page = await browser.newPage({
       viewport: { width: 848, height: 1000 },
     });
+    await page.goto(
+      pathToFileURL(path.join(semanticDirectory, "index.html")).href,
+    );
+    for (const [index, capture] of semanticReport.pages.entries()) {
+      const figure = page.locator(".capture-figure").nth(index);
+      const section = figure.locator("xpath=ancestor::section[1]");
+      const rows = section.locator(".semantic-finding");
+      const markers = figure.locator(".semantic-marker");
+      const evidence = await rows.evaluateAll((elements) =>
+        elements.map((el) => ({
+          identity: el.getAttribute("data-finding-id"),
+          observationId: el.getAttribute("data-observation-id"),
+          outcome: el.getAttribute("data-outcome"),
+          text: el.textContent,
+        })),
+      );
+      assert.deepEqual(
+        evidence.map((row) => row.identity).sort(),
+        capture.findings.map((finding) => finding.identity).sort(),
+      );
+      for (const row of evidence) {
+        const finding = capture.findings.find(
+          (entry) => entry.identity === row.identity,
+        );
+        assert.equal(row.observationId, finding.observationId);
+        assert.equal(row.outcome, finding.outcome);
+        if (finding.actual?.property && finding.actual.value) {
+          for (const value of [
+            finding.actual.property,
+            finding.actual.value,
+            ...finding.expected,
+          ])
+            assert.ok(
+              row.text.includes(value),
+              `Missing ${value} in ${row.identity}`,
+            );
+        }
+      }
+      if (!capture.findings.length) {
+        assert.equal(await section.locator(".semantic-index-row").count(), 0);
+        assert.equal(await markers.count(), 0);
+        assert.equal(
+          await figure.locator(".semantic-overlay-toggle").count(),
+          0,
+        );
+        continue;
+      }
+      const indexRows = section.locator(".semantic-index-row");
+      assert.equal(
+        await indexRows.count(),
+        await section.locator(".semantic-target").count(),
+      );
+      assert.equal(
+        await section.locator(".semantic-index-row code").count(),
+        0,
+        "Raw selectors belong in the expanded evidence",
+      );
+      for (const row of await indexRows.all()) {
+        const group = row.locator("xpath=parent::details");
+        const count = Number(
+          await row
+            .locator(".semantic-index-count")
+            .evaluate((el) => el.lastChild.textContent.trim()),
+        );
+        assert.equal(count, await group.locator(".semantic-finding").count());
+        const id = await row
+          .locator(".semantic-index-mark strong")
+          .textContent();
+        const matching = capture.findings.filter(
+          (finding) => finding.observationId === id,
+        );
+        const label = await row
+          .locator(".semantic-index-element")
+          .textContent();
+        assert.ok(matching.length);
+        if (matching.some((finding) => finding.targetLabel))
+          assert.ok(
+            matching.some(
+              (finding) =>
+                finding.targetLabel && label.includes(finding.targetLabel),
+            ),
+          );
+      }
+      if (capture.name === "semantic-bad") {
+        assert.equal(
+          await section.locator(".semantic-index-outcome").count(),
+          0,
+          "Uniform violations share one heading",
+        );
+        assert.equal(
+          await section
+            .locator(".semantic-index-head > :last-child")
+            .textContent(),
+          "Violations",
+        );
+        assert.equal(await indexRows.count(), 6);
+        const labels = await section
+          .locator(".semantic-index-element")
+          .allTextContents();
+        assert.deepEqual(
+          labels.map((label) => label.trim()),
+          ["Alder", "Birch", "Delayed", "Cedar", "At risk", "Risk"],
+        );
+      } else {
+        assert.equal(
+          await section.locator(".semantic-index-outcome").count(),
+          await indexRows.count(),
+        );
+        assert.ok(
+          await section.locator(".semantic-index-element small").count(),
+        );
+      }
+      const image = figure.locator("img");
+      const dimensions = await image.evaluate(async (el) => {
+        if (!(el instanceof globalThis.HTMLImageElement))
+          throw new Error("Missing capture");
+        await el.decode();
+        return { width: el.naturalWidth, height: el.naturalHeight };
+      });
+      const imageBox = await image.boundingBox();
+      const marked = [];
+      for (const marker of await markers.all()) {
+        const href = await marker.locator("a").getAttribute("href");
+        const target = page.locator(`.semantic-target[id="${href.slice(1)}"]`);
+        assert.equal(await target.count(), 1);
+        const ids = await target
+          .locator(".semantic-finding")
+          .evaluateAll((elements) =>
+            elements.map((el) => el.getAttribute("data-finding-id")),
+          );
+        assert.ok(ids.length > 0);
+        marked.push(...ids);
+        const findings = ids.map((id) =>
+          capture.findings.find((entry) => entry.identity === id),
+        );
+        const [first] = findings;
+        assert.equal(
+          await marker.getAttribute("data-observation-id"),
+          first.observationId,
+        );
+        for (const finding of findings) {
+          assert.equal(finding.observationId, first.observationId);
+          assert.deepEqual(finding.box, first.box);
+        }
+        const outcomes = new Set(findings.map((finding) => finding.outcome));
+        assert.equal(
+          await marker.getAttribute("data-outcome"),
+          outcomes.size > 1 ? "mixed" : first.outcome,
+        );
+        assertScaledBox(
+          await marker.boundingBox(),
+          imageBox,
+          first.box,
+          dimensions.width,
+          dimensions.height,
+          first.identity,
+        );
+      }
+      assert.deepEqual(
+        marked.sort(),
+        capture.findings
+          .filter((entry) => entry.box)
+          .map((entry) => entry.identity)
+          .sort(),
+      );
+      // Multiple style failures on one target use one outline; the same class on
+      // different rows and a failing compound child each retain their own bounds.
+      if (capture.name === "semantic-bad") {
+        assert.ok((await markers.count()) < marked.length);
+        const child = capture.findings.find((f) =>
+          f.element.includes("scope-key"),
+        );
+        assert.notDeepEqual(
+          child.box,
+          capture.metrics.semanticTreatments.find(
+            (m) => m.observationId === child.observationId,
+          ).box,
+        );
+      }
+      await figure.screenshot({
+        path: path.join(compositionEvidence, `${capture.name}-overlay.png`),
+      });
+      const badge =
+        capture.name === "semantic-bad"
+          ? markers
+              .locator('xpath=self::*[@data-observation-id="T6"]')
+              .locator("a")
+          : figure.locator('.semantic-marker[data-outcome="mixed"] a');
+      const targetId = (await badge.getAttribute("href")).slice(1);
+      const target = section.locator(`[id="${targetId}"]`);
+      const inspector = page.locator("#annotation-inspector");
+      await badge.hover();
+      await inspector.waitFor({ state: "visible" });
+      assert.equal(await badge.getAttribute("aria-expanded"), "true");
+      assert.equal(await inspector.getAttribute("data-pinned"), "false");
+      assert.equal(
+        await inspector.getAttribute("data-anchor"),
+        await badge.getAttribute("id"),
+      );
+      const indexed = await target
+        .locator(".semantic-finding")
+        .evaluateAll((elements) =>
+          elements.map((el) => ({
+            identity: el.getAttribute("data-finding-id"),
+            observationId: el.getAttribute("data-observation-id"),
+            outcome: el.getAttribute("data-outcome"),
+            values: [...el.querySelectorAll("td")]
+              .slice(1)
+              .map((cell) => cell.textContent.trim()),
+          })),
+        );
+      const local = await inspector
+        .locator(".annotation-finding")
+        .evaluateAll((elements) =>
+          elements.map((el) => ({
+            identity: el.getAttribute("data-finding-id"),
+            observationId: el.getAttribute("data-observation-id"),
+            outcome: el.getAttribute("data-outcome"),
+            values: [...el.querySelectorAll("dd")].map((cell) =>
+              cell.textContent.trim(),
+            ),
+          })),
+        );
+      assert.deepEqual(
+        local,
+        indexed,
+        "Local panel and finding index retain the same evidence",
+      );
+      const bounds = await inspector.boundingBox();
+      const viewport = page.viewportSize();
+      assert.ok(
+        bounds.x >= 0 &&
+          bounds.y >= 0 &&
+          bounds.x + bounds.width <= viewport.width &&
+          bounds.y + bounds.height <= viewport.height,
+      );
+      const beforeURL = page.url();
+      const beforeScroll = await page.evaluate(() => globalThis.scrollY);
+      await badge.click();
+      assert.equal(await inspector.getAttribute("data-pinned"), "true");
+      assert.equal(
+        page.url(),
+        beforeURL,
+        "Inspecting locally must not navigate",
+      );
+      assert.equal(await page.evaluate(() => globalThis.scrollY), beforeScroll);
+      await page.mouse.move(2, 2);
+      assert.ok(await inspector.isVisible(), "Pinned evidence stays open");
+      await page.keyboard.press("Escape");
+      await inspector.waitFor({ state: "hidden" });
+      assert.equal(await badge.getAttribute("aria-expanded"), "false");
+      assert.ok(
+        await badge.evaluate((el) => el === globalThis.document.activeElement),
+      );
+      await badge.press("Enter");
+      assert.equal(await inspector.getAttribute("data-pinned"), "true");
+      await inspector.getByRole("link", { name: "View in findings" }).click();
+      assert.ok(
+        await target.isVisible(),
+        "Explicit index navigation remains available",
+      );
+      assert.equal(new URL(page.url()).hash.slice(1), targetId);
+      await target.getByRole("link", { name: "Locate in capture" }).click();
+      assert.equal(
+        new URL(page.url()).hash.slice(1),
+        await badge.getAttribute("id"),
+      );
+      await badge.hover();
+      await inspector.waitFor({ state: "visible" });
+      await figure.locator(".semantic-overlay-toggle").uncheck();
+      assert.equal(await inspector.isVisible(), false);
+      assert.equal(
+        await figure.locator(".semantic-overlay-layer").isVisible(),
+        false,
+      );
+      assert.ok(await image.isVisible());
+      assert.equal(
+        await figure.locator(".capture-picture > a").getAttribute("href"),
+        capture.screenshot,
+      );
+    }
     for (const [reportFile, capture, index, prefix] of [
       [peerInferenceReportFile, peerInferenceReport.pages[1], 1, "peer"],
       [overflowReportFile, overflowCapture, 0, "peer-overflow"],
@@ -317,19 +811,14 @@ export async function runCompositionScenario({
           .locator(".peer-member-outline")
           .nth(member)
           .boundingBox();
-        const expected = candidate.controls[member].box;
-        /** @type {[string, number, number][]} */
-        const coordinates = [
-          ["x", box.x - imageBox.x, (expected.x / width) * imageBox.width],
-          ["y", box.y - imageBox.y, (expected.y / height) * imageBox.height],
-          ["width", box.width, (expected.width / width) * imageBox.width],
-          ["height", box.height, (expected.height / height) * imageBox.height],
-        ];
-        for (const [dimension, actual, target] of coordinates)
-          assert.ok(
-            Math.abs(actual - target) < 1,
-            `${prefix} member ${member} ${dimension}: ${actual} vs ${target}`,
-          );
+        assertScaledBox(
+          box,
+          imageBox,
+          candidate.controls[member].box,
+          width,
+          height,
+          `${prefix} member ${member}`,
+        );
       }
       const guide = await figure.locator(".peer-anchor-guide").boundingBox();
       assert.ok(

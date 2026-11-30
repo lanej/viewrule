@@ -1927,7 +1927,7 @@ test(
     const contextSchema = JSON.parse(
       (await cli(["schema", "--type", "context"])).stdout,
     );
-    assert.equal(contextSchema.properties.designRules.items.enum.length, 20);
+    assert.equal(contextSchema.properties.designRules.items.enum.length, 21);
     assert.deepEqual(
       contextSchema.properties.designRules.items.enum.slice(8, 16),
       additions,
@@ -2013,7 +2013,7 @@ test(
     const behaviorReport = JSON.parse(
       await readFile(JSON.parse(behaviorCheck.stdout).report, "utf8"),
     );
-    assert.equal(behaviorReport.designPolicy.rules.length, 20);
+    assert.equal(behaviorReport.designPolicy.rules.length, 21);
     for (const capture of behaviorReport.pages) {
       const findings = capture.findings.filter(
         (finding) => finding.rule !== "design-coverage",
@@ -2057,7 +2057,7 @@ test(
     }
     await writeFile(
       proposal,
-      JSON.stringify({ ...behaviorRules[0], designRules: ["DR-021"] }),
+      JSON.stringify({ ...behaviorRules[0], designRules: ["DR-022"] }),
     );
     assert.equal(
       (await cli(["add-rule", "--rule", proposal, "--dry-run"])).code,
@@ -2248,7 +2248,7 @@ test(
       }
 
       // Every canonical rule owns its examples and resolves links under /viewrule/.
-      for (let number = 1; number <= 20; number++) {
+      for (let number = 1; number <= 21; number++) {
         const id = `DR-${String(number).padStart(3, "0")}`;
         const url = `${baseURL}/viewrule/rules/${id.toLowerCase()}/`;
         await page.goto(url);
@@ -2272,8 +2272,102 @@ test(
             `${id} has a broken link: ${link}`,
           );
         }
-        assert.equal(await page.locator("#good .sample").count(), 1);
-        assert.equal(await page.locator("#bad .sample").count(), 1);
+        if (id === "DR-021") {
+          const cases = page.locator(".scope-case");
+          assert.equal(await cases.count(), 19);
+          assert.equal(await page.locator(".scope-spectrum > div").count(), 8);
+          assert.equal(await page.locator(".scope-decision").isVisible(), true);
+          const annotations = page.locator('[data-case="compound-two-hues"]');
+          const paired = annotations.locator(".scope-good .scope-route-pair");
+          assert.equal(await paired.count(), 2);
+          for (const route of await paired.all()) {
+            const bounds = await route
+              .locator(".scope-part")
+              .evaluateAll((parts) =>
+                parts.map((part) => part.getBoundingClientRect().top),
+              );
+            assert.equal(
+              bounds[0],
+              bounds[1],
+              "A compound annotation must keep both parts on the same line",
+            );
+          }
+          const looseParts = await annotations
+            .locator(".scope-bad .scope-route-pair:last-child .scope-part")
+            .evaluateAll((parts) =>
+              parts.map((part) => part.getBoundingClientRect().top),
+            );
+          assert.equal(looseParts.length, 2);
+          assert.notEqual(
+            looseParts[0],
+            looseParts[1],
+            "The independent parts demonstrate the displaced state at the authored strip width",
+          );
+          for (const part of [
+            ".scope-route-a-part",
+            ".scope-route-b-part",
+            ".scope-value",
+          ]) {
+            const colors = await annotations
+              .locator(part)
+              .evaluateAll((nodes) =>
+                nodes.map((node) => globalThis.getComputedStyle(node).color),
+              );
+            assert.equal(colors.length, 2);
+            assert.equal(
+              colors[0],
+              colors[1],
+              "The color mapping is held constant",
+            );
+          }
+          for (const example of await cases.all()) {
+            const good = example.locator(".scope-good .scope-preview");
+            const bad = example.locator(".scope-bad .scope-preview");
+            assert.equal(await good.textContent(), await bad.textContent());
+            assert.equal(await good.isVisible(), true);
+            assert.equal(await bad.isVisible(), true);
+          }
+          const filters = page.locator(
+            '[data-case="removable-filters"] .scope-good',
+          );
+          await filters
+            .getByRole("button", { name: "Remove carrier filter" })
+            .click();
+          assert.equal(
+            await filters.locator("[data-scope-output]").textContent(),
+            "1 active filter",
+          );
+          await filters
+            .getByRole("button", { name: "Restore filters" })
+            .click();
+          assert.equal(
+            await filters.locator("[data-scope-output]").textContent(),
+            "2 active filters",
+          );
+          const ranges = page.locator(
+            '[data-case="selected-state"] .scope-good',
+          );
+          await ranges.getByRole("button", { name: "30 days" }).click();
+          assert.equal(
+            await ranges
+              .getByRole("button", { name: "30 days" })
+              .getAttribute("aria-pressed"),
+            "true",
+          );
+          assert.equal(
+            await ranges
+              .getByRole("button", { name: "7 days" })
+              .getAttribute("aria-pressed"),
+            "false",
+          );
+          await ranges.getByRole("button", { name: "7 days" }).click();
+          await page.locator(".scope-gallery").screenshot({
+            path: path.join(compositionEvidence, "DR-021-pairs.png"),
+          });
+        } else {
+          assert.equal(await page.locator("#good .sample").count(), 1);
+          assert.equal(await page.locator("#bad .sample").count(), 1);
+        }
         if (number <= 8) {
           const before = await page.locator("#good .sample").innerHTML();
           await page.locator("#evidence-toggle").click();

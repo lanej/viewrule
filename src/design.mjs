@@ -36,6 +36,7 @@ const defaults = {
   "repeated-metric": ["DR-007", "DR-008"],
   "evidence-proximity": ["DR-006"],
   "mark-contrast": ["DR-007", "DR-016"],
+  "semantic-treatment": ["DR-021"],
   "max-height": ["DR-008"],
   "min-size": ["DR-007"],
   "min-font-size": ["DR-007"],
@@ -94,6 +95,8 @@ const advice = {
     "Reduce excess header or container height while preserving necessary controls and context.",
   "min-size":
     "Increase the control’s usable area while preserving readable text and separation. Review hit geometry and valid exceptions before treating the warning as an accessibility failure.",
+  "semantic-treatment":
+    "Restore the project-approved treatment on the declared role and its parts. Inspect the computed values; correct renderer metadata only when it is wrong. Do not relabel the role or weaken the contract to obtain a pass.",
   style: "Use the project's declared style values on the affected component.",
   "min-font-size":
     "Restore readable type, then reflow the content; do not shrink text to fit more items.",

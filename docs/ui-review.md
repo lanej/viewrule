@@ -219,6 +219,7 @@ optional components, not required evidence.
 | `min-font-size` | `min` | Minimum computed CSS font size of visible descendant DOM text; empty text scope fails |
 | `max-text-gap` | `items`, `max` | Maximum horizontal edge-to-edge distance between adjacent text bounds in each declared row, in CSS pixels; requires two text items sharing a reading band |
 | `style` | `property`, `allowed` | Approved computed CSS values (e.g., `font-size`, `["14px", "16px"]`) |
+| `semantic-treatment` | `roleAttribute`, `treatmentAttribute`, `roles`, `treatments` | Project-declared role-to-treatment permissions, verified computed CSS on the selected element and declared parts |
 | `attribute` | `attribute`, `allowed`, `designRules` | Allowed rendered DOM attribute values; declared metadata requires a renderer integration |
 | `consistent` | `keyAttribute`, `properties`, `attributes`; optional `acrossPages`, `compareSVG` | Same identity retains selected CSS/attribute values; opt in to inline SVG structure and cross-page comparisons. At least one property, attribute, or SVG comparison is required |
 | `comparison-set` | `keyAttribute`, `requiredKeys`, `minVisibleByViewport`, `preserveFrom`, `minFontSize` | Distinct visible identities, readable text, and preservation of comparisons on larger viewports |
@@ -276,7 +277,7 @@ are specified; populate it for a named critical set. All active count targets st
 need configuration. Neither text size nor text distance proves visual readability
 or semantic relevance; see [measurement limits](defaults.md#measurement-limits-and-evidence).
 
-Checks cite `DR-001` through `DR-020` using their type's default mapping or an
+Checks cite `DR-001` through `DR-021` using their type's default mapping or an
 explicit `designRules` array. `attribute` requires an explicit citation. Optional
 `requiredDesignRules` in project config makes missing executed evidence for the
 listed IDs an error in each configured page/viewport. This is a coverage
@@ -497,6 +498,123 @@ supporting content instead of rewarding the large map's bounding box. Use existi
 `max-height` for explicitly identified scalar displays; a new scalar-quality score
 would overstate what geometry can establish. Readable-type and map-size rules prevent
 compression from becoming smaller text or an unreadable geographic thumbnail.
+
+### Semantic treatment (DR-021)
+
+`semantic-treatment` is an opt-in check for a project-authored mapping from
+semantic roles to permitted presentation treatments. It does not infer roles,
+categorical meaning, salience, or the best treatment from a screenshot.
+
+Declare roles and treatments in rendered DOM attributes, select every element
+expected to carry those declarations (not just those that already have them),
+and define each permitted treatment using computed CSS values. For example:
+
+```html
+<span class="carrier" data-semantic-role="ordinary-category" data-treatment="text">
+  USPS
+</span>
+```
+
+```json
+{
+  "id": "carrier-treatment",
+  "type": "semantic-treatment",
+  "selector": ".carrier",
+  "roleAttribute": "data-semantic-role",
+  "treatmentAttribute": "data-treatment",
+  "roles": {
+    "ordinary-category": ["text"]
+  },
+  "treatments": {
+    "text": {
+      "self": {
+        "color": ["rgb(226, 232, 228)"],
+        "background-color": ["rgba(0, 0, 0, 0)"],
+        "background-image": ["none"],
+        "box-shadow": ["none"],
+        "border-radius": ["0px"],
+        "border-top-width": ["0px"],
+        "border-right-width": ["0px"],
+        "border-bottom-width": ["0px"],
+        "border-left-width": ["0px"],
+        "padding-left": ["0px"],
+        "padding-right": ["0px"]
+      }
+    }
+  },
+  "severity": "error",
+  "reason": "Carrier labels are ordinary categories in this exception queue."
+}
+```
+
+Each role maps to one or more allowed treatment names. Every treatment must
+have a nonempty `self` property map. Optional `parts` entries have a relative
+CSS `selector`, a nonempty `styles` map, and an optional exact positive
+`count`; at least one visible match is required. All matched parts must satisfy
+the declared computed properties. Use `:scope > .key` and `:scope > .value`
+for compound segments, for example, plus a count on `:scope > *` if additional
+segments are prohibited. Use separate scoped geometry checks or interaction
+assertions for actual wrapping, alignment, and actions.
+
+CSS values are exact, trimmed browser-computed strings (not CSS variable names,
+authored hex values, or token aliases). Explicitly specify the foreground,
+background, border, shadow, and other properties relevant to the treatment;
+unlisted properties are not tested. Use longhand properties where shorthand
+serialization is ambiguous. Scope theme-specific values to the appropriate
+capture or supply approved values. This check is for visible HTML boxes;
+boxless targets or parts with visible descendants, missing/unknown
+declarations, missing required parts, and unavailable computed values are
+unassessed with findings. A known but prohibited treatment, wrong part count,
+or unapproved computed property produces a finding. Required selectors without
+visible matches cannot establish coverage; optional absence is skipped.
+
+In the HTML report, turn on the color-scope marks to locate the element or
+compound segment that produced a finding. Follow its badge to compare the
+observed value with the configured expectation. Turn the marks off to inspect
+the original colors and boundaries. Several failed properties on one element
+can share a mark.
+
+In `report.json`, join each semantic `pages[].findings[]` entry to the same
+page's `metrics.semanticTreatments[]` entry by `observationId` (for example,
+`T1`). IDs restart for each capture. The observation records the role,
+treatment, permission, measured CSS, part counts, and aggregate status. The
+finding carries its own `identity`, `outcome`, `actual`, `expected`, and
+`box` in CSS pixels from the page origin. Use the finding's box to locate a
+failing child. A missing part can be reported at its measured container, and
+a missing root has no box. Unlocated findings remain in the report.
+
+Read `outcome` per finding. For example, the same compound token can have
+both a measured part-count violation and an unassessed missing segment.
+Passing the configured check establishes only that declared properties and
+roles agree for the selected targets. It does not inspect arbitrary ancestors,
+undeclared descendants, pseudo-elements, overlays, composited paint, or infer
+semantic truth from metadata. Declare relevant containers and segments
+explicitly; use `consistent`, contrast, and geometry checks independently.
+Never repair a failure by relabeling the role or weakening the authored contract
+to match incorrect styling. DR-021 remains a review rule.
+
+See the [three-pair calibration example](examples/composition.html?rule=DR-021&mode=semantic-treatment)
+and [its opt-in rules](examples/semantic-treatment-rules.json) for a role with
+multiple permitted treatments and a compound token with independently checked
+segments. The same declarations appear in both the passing and rejected
+variants; different CSS is what causes the rejected variant to fail.
+
+The report marks the recorded target or descendant box. Hover or focus a badge
+to inspect its observed and expected values adjacent to the capture; click or
+tap to pin the panel, and use Escape or Close to dismiss. The local panel reads
+the canonical finding group in the report, preserving each JSON identity and
+outcome. The full findings index and original capture remain available. Use
+View in findings for explicit navigation. Missing geometry is never invented;
+unlocated findings remain in the index.
+
+The index is secondary to the annotated capture (DR-006, DR-013, DR-021).
+It uses aligned columns for the mark, a bounded excerpt of the affected element's
+rendered text, declared role, treatment and finding count. A uniform outcome is
+stated once by the count heading; heterogeneous outcomes are labeled per row.
+Full selectors, raw declaration names and individual observed/expected values
+remain in the expanded evidence and JSON. A missing text excerpt is shown as
+unavailable, not inferred from a selector; an unlocated finding is explicit.
+The excerpt is descriptive context, not a finding identity or accessible name.
 
 ## Composition contracts
 

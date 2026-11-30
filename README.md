@@ -68,10 +68,10 @@ detail tiles alongside the overview so those details can be inspected.
 
 The goal is to turn an expectation such as **“show eight complete carrier rows on
 desktop”** into a repeatable check, while keeping judgment with the person using the
-interface. The [design policy](docs/design-rules.md) includes DR-001 through DR-020.
+interface. The [design policy](docs/design-rules.md) includes DR-001 through DR-021.
 The first eight draw on Tufte's work on comparison and graphical integrity; the
 next eight address state, continuity, action clarity, recovery, hierarchy, input
-access, content resilience, and semantic color. Four composition rules add
+access, content resilience, and semantic color. Four measured composition rules add
 declared-peer alignment, spacing rhythm, spatial economy, and balance. Each states
 what can be falsified computationally and what requires human judgment.
 These are our interpretations, not quotations, universal thresholds, or endorsements.

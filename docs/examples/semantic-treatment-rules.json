@@ -1,0 +1,99 @@
+[
+  {
+    "id": "composition-semantic-treatment",
+    "type": "semantic-treatment",
+    "selector": ".scope-case[data-case=\"table-categories\"] :is(.scope-carrier, .scope-status), .scope-case[data-case=\"tinted-warning\"] .scope-alert-token, .scope-case[data-case=\"compound-one-hue\"] .scope-joined",
+    "roleAttribute": "data-semantic-role",
+    "treatmentAttribute": "data-treatment",
+    "roles": {
+      "ordinary-category": ["text"],
+      "exceptional-state": ["colored-text", "tinted-pill"],
+      "risk-assessment": ["compound-pill"]
+    },
+    "treatments": {
+      "text": {
+        "self": {
+          "color": ["rgb(226, 232, 228)"],
+          "background-color": ["rgba(0, 0, 0, 0)"],
+          "background-image": ["none"],
+          "box-shadow": ["none"],
+          "border-top-width": ["0px"],
+          "border-right-width": ["0px"],
+          "border-bottom-width": ["0px"],
+          "border-left-width": ["0px"],
+          "border-radius": ["0px"],
+          "padding-left": ["0px"],
+          "padding-right": ["0px"]
+        }
+      },
+      "colored-text": {
+        "self": {
+          "color": ["rgb(237, 191, 132)"],
+          "background-color": ["rgba(0, 0, 0, 0)"],
+          "background-image": ["none"],
+          "box-shadow": ["none"],
+          "border-top-width": ["0px"],
+          "border-right-width": ["0px"],
+          "border-bottom-width": ["0px"],
+          "border-left-width": ["0px"],
+          "border-radius": ["0px"],
+          "padding-left": ["0px"],
+          "padding-right": ["0px"]
+        }
+      },
+      "tinted-pill": {
+        "self": {
+          "color": ["rgb(237, 191, 132)"],
+          "background-color": ["rgb(73, 52, 38)"],
+          "background-image": ["none"],
+          "box-shadow": ["none"],
+          "border-radius": ["5px"],
+          "padding-left": ["7px"],
+          "padding-right": ["7px"]
+        }
+      },
+      "compound-pill": {
+        "self": {
+          "display": ["inline-flex"],
+          "flex-wrap": ["wrap", "nowrap"],
+          "background-color": ["rgba(0, 0, 0, 0)"],
+          "background-image": ["none"],
+          "border-radius": ["5px"],
+          "overflow-x": ["hidden"],
+          "overflow-y": ["hidden"]
+        },
+        "parts": [
+          {
+            "selector": ":scope > *",
+            "count": 2,
+            "styles": {
+              "padding-left": ["9px"],
+              "padding-right": ["9px"]
+            }
+          },
+          {
+            "selector": ":scope > .scope-key",
+            "count": 1,
+            "styles": {
+              "color": ["rgb(226, 232, 228)"],
+              "background-color": ["rgb(38, 51, 47)"],
+              "background-image": ["none"]
+            }
+          },
+          {
+            "selector": ":scope > .scope-value",
+            "count": 1,
+            "styles": {
+              "color": ["rgb(237, 191, 132)"],
+              "background-color": ["rgb(73, 52, 38)"],
+              "background-image": ["none"]
+            }
+          }
+        ]
+      }
+    },
+    "pages": ["semantic-good", "semantic-bad", "semantic-missing"],
+    "severity": "error",
+    "reason": "The declared exception-review task uses plain categories, semantic warning text or a tinted state token, and one neutral key joined to a warning value. Verify the actual computed properties, not the labels."
+  }
+]

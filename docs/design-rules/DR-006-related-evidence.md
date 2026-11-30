@@ -30,6 +30,15 @@ project's declared text-distance limit; it cannot identify which evidence suppor
 the decision. Inspect simultaneous visibility and preserve map detail needed for
 facility-level reading. [Expanded decision-surface reference](https://github.com/lanej/viewrule/blob/main/docs/design-examples.md#expanded-analytical-decision-surface).
 
+**Inspection surfaces:** When a user inspects a marked element or annotation,
+show its associated evidence and interpretation at the point of inspection.
+Hover or focus can provide a transient preview; click, tap, or keyboard activation
+can keep it available for deliberate review. An index or sidebar may provide
+navigation and a complete record, but should not be the only way to inspect a
+located finding or force the reader away from the annotated evidence. Keep the
+panel within the viewport and preserve access to the underlying mark; do not
+require hover for essential inspection (DR-014).
+
 **Component application:** Keep identifying marks, titles, and descriptions
 visually associated. For compact discovery items, a mark can share the title's
 row while the description uses the full item width. Declare the intended relative

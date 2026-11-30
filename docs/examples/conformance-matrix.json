@@ -144,6 +144,12 @@
           "evidence": "The Good and Bad panels contain intentionally different detail; they are not equal-priority plan choices with a footprint contract.",
           "evidenceType": "rationale",
           "rule": "../design-rules/DR-020-balance.md"
+        },
+        "DR-021": {
+          "good": "pass",
+          "bad": "pass",
+          "evidence": "Review whether the existing text, markers, boundaries, and fills correspond to the information and task priority. The intended mutation does not target color scope.",
+          "evidenceType": "human-review"
         }
       }
     },
@@ -269,6 +275,12 @@
           "good": "pass",
           "bad": "pass",
           "evidence": "Human review: the existing controlled pair preserves its shared anchors, peer rhythm, bounded spatial allocation, and declared priority. No new composition detector is claimed for this older example.",
+          "evidenceType": "human-review"
+        },
+        "DR-021": {
+          "good": "pass",
+          "bad": "pass",
+          "evidence": "Review whether the existing text, markers, boundaries, and fills correspond to the information and task priority. The intended mutation does not target color scope.",
           "evidenceType": "human-review"
         }
       }
@@ -418,6 +430,12 @@
           "bad": "pass",
           "evidence": "Human review: the existing controlled pair preserves its shared anchors, peer rhythm, bounded spatial allocation, and declared priority. No new composition detector is claimed for this older example.",
           "evidenceType": "human-review"
+        },
+        "DR-021": {
+          "good": "pass",
+          "bad": "pass",
+          "evidence": "Review whether the existing text, markers, boundaries, and fills correspond to the information and task priority. The intended mutation does not target color scope.",
+          "evidenceType": "human-review"
         }
       }
     },
@@ -544,6 +562,12 @@
           "good": "pass",
           "bad": "pass",
           "evidence": "Review priority and peer allocation; only DR-020 enlarges an equal-priority peer.",
+          "evidenceType": "human-review"
+        },
+        "DR-021": {
+          "good": "pass",
+          "bad": "pass",
+          "evidence": "Review whether the existing text, markers, boundaries, and fills correspond to the information and task priority. The intended mutation does not target color scope.",
           "evidenceType": "human-review"
         }
       }
@@ -672,6 +696,12 @@
           "bad": "pass",
           "evidence": "Review priority and peer allocation; only DR-020 enlarges an equal-priority peer.",
           "evidenceType": "human-review"
+        },
+        "DR-021": {
+          "good": "pass",
+          "bad": "pass",
+          "evidence": "Review whether the existing text, markers, boundaries, and fills correspond to the information and task priority. The intended mutation does not target color scope.",
+          "evidenceType": "human-review"
         }
       }
     },
@@ -798,6 +828,12 @@
           "good": "pass",
           "bad": "pass",
           "evidence": "Review priority and peer allocation; only DR-020 enlarges an equal-priority peer.",
+          "evidenceType": "human-review"
+        },
+        "DR-021": {
+          "good": "pass",
+          "bad": "pass",
+          "evidence": "Review whether the existing text, markers, boundaries, and fills correspond to the information and task priority. The intended mutation does not target color scope.",
           "evidenceType": "human-review"
         }
       }
@@ -926,6 +962,12 @@
           "evidence": "The area coefficient of variation is approximately 0.298 in Bad and zero in Good; heading font sizes remain equal.",
           "evidenceType": "automated",
           "checks": ["composition-balance"]
+        },
+        "DR-021": {
+          "good": "pass",
+          "bad": "pass",
+          "evidence": "Review whether the existing text, markers, boundaries, and fills correspond to the information and task priority. The intended mutation does not target color scope.",
+          "evidenceType": "human-review"
         }
       }
     }

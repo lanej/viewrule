@@ -15,5 +15,6 @@
   "Declare related peers and their intended edge or center before measuring alignment residual. Separate intentional hierarchy and independent groups; optical alignment still needs review. (DR-017)",
   "Use consistent gaps for equivalent relationships and distinct spacing for different groups. Calibrate peer gap variation to the task; a regular gap can still be too large or too small. (DR-018)",
   "Compare additional visible, legible evidence with additional usable area at a named reference viewport. Preserve evidence identities, bound declared chrome where useful, and allow whitespace when an explicit finite task is already complete. (DR-019)",
-  "Give equal-priority peers comparable allocation when the task warrants it. Area and font-size variation are limited proxies, not salience or aesthetic scores; asymmetry and intentional hierarchy remain valid. (DR-020)"
+  "Give equal-priority peers comparable allocation when the task warrants it. Area and font-size variation are limited proxies, not salience or aesthetic scores; asymmetry and intentional hierarchy remain valid. (DR-020)",
+  "Apply color and containment at the smallest useful semantic scope. Prefer plain or colored text for values, markers for identity, pills for discrete tokens, and fills only for the priority or region they actually describe. (DR-021)"
 ]

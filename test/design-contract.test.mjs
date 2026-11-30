@@ -276,7 +276,11 @@ test(
       );
     const ruleIndex = JSON.parse((await guide("rules")).stdout);
     assert.equal(ruleIndex.schemaVersion, 1);
-    assert.equal(ruleIndex.rules.length, 20);
+    assert.equal(ruleIndex.rules.length, 21);
+    assert.equal(
+      ruleIndex.rules.find((rule) => rule.id === "DR-021").enforcement,
+      "review",
+    );
     const selected = ruleIndex.rules.find((rule) => rule.id === "DR-006");
     const rawRule = (await guide(selected.id)).stdout;
     assert.equal(

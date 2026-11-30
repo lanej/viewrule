@@ -193,6 +193,292 @@
         bottom: 3px;
         color: #704b0c;
       }
+      body:has(.semantic-review) {
+        color-scheme: dark;
+        background: #101715;
+        color: #e2eae5;
+      }
+      body:has(.semantic-review) :is(small, .peer-overlay-control) {
+        color: #adbbb4;
+      }
+      body:has(.semantic-review) table {
+        background: #18211e;
+      }
+      body:has(.semantic-review) :is(td, th, .capture-picture, img) {
+        border-color: #42534a;
+      }
+      body:has(.semantic-review) a:not(.semantic-badge),
+      body:has(.semantic-review) .pass {
+        color: #9cddbb;
+      }
+      body:has(.semantic-review) .error {
+        color: #ffac99;
+      }
+      body:has(.semantic-review) .warning {
+        color: #eec688;
+      }
+      body:has(.semantic-review) .density-advisory {
+        background: #332b1c;
+      }
+      .semantic-overlay-layer {
+        position: absolute;
+        inset: 0;
+        container-type: size;
+        pointer-events: none;
+      }
+      .capture-figure:has(.semantic-overlay-toggle:not(:checked))
+        .semantic-overlay-layer {
+        display: none;
+      }
+      .semantic-marker,
+      .semantic-swatch {
+        --mark-color: #ffae96;
+        box-sizing: border-box;
+        border: 2px solid var(--mark-color);
+        box-shadow: 0 0 0 1px #15201c;
+      }
+      .semantic-marker {
+        position: absolute;
+      }
+      .semantic-marker[data-outcome="unassessed"],
+      .semantic-swatch.unassessed {
+        --mark-color: #b6c6ff;
+        border-style: dashed;
+      }
+      .semantic-marker[data-outcome="mixed"],
+      .semantic-swatch.mixed {
+        border-style: solid dashed dashed solid;
+        border-color: #ffae96 #b6c6ff #b6c6ff #ffae96;
+      }
+      .semantic-marker[data-outcome="mixed"] .semantic-badge::after {
+        content: "!?";
+      }
+      .semantic-marker[data-outcome="unassessed"] .semantic-badge::after {
+        content: "?";
+      }
+      .semantic-badge {
+        position: absolute;
+        top: 50%;
+        left: 0;
+        /* Keep the label beside the target and inside the scaled image even
+           when only a fraction of its measured rectangle is visible. */
+        translate: clamp(
+            calc(2px - var(--page-x)),
+            calc(-100% - 5px),
+            calc(100cqw - var(--page-x) - 100% - 4px)
+          )
+          clamp(
+            calc(2px - var(--page-center-y)),
+            -50%,
+            calc(100cqh - var(--page-center-y) - 100% - 4px)
+          );
+        z-index: 1;
+        pointer-events: auto;
+        padding: 1px 4px;
+        background: #15201c;
+        color: var(--mark-color);
+        border: 1px solid var(--mark-color);
+        font:
+          700 11px/1.25 system-ui,
+          sans-serif;
+        text-decoration: none;
+        white-space: nowrap;
+      }
+      .semantic-badge:focus-visible,
+      .semantic-badge:target {
+        z-index: 2;
+        outline: 2px solid white;
+      }
+
+      .semantic-review {
+        margin: 16px 0 24px;
+        overflow-wrap: anywhere;
+      }
+      .semantic-review h3 {
+        font-size: 16px;
+        margin: 0 0 4px;
+      }
+      .semantic-review p {
+        margin: 0 0 7px;
+      }
+      .semantic-totals,
+      .semantic-key,
+      .semantic-target,
+      .semantic-index {
+        font-size: 14px;
+      }
+      .semantic-key {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 5px 12px;
+        color: #b7c5bd;
+      }
+      .semantic-key-item {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+      }
+      .semantic-swatch {
+        display: inline-block;
+        width: 16px;
+        height: 11px;
+      }
+      .semantic-index {
+        --index-columns: 58px minmax(0, 1fr) minmax(0, 1.25fr) minmax(0, 1fr)
+          78px;
+        margin-top: 12px;
+        container-type: inline-size;
+      }
+      .semantic-index-mixed {
+        --index-columns: 58px minmax(0, 1fr) minmax(0, 1.15fr) minmax(0, 1fr)
+          92px 72px;
+      }
+      .semantic-index-head,
+      .semantic-index-row {
+        display: grid;
+        grid-template-columns: var(--index-columns);
+        align-items: baseline;
+        gap: 10px;
+        padding: 8px 0;
+      }
+      .semantic-index-head {
+        font-size: 12px;
+        font-weight: 600;
+        color: #b7c5bd;
+        border-bottom: 1px solid #42534a;
+      }
+      .semantic-index-head > :last-child,
+      .semantic-index-count {
+        text-align: right;
+        font-variant-numeric: tabular-nums;
+      }
+      .semantic-group + .semantic-group {
+        border-top: 1px solid #34433b;
+      }
+      .semantic-index-row {
+        list-style: none;
+        min-height: 24px;
+        cursor: pointer;
+      }
+      .semantic-index-row::-webkit-details-marker {
+        display: none;
+      }
+      .semantic-index-row:hover,
+      .semantic-group[open] > .semantic-index-row {
+        background: #24332b;
+      }
+      .semantic-index-row:focus-visible {
+        outline: 2px solid #9cddbb;
+        outline-offset: 2px;
+      }
+      .semantic-index-mark {
+        display: flex;
+        align-items: center;
+        gap: 7px;
+        font-variant-numeric: tabular-nums;
+      }
+      .semantic-index-chevron {
+        border-right: 1.5px solid currentColor;
+        border-bottom: 1.5px solid currentColor;
+        width: 6px;
+        height: 6px;
+        transform: rotate(-45deg);
+        flex: none;
+      }
+      .semantic-group[open] .semantic-index-chevron {
+        transform: rotate(45deg);
+      }
+      .semantic-index-description {
+        display: contents;
+      }
+      .semantic-index-role,
+      .semantic-index-treatment,
+      .semantic-index-count,
+      .semantic-index-outcome {
+        color: #bdcbc2;
+      }
+      .semantic-index-element small {
+        display: block;
+        color: #b6c6ff;
+      }
+      .semantic-index-row[data-outcome="violation"] .semantic-index-outcome {
+        color: #ffae96;
+      }
+      .semantic-index-row[data-outcome="unassessed"] .semantic-index-outcome {
+        color: #b6c6ff;
+      }
+      .semantic-index-sr {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        padding: 0;
+        margin: -1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
+      }
+      .semantic-target {
+        scroll-margin-top: 1rem;
+        margin: 8px 0 12px;
+      }
+      .semantic-target-meta {
+        color: #b7c5bd;
+        font-size: 12px;
+      }
+      @container (max-width: 570px) {
+        .semantic-index-head,
+        .semantic-index-row {
+          grid-template-columns: 44px minmax(0, 1fr) 78px;
+          column-gap: 10px;
+          row-gap: 2px;
+        }
+        .semantic-index-head > :nth-child(2) {
+          grid-column: 2;
+        }
+        .semantic-index-head
+          > :not(:first-child):not(:nth-child(2)):not(:last-child) {
+          display: none;
+        }
+        .semantic-index-head > :last-child {
+          grid-column: 3;
+        }
+        .semantic-index-mark {
+          grid-column: 1;
+          grid-row: 1;
+        }
+        .semantic-index-element {
+          grid-column: 2;
+          grid-row: 1;
+        }
+        .semantic-index-description {
+          display: flex;
+          flex-wrap: wrap;
+          gap: 0 7px;
+          grid-column: 2;
+          grid-row: 2;
+          font-size: 12px;
+        }
+        .semantic-index-treatment::before {
+          content: "· ";
+          color: #83978a;
+        }
+        .semantic-index-count {
+          grid-column: 3;
+          grid-row: 1;
+        }
+        .semantic-index-outcome {
+          grid-column: 3;
+          grid-row: 2;
+          text-align: right;
+          font-size: 12px;
+        }
+      }
+      .semantic-target:target,
+      .semantic-finding:target {
+        outline: 2px solid #9cddbb;
+        outline-offset: 2px;
+      }
       section {
         margin: 32px 0;
       }
@@ -218,6 +504,177 @@
       }
       .tile img {
         max-width: none;
+      }
+
+      .annotation-inspector {
+        position: fixed;
+        inset: auto;
+        z-index: 1000;
+        box-sizing: border-box;
+        width: min(388px, calc(100vw - 20px));
+        max-height: min(500px, calc(100vh - 20px));
+        margin: 0;
+        padding: 0;
+        border: 1px solid #687d70;
+        border-radius: 9px;
+        background: #1b2823;
+        color: #e2eae5;
+        color-scheme: dark;
+        font:
+          14px/1.4 system-ui,
+          sans-serif;
+        box-shadow:
+          0 12px 32px #0009,
+          0 2px 6px #0007;
+        overflow: auto;
+        overflow-wrap: anywhere;
+        overscroll-behavior: contain;
+      }
+      .annotation-inspector[hidden] {
+        display: none;
+      }
+      .annotation-inspector::backdrop {
+        background: transparent;
+        pointer-events: none;
+      }
+      .annotation-header {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        align-items: start;
+        gap: 8px;
+        padding: 12px 14px 10px;
+        border-bottom: 1px solid #40534a;
+      }
+      .annotation-title {
+        font-size: 15px;
+        font-weight: 700;
+        margin: 0 0 3px;
+      }
+      .annotation-context {
+        margin: 0;
+        font-size: 12px;
+        color: #b8c9be;
+      }
+      .annotation-close {
+        background: none;
+        color: #d8e7dd;
+        border: 0;
+        border-radius: 4px;
+        font:
+          22px/1 system-ui,
+          sans-serif;
+        padding: 3px 5px;
+        cursor: pointer;
+      }
+      .annotation-close:hover {
+        background: #31463b;
+      }
+      .annotation-close:focus-visible,
+      .annotation-inspector a:focus-visible,
+      .annotation-inspector summary:focus-visible {
+        outline: 2px solid #b6c6ff;
+        outline-offset: 2px;
+      }
+      .annotation-content {
+        padding: 0 14px;
+      }
+      .annotation-rule {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 6px 10px;
+        padding: 9px 0;
+        color: #b8c9be;
+        font-size: 12px;
+      }
+      .annotation-finding {
+        padding: 10px 0;
+        border-top: 1px solid #40534a;
+      }
+      .annotation-property {
+        display: block;
+        font-weight: 650;
+        margin-bottom: 3px;
+      }
+      .annotation-finding small {
+        display: block;
+        font-size: 12px;
+        color: #b8c9be;
+        margin-bottom: 8px;
+      }
+      .annotation-values {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+        gap: 7px;
+        margin: 0;
+      }
+      .annotation-value {
+        background: #121c18;
+        border-radius: 5px;
+        padding: 7px 8px;
+        min-width: 0;
+      }
+      .annotation-value dt {
+        color: #aabcb0;
+        font-size: 11px;
+        margin: 0 0 4px;
+      }
+      .annotation-value dd {
+        margin: 0;
+        font:
+          12px/1.45 ui-monospace,
+          SFMono-Regular,
+          Consolas,
+          monospace;
+      }
+      .annotation-finding[data-outcome="violation"]
+        .annotation-value:first-child
+        dd {
+        color: #ffae96;
+      }
+      .annotation-finding[data-outcome="unassessed"]
+        .annotation-value:first-child
+        dd {
+        color: #b6c6ff;
+      }
+      .annotation-value:last-child dd {
+        color: #a9d5b8;
+      }
+      .annotation-guidance {
+        border-top: 1px solid #40534a;
+        padding: 10px 0;
+        font-size: 13px;
+      }
+      .annotation-guidance summary {
+        color: #c9d9ce;
+        cursor: pointer;
+      }
+      .annotation-guidance p {
+        margin: 6px 0 0;
+      }
+      .annotation-footer {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        padding: 9px 14px;
+        border-top: 1px solid #40534a;
+        font-size: 12px;
+        color: #aabcb0;
+      }
+      .annotation-inspector a {
+        color: #9cddbb;
+      }
+      .annotation-pin-hint::before {
+        content: "Click to pin";
+      }
+      .annotation-inspector[data-pinned="true"] .annotation-pin-hint::before {
+        content: "Pinned · Esc to close";
+      }
+      .semantic-marker[data-inspecting] {
+        box-shadow:
+          0 0 0 1px #15201c,
+          0 0 0 3px var(--mark-color);
       }
     </style>
   </head>
@@ -308,7 +765,10 @@
                   >{{selector}} · {{authority}}</small
                 >
               </td>
-              <td>{{message}}</td>
+              <td>
+                {{#semanticFindingId}}<a href="#{{.}}">{{message}}</a
+                >{{/semanticFindingId}}{{^semanticFindingId}}{{message}}{{/semanticFindingId}}
+              </td>
             </tr>
             {{/newFindings}}
           </tbody>
@@ -550,5 +1010,6 @@ ui-review feedback --report .ui-review/runs/{{id}}/report.json --decision approv
 ui-review feedback --report .ui-review/runs/{{id}}/report.json --decision adjust --note "What to change and why"</pre>
       </section>
     </main>
+    {{> annotationInspector}}
   </body>
 </html>

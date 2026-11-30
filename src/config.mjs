@@ -187,6 +187,25 @@ const common = {
   designRules: { ...designIds, minItems: 1 },
   sources: names,
 };
+const semanticName = { type: "string", pattern: "^[a-z][a-z0-9_-]*$" };
+const semanticAttribute = { type: "string", pattern: "^data-[a-z][a-z0-9-]*$" };
+const semanticStyles = {
+  type: "object",
+  minProperties: 1,
+  propertyNames: { type: "string", pattern: "^[a-z][a-z0-9-]*$" },
+  additionalProperties: names,
+};
+const semanticPart = object(
+  { selector: text, styles: semanticStyles, count: positive },
+  ["selector", "styles"],
+);
+const semanticTreatment = object(
+  {
+    self: semanticStyles,
+    parts: { type: "array", minItems: 1, items: semanticPart },
+  },
+  ["self"],
+);
 const types = {
   "within-bounds": {
     container: text,
@@ -284,6 +303,22 @@ const types = {
   "mark-contrast": {
     substrate: text,
     minRatio: { type: "number", minimum: 1, maximum: 21 },
+  },
+  "semantic-treatment": {
+    roleAttribute: semanticAttribute,
+    treatmentAttribute: semanticAttribute,
+    roles: {
+      type: "object",
+      minProperties: 1,
+      propertyNames: semanticName,
+      additionalProperties: { ...names, items: semanticName },
+    },
+    treatments: {
+      type: "object",
+      minProperties: 1,
+      propertyNames: semanticName,
+      additionalProperties: semanticTreatment,
+    },
   },
   style: { property: text, allowed: names },
   attribute: { attribute: text, allowed: names },
@@ -448,7 +483,28 @@ export function validateRules(rules) {
       throw new Error(
         `Rule ${rule.id}: finiteKeys must contain nonempty, trimmed identities`,
       );
-    else if (rule.type === "attribute" && !rule.designRules)
+    else if (rule.type === "semantic-treatment") {
+      if (rule.roleAttribute === rule.treatmentAttribute)
+        throw new Error(
+          `Rule ${rule.id}: roleAttribute and treatmentAttribute must be distinct`,
+        );
+      for (const [role, permitted] of Object.entries(rule.roles))
+        for (const treatment of permitted)
+          if (!Object.hasOwn(rule.treatments, treatment))
+            throw new Error(
+              `Rule ${rule.id}: role ${role} references unknown treatment ${treatment}`,
+            );
+      for (const contract of Object.values(rule.treatments))
+        for (const styles of [
+          contract.self,
+          ...(contract.parts ?? []).map((part) => part.styles),
+        ])
+          for (const values of Object.values(styles))
+            if (values.some((value) => value.trim() !== value || !value.trim()))
+              throw new Error(
+                `Rule ${rule.id}: allowed computed styles must be nonempty and trimmed`,
+              );
+    } else if (rule.type === "attribute" && !rule.designRules)
       throw new Error(
         `Rule ${rule.id}: attribute checks must cite designRules`,
       );
