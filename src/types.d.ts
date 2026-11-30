@@ -238,13 +238,22 @@ export interface SemanticTreatmentMeasurement {
   status: "measured" | "unassessed";
   passed: boolean | null;
   permitted: boolean | null;
-  styles: { element: string; property: string; actual: string; allowed: string[] }[];
+  styles: {
+    element: string;
+    property: string;
+    actual: string;
+    allowed: string[];
+  }[];
   parts: { selector: string; matched: number; count: number | null }[];
   problems: string[];
 }
 export interface SemanticTreatmentContract {
   self: Record<string, string[]>;
-  parts?: { selector: string; styles: Record<string, string[]>; count?: number }[];
+  parts?: {
+    selector: string;
+    styles: Record<string, string[]>;
+    count?: number;
+  }[];
 }
 export interface TextLegibilityMeasurement {
   rule: string;

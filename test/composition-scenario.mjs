@@ -118,7 +118,10 @@ export async function runCompositionScenario({
   // The DR-021 gallery carries the same metadata on accepted and rejected
   // treatments. The authored role policy and measured CSS are separate.
   const semanticRules = JSON.parse(
-    await readFile(path.join(exampleDirectory, "semantic-treatment-rules.json"), "utf8"),
+    await readFile(
+      path.join(exampleDirectory, "semantic-treatment-rules.json"),
+      "utf8",
+    ),
   );
   await writeFile(rulesPath, JSON.stringify(semanticRules));
   await writeFile(
@@ -133,30 +136,61 @@ export async function runCompositionScenario({
       });
     }`,
   );
-  const semanticPath = "/examples/composition.html?rule=DR-021&mode=semantic-treatment&quality=";
+  const semanticPath =
+    "/examples/composition.html?rule=DR-021&mode=semantic-treatment&quality=";
   await writeFile(
     path.join(project, ".ui-review/config.json"),
     JSON.stringify({
       ...compositionConfig,
       accessibility: false,
       pages: [
-        { name: "semantic-good", path: semanticPath + "good", ready: "#composition-examples[data-ready]" },
-        { name: "semantic-bad", path: semanticPath + "bad", ready: "#composition-examples[data-ready]" },
-        { name: "semantic-missing", path: semanticPath + "good", ready: "#composition-examples[data-ready]", checkpoints: [{ name: "missing-declaration", setup: "semantic-missing-checkpoint.mjs" }] },
+        {
+          name: "semantic-good",
+          path: semanticPath + "good",
+          ready: "#composition-examples[data-ready]",
+        },
+        {
+          name: "semantic-bad",
+          path: semanticPath + "bad",
+          ready: "#composition-examples[data-ready]",
+        },
+        {
+          name: "semantic-missing",
+          path: semanticPath + "good",
+          ready: "#composition-examples[data-ready]",
+          checkpoints: [
+            {
+              name: "missing-declaration",
+              setup: "semantic-missing-checkpoint.mjs",
+            },
+          ],
+        },
       ],
       viewports: [compositionConfig.viewports[1]],
     }),
   );
   const semanticCheck = await cli(["check"]);
-  assert.equal(semanticCheck.code, 1, semanticCheck.stderr || semanticCheck.stdout);
+  assert.equal(
+    semanticCheck.code,
+    1,
+    semanticCheck.stderr || semanticCheck.stdout,
+  );
   const semanticReportFile = JSON.parse(semanticCheck.stdout).report;
   const semanticReport = JSON.parse(await readFile(semanticReportFile, "utf8"));
-  await cp(path.dirname(semanticReportFile), path.join(compositionEvidence, "semantic-treatment-report"), { recursive: true });
+  await cp(
+    path.dirname(semanticReportFile),
+    path.join(compositionEvidence, "semantic-treatment-report"),
+    { recursive: true },
+  );
   for (const capture of semanticReport.pages) {
     const measurements = capture.metrics.semanticTreatments;
-    const evaluation = capture.metrics.evaluations.find((entry) => entry.rule === "composition-semantic-treatment");
+    const evaluation = capture.metrics.evaluations.find(
+      (entry) => entry.rule === "composition-semantic-treatment",
+    );
     assert.equal(measurements.length, 6);
-    const coverage = capture.designCoverage.find((entry) => entry.id === "DR-021");
+    const coverage = capture.designCoverage.find(
+      (entry) => entry.id === "DR-021",
+    );
     assert.equal(coverage.enforcement, "review");
     if (capture.name === "semantic-good") {
       assert.deepEqual(capture.findings, []);
@@ -165,19 +199,63 @@ export async function runCompositionScenario({
       assert.equal(coverage.status, "checks-passed");
     } else {
       assert.ok(capture.findings.length);
-      assert.ok(capture.findings.every((entry) => entry.rule === "composition-semantic-treatment" && entry.designRules.includes("DR-021")));
+      assert.ok(
+        capture.findings.every(
+          (entry) =>
+            entry.rule === "composition-semantic-treatment" &&
+            entry.designRules.includes("DR-021"),
+        ),
+      );
       assert.equal(coverage.status, "findings");
       if (capture.name === "semantic-bad") {
         assert.equal(evaluation.status, "checked");
-        assert.ok(measurements.every((entry) => entry.permitted && entry.passed === false));
-        assert.ok(measurements.some((entry) => entry.styles.some((style) => style.property === "background-color" && !style.allowed.includes(style.actual))));
-        assert.ok(measurements.find((entry) => entry.treatment === "compound-pill").styles.some((style) => style.element.includes("scope-key") && style.property === "color" && !style.allowed.includes(style.actual)));
+        assert.ok(
+          measurements.every(
+            (entry) => entry.permitted && entry.passed === false,
+          ),
+        );
+        assert.ok(
+          measurements.some((entry) =>
+            entry.styles.some(
+              (style) =>
+                style.property === "background-color" &&
+                !style.allowed.includes(style.actual),
+            ),
+          ),
+        );
+        assert.ok(
+          measurements
+            .find((entry) => entry.treatment === "compound-pill")
+            .styles.some(
+              (style) =>
+                style.element.includes("scope-key") &&
+                style.property === "color" &&
+                !style.allowed.includes(style.actual),
+            ),
+        );
       } else {
         assert.equal(evaluation.status, "unassessed");
-        assert.ok(measurements.some((entry) => entry.role === null && entry.status === "unassessed"));
-        assert.ok(measurements.some((entry) => entry.treatment === "unknown" && entry.status === "unassessed"));
-        assert.ok(measurements.some((entry) => entry.permitted === false && entry.passed === false));
-        assert.ok(measurements.find((entry) => entry.treatment === "compound-pill").parts.some((part) => part.matched === 0));
+        assert.ok(
+          measurements.some(
+            (entry) => entry.role === null && entry.status === "unassessed",
+          ),
+        );
+        assert.ok(
+          measurements.some(
+            (entry) =>
+              entry.treatment === "unknown" && entry.status === "unassessed",
+          ),
+        );
+        assert.ok(
+          measurements.some(
+            (entry) => entry.permitted === false && entry.passed === false,
+          ),
+        );
+        assert.ok(
+          measurements
+            .find((entry) => entry.treatment === "compound-pill")
+            .parts.some((part) => part.matched === 0),
+        );
       }
     }
   }

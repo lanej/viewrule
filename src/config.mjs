@@ -495,14 +495,16 @@ export function validateRules(rules) {
               `Rule ${rule.id}: role ${role} references unknown treatment ${treatment}`,
             );
       for (const contract of Object.values(rule.treatments))
-        for (const styles of [contract.self, ...(contract.parts ?? []).map((part) => part.styles)])
+        for (const styles of [
+          contract.self,
+          ...(contract.parts ?? []).map((part) => part.styles),
+        ])
           for (const values of Object.values(styles))
             if (values.some((value) => value.trim() !== value || !value.trim()))
               throw new Error(
                 `Rule ${rule.id}: allowed computed styles must be nonempty and trimmed`,
               );
-    }
-    else if (rule.type === "attribute" && !rule.designRules)
+    } else if (rule.type === "attribute" && !rule.designRules)
       throw new Error(
         `Rule ${rule.id}: attribute checks must cite designRules`,
       );

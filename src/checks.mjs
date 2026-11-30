@@ -889,7 +889,9 @@ export function inspectPage(rules) {
   // Include visible descendants of boxless targets instead of silently
   // treating them as absent. The treatment check reports unsupported boxes.
   const semanticVisible = (el) =>
-    visible(el) || [...el.querySelectorAll("*")].some(visible) || visibleTextPeer(el);
+    visible(el) ||
+    [...el.querySelectorAll("*")].some(visible) ||
+    visibleTextPeer(el);
   let evaluated = 0;
   for (const rule of rules) {
     const els = [...document.querySelectorAll(rule.selector)].filter(
@@ -2072,7 +2074,10 @@ export function inspectPage(rules) {
             "Semantic treatment is unassessed: missing or unknown role or treatment.",
             el,
             { role, treatment },
-            { roles: Object.keys(rule.roles), treatments: Object.keys(rule.treatments) },
+            {
+              roles: Object.keys(rule.roles),
+              treatments: Object.keys(rule.treatments),
+            },
           );
           continue;
         }
@@ -2126,7 +2131,11 @@ export function inspectPage(rules) {
           const matches = [...el.querySelectorAll(part.selector)].filter(
             semanticVisible,
           );
-          observation.parts.push({ selector: part.selector, matched: matches.length, count: part.count ?? null });
+          observation.parts.push({
+            selector: part.selector,
+            matched: matches.length,
+            count: part.count ?? null,
+          });
           if (!matches.length) {
             unassessed(
               `Semantic treatment is unassessed: missing visible part ${part.selector}.`,
