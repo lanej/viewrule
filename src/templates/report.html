@@ -389,6 +389,9 @@
       .semantic-group[open] .semantic-index-chevron {
         transform: rotate(45deg);
       }
+      .semantic-index-description {
+        display: contents;
+      }
       .semantic-index-role,
       .semantic-index-treatment,
       .semantic-index-count,
@@ -448,16 +451,17 @@
           grid-column: 2;
           grid-row: 1;
         }
-        .semantic-index-role,
-        .semantic-index-treatment {
+        .semantic-index-description {
+          display: flex;
+          flex-wrap: wrap;
+          gap: 0 7px;
           grid-column: 2;
+          grid-row: 2;
           font-size: 12px;
         }
-        .semantic-index-role {
-          grid-row: 2;
-        }
-        .semantic-index-treatment {
-          grid-row: 3;
+        .semantic-index-treatment::before {
+          content: "· ";
+          color: #83978a;
         }
         .semantic-index-count {
           grid-column: 3;
@@ -465,7 +469,7 @@
         }
         .semantic-index-outcome {
           grid-column: 3;
-          grid-row: 2 / span 2;
+          grid-row: 2;
           text-align: right;
           font-size: 12px;
         }
