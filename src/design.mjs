@@ -36,6 +36,7 @@ const defaults = {
   "repeated-metric": ["DR-007", "DR-008"],
   "evidence-proximity": ["DR-006"],
   "mark-contrast": ["DR-007", "DR-016"],
+  "semantic-treatment": ["DR-021"],
   "max-height": ["DR-008"],
   "min-size": ["DR-007"],
   "min-font-size": ["DR-007"],

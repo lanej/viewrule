@@ -11,6 +11,8 @@ export function inspectPage(rules) {
   const growth = [];
   /** @type {import("./types.js").TextLegibilityMeasurement[]} */
   const textLegibility = [];
+  /** @type {import("./types.js").SemanticTreatmentMeasurement[]} */
+  const semanticTreatments = [];
   const repeatedMetrics = [],
     evidenceDistances = [],
     markContrasts = [];
@@ -884,9 +886,15 @@ export function inspectPage(rules) {
       overflow,
       0,
     );
+  // Include visible descendants of boxless targets instead of silently
+  // treating them as absent. The treatment check reports unsupported boxes.
+  const semanticVisible = (el) =>
+    visible(el) || [...el.querySelectorAll("*")].some(visible) || visibleTextPeer(el);
   let evaluated = 0;
   for (const rule of rules) {
-    const els = [...document.querySelectorAll(rule.selector)].filter(visible);
+    const els = [...document.querySelectorAll(rule.selector)].filter(
+      rule.type === "semantic-treatment" ? semanticVisible : visible,
+    );
     evaluated++;
     evaluations.push({
       rule: rule.id,
@@ -894,6 +902,21 @@ export function inspectPage(rules) {
       status: els.length ? "checked" : rule.optional ? "skipped" : "missing",
     });
     if (!els.length) {
+      if (!rule.optional && rule.type === "semantic-treatment") {
+        evaluations.at(-1).status = "unassessed";
+        semanticTreatments.push({
+          rule: rule.id,
+          element: null,
+          role: null,
+          treatment: null,
+          status: "unassessed",
+          passed: null,
+          permitted: null,
+          styles: [],
+          parts: [],
+          problems: ["Required selector has no visible matches."],
+        });
+      }
       if (!rule.optional && textTypes.includes(rule.type)) {
         evaluations.at(-1).status = "unassessed";
         textLegibility.push({
@@ -2011,6 +2034,118 @@ export function inspectPage(rules) {
             { maxDistance: rule.maxDistance },
           );
       }
+    } else if (rule.type === "semantic-treatment") {
+      for (const el of els) {
+        const role = el.getAttribute(rule.roleAttribute);
+        const treatment = el.getAttribute(rule.treatmentAttribute);
+        /** @type {import("./types.js").SemanticTreatmentMeasurement} */
+        const observation = {
+          rule: rule.id,
+          element: describe(el),
+          role,
+          treatment,
+          status: "measured",
+          passed: true,
+          permitted: null,
+          styles: [],
+          parts: [],
+          problems: [],
+        };
+        semanticTreatments.push(observation);
+        const unassessed = (message, target, actual, expected) => {
+          observation.status = "unassessed";
+          observation.passed = null;
+          observation.problems.push(message);
+          evaluations.at(-1).status = "unassessed";
+          add(rule, message, target, actual, expected);
+        };
+        const reject = (message, target, actual, expected) => {
+          if (observation.status === "measured") observation.passed = false;
+          observation.problems.push(message);
+          add(rule, message, target, actual, expected);
+        };
+        if (
+          !Object.hasOwn(rule.roles, role ?? "") ||
+          !Object.hasOwn(rule.treatments, treatment ?? "")
+        ) {
+          unassessed(
+            "Semantic treatment is unassessed: missing or unknown role or treatment.",
+            el,
+            { role, treatment },
+            { roles: Object.keys(rule.roles), treatments: Object.keys(rule.treatments) },
+          );
+          continue;
+        }
+        const permitted = rule.roles[role];
+        observation.permitted = permitted.includes(treatment);
+        if (!observation.permitted)
+          reject(
+            "Declared treatment is not permitted for this semantic role.",
+            el,
+            { role, treatment },
+            permitted,
+          );
+        const contract = rule.treatments[treatment];
+        const measureStyles = (target, styles) => {
+          if (!(target instanceof HTMLElement) || !visible(target)) {
+            unassessed(
+              "Semantic treatment is unassessed: target has no visible HTML box.",
+              target,
+              describe(target),
+              "visible HTML box",
+            );
+            return;
+          }
+          const computed = getComputedStyle(target);
+          for (const [property, allowed] of Object.entries(styles)) {
+            const actual = computed.getPropertyValue(property).trim();
+            observation.styles.push({
+              element: describe(target),
+              property,
+              actual,
+              allowed,
+            });
+            if (!actual)
+              unassessed(
+                `Semantic treatment is unassessed: no computed value for ${property}.`,
+                target,
+                { role, treatment, property },
+                allowed,
+              );
+            else if (!allowed.includes(actual))
+              reject(
+                `Semantic treatment has unapproved ${property}: ${actual}.`,
+                target,
+                { role, treatment, property, value: actual },
+                allowed,
+              );
+          }
+        };
+        measureStyles(el, contract.self);
+        for (const part of contract.parts ?? []) {
+          const matches = [...el.querySelectorAll(part.selector)].filter(
+            semanticVisible,
+          );
+          observation.parts.push({ selector: part.selector, matched: matches.length, count: part.count ?? null });
+          if (!matches.length) {
+            unassessed(
+              `Semantic treatment is unassessed: missing visible part ${part.selector}.`,
+              el,
+              0,
+              part.count ?? "at least one visible part",
+            );
+            continue;
+          }
+          if (part.count !== undefined && matches.length !== part.count)
+            reject(
+              `Semantic treatment has an unexpected part count for ${part.selector}.`,
+              el,
+              matches.length,
+              part.count,
+            );
+          for (const target of matches) measureStyles(target, part.styles);
+        }
+      }
     } else if (rule.type === "mark-contrast") {
       for (const el of els) {
         const substrate = el.parentElement?.closest(rule.substrate);
@@ -2395,6 +2530,7 @@ export function inspectPage(rules) {
       repeatedMetrics,
       evidenceDistances,
       markContrasts,
+      semanticTreatments,
       peerInference,
       viewportDensity,
       comparisons,

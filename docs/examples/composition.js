@@ -94,6 +94,11 @@ function renderScopeGallery(quality) {
     document.getElementById("scene-DR-021")
   );
   gallery.replaceChildren(template.content.cloneNode(true));
+  if (compositionParams.get("mode") === "semantic-treatment") {
+    gallery.querySelector(".scope-supplement")?.remove();
+    for (const item of gallery.querySelectorAll(".scope-case"))
+      if (!item.querySelector("[data-semantic-role]")) item.remove();
+  }
   for (const item of gallery.querySelectorAll(".scope-case")) {
     const article = /** @type {HTMLElement} */ (item);
     const sample = article.querySelector(".scope-preview");

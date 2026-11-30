@@ -219,6 +219,7 @@ optional components, not required evidence.
 | `min-font-size` | `min` | Minimum computed CSS font size of visible descendant DOM text; empty text scope fails |
 | `max-text-gap` | `items`, `max` | Maximum horizontal edge-to-edge distance between adjacent text bounds in each declared row, in CSS pixels; requires two text items sharing a reading band |
 | `style` | `property`, `allowed` | Approved computed CSS values (e.g., `font-size`, `["14px", "16px"]`) |
+| `semantic-treatment` | `roleAttribute`, `treatmentAttribute`, `roles`, `treatments` | Project-declared role-to-treatment permissions, verified computed CSS on the selected element and declared parts |
 | `attribute` | `attribute`, `allowed`, `designRules` | Allowed rendered DOM attribute values; declared metadata requires a renderer integration |
 | `consistent` | `keyAttribute`, `properties`, `attributes`; optional `acrossPages`, `compareSVG` | Same identity retains selected CSS/attribute values; opt in to inline SVG structure and cross-page comparisons. At least one property, attribute, or SVG comparison is required |
 | `comparison-set` | `keyAttribute`, `requiredKeys`, `minVisibleByViewport`, `preserveFrom`, `minFontSize` | Distinct visible identities, readable text, and preservation of comparisons on larger viewports |
@@ -497,6 +498,91 @@ supporting content instead of rewarding the large map's bounding box. Use existi
 `max-height` for explicitly identified scalar displays; a new scalar-quality score
 would overstate what geometry can establish. Readable-type and map-size rules prevent
 compression from becoming smaller text or an unreadable geographic thumbnail.
+
+### Semantic treatment (DR-021)
+
+`semantic-treatment` is an opt-in check for a project-authored mapping from
+semantic roles to permitted presentation treatments. It does not infer roles,
+categorical meaning, salience, or the best treatment from a screenshot.
+
+Declare roles and treatments in rendered DOM attributes, select every element
+expected to carry those declarations (not just those that already have them),
+and define each permitted treatment using computed CSS values. For example:
+
+```html
+<span class="carrier" data-semantic-role="ordinary-category" data-treatment="text">
+  USPS
+</span>
+```
+
+```json
+{
+  "id": "carrier-treatment",
+  "type": "semantic-treatment",
+  "selector": ".carrier",
+  "roleAttribute": "data-semantic-role",
+  "treatmentAttribute": "data-treatment",
+  "roles": {
+    "ordinary-category": ["text"]
+  },
+  "treatments": {
+    "text": {
+      "self": {
+        "color": ["rgb(226, 232, 228)"],
+        "background-color": ["rgba(0, 0, 0, 0)"],
+        "background-image": ["none"],
+        "box-shadow": ["none"],
+        "border-radius": ["0px"],
+        "border-top-width": ["0px"],
+        "border-right-width": ["0px"],
+        "border-bottom-width": ["0px"],
+        "border-left-width": ["0px"],
+        "padding-left": ["0px"],
+        "padding-right": ["0px"]
+      }
+    }
+  },
+  "severity": "error",
+  "reason": "Carrier labels are ordinary categories in this exception queue."
+}
+```
+
+Each role maps to one or more allowed treatment names. Every treatment must
+have a nonempty `self` property map. Optional `parts` entries have a relative
+CSS `selector`, a nonempty `styles` map, and an optional exact positive
+`count`; at least one visible match is required. All matched parts must satisfy
+the declared computed properties. Use `:scope > .key` and `:scope > .value`
+for compound segments, for example, plus a count on `:scope > *` if additional
+segments are prohibited. Use separate scoped geometry checks or interaction
+assertions for actual wrapping, alignment, and actions.
+
+CSS values are exact, trimmed browser-computed strings (not CSS variable names,
+authored hex values, or token aliases). Explicitly specify the foreground,
+background, border, shadow, and other properties relevant to the treatment;
+unlisted properties are not tested. Use longhand properties where shorthand
+serialization is ambiguous. Scope theme-specific values to the appropriate
+capture or supply approved values. This check is for visible HTML boxes;
+boxless targets or parts with visible descendants, missing/unknown
+declarations, missing required parts, and unavailable computed values are
+unassessed with findings. A known but prohibited treatment, wrong part count,
+or unapproved computed property produces a finding. Required selectors without
+visible matches cannot establish coverage; optional absence is skipped.
+
+The JSON report records `metrics.semanticTreatments` with roles, treatments,
+permission, observed CSS values, part counts, problems, and measurement status.
+Passing the configured check establishes only that declared properties and
+roles agree for the selected targets. It does not inspect arbitrary ancestors,
+undeclared descendants, pseudo-elements, overlays, composited paint, or infer
+semantic truth from metadata. Declare relevant containers and segments
+explicitly; use `consistent`, contrast, and geometry checks independently.
+Never repair a failure by relabeling the role or weakening the authored contract
+to match incorrect styling. DR-021 remains a review rule.
+
+See the [three-pair calibration example](examples/composition.html?rule=DR-021&mode=semantic-treatment)
+and [its opt-in rules](examples/semantic-treatment-rules.json) for a role with
+multiple permitted treatments and a compound token with independently checked
+segments. The same declarations appear in both the passing and rejected
+variants; different CSS is what causes the rejected variant to fail.
 
 ## Composition contracts
 

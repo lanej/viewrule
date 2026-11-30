@@ -161,6 +161,7 @@ export interface Rule {
     | "min-font-size"
     | "max-text-gap"
     | "style"
+    | "semantic-treatment"
     | "attribute"
     | "consistent"
     | "comparison-set"
@@ -193,6 +194,10 @@ export interface Rule {
   minHeight?: number;
   items?: string;
   groupSelector?: string;
+  roleAttribute?: string;
+  treatmentAttribute?: string;
+  roles?: Record<string, string[]>;
+  treatments?: Record<string, SemanticTreatmentContract>;
   property?: string;
   attribute?: string;
   allowed?: string[];
@@ -224,6 +229,22 @@ export interface Rule {
   substrate?: string;
   minRatio?: number;
   groups?: { selector: string; optional: boolean }[];
+}
+export interface SemanticTreatmentMeasurement {
+  rule: string;
+  element: string | null;
+  role: string | null;
+  treatment: string | null;
+  status: "measured" | "unassessed";
+  passed: boolean | null;
+  permitted: boolean | null;
+  styles: { element: string; property: string; actual: string; allowed: string[] }[];
+  parts: { selector: string; matched: number; count: number | null }[];
+  problems: string[];
+}
+export interface SemanticTreatmentContract {
+  self: Record<string, string[]>;
+  parts?: { selector: string; styles: Record<string, string[]>; count?: number }[];
 }
 export interface TextLegibilityMeasurement {
   rule: string;

@@ -89,6 +89,14 @@ color. Explicit project-specific `style`, `consistent`, and contrast checks can
 support review of a declared implementation; they do not determine meaningful
 scope or perceived salience. No universal color-area, saturation, or pill-count
 threshold is implied.
+
+**Computationally falsifiable:** The opt-in `semantic-treatment` check compares
+visible elements' declared roles and treatment names with a project-authored
+permission map, then checks actual computed CSS on each element and its declared
+parts. Missing declarations or evidence are unassessed, not passes. The check
+cannot decide whether the declared role or treatment is appropriate, whether an
+undeclared surface extends the encoding, or whether the result has useful
+salience. See the [semantic treatment contract](https://github.com/lanej/viewrule/blob/main/docs/ui-review.md#semantic-treatment-dr-021).
 [Good/bad example](../examples/composition.html?rule=DR-021). The gallery
 includes nineteen paired treatments spanning ordinary categories, value and
 identity color, removable filters, warning tokens, compound tokens with one or
