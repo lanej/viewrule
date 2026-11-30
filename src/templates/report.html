@@ -201,8 +201,7 @@
       body:has(.semantic-review) :is(small, .peer-overlay-control) {
         color: #adbbb4;
       }
-      body:has(.semantic-review) table,
-      .semantic-review {
+      body:has(.semantic-review) table {
         background: #18211e;
       }
       body:has(.semantic-review) :is(td, th, .capture-picture, img) {
@@ -290,46 +289,183 @@
         z-index: 2;
         outline: 2px solid white;
       }
+
       .semantic-review {
-        margin: 12px 0 20px;
-        padding: 14px 18px;
-        border: 1px solid #42534a;
+        margin: 16px 0 24px;
         overflow-wrap: anywhere;
       }
-      .semantic-review h3,
+      .semantic-review h3 {
+        font-size: 16px;
+        margin: 0 0 4px;
+      }
       .semantic-review p {
         margin: 0 0 7px;
       }
       .semantic-totals,
       .semantic-key,
-      .semantic-target {
+      .semantic-target,
+      .semantic-index {
         font-size: 14px;
       }
       .semantic-key {
         display: flex;
         flex-wrap: wrap;
         align-items: center;
-        gap: 6px;
+        gap: 5px 12px;
         color: #b7c5bd;
       }
-      .semantic-key > span:not(:first-child) {
-        margin-left: 6px;
+      .semantic-key-item {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
       }
       .semantic-swatch {
         display: inline-block;
-        width: 18px;
-        height: 12px;
+        width: 16px;
+        height: 11px;
       }
-      .semantic-group {
-        padding: 6px 0;
-        border-top: 1px solid #38483f;
+      .semantic-index {
+        --index-columns: 58px minmax(0, 1fr) minmax(0, 1.25fr) minmax(0, 1fr) minmax(66px, auto);
+        margin-top: 12px;
+        container-type: inline-size;
       }
-      .semantic-group summary {
+      .semantic-index-mixed {
+        --index-columns: 58px minmax(0, 1fr) minmax(0, 1.15fr) minmax(0, 1fr) minmax(78px, auto) minmax(56px, auto);
+      }
+      .semantic-index-head,
+      .semantic-index-row {
+        display: grid;
+        grid-template-columns: var(--index-columns);
+        align-items: baseline;
+        gap: 10px;
+        padding: 8px 0;
+      }
+      .semantic-index-head {
+        font-size: 12px;
+        font-weight: 600;
+        color: #b7c5bd;
+        border-bottom: 1px solid #42534a;
+      }
+      .semantic-index-head > :last-child,
+      .semantic-index-count {
+        text-align: right;
+        font-variant-numeric: tabular-nums;
+      }
+      .semantic-group + .semantic-group {
+        border-top: 1px solid #34433b;
+      }
+      .semantic-index-row {
+        list-style: none;
+        min-height: 24px;
         cursor: pointer;
+      }
+      .semantic-index-row::-webkit-details-marker {
+        display: none;
+      }
+      .semantic-index-row:hover,
+      .semantic-group[open] > .semantic-index-row {
+        background: #24332b;
+      }
+      .semantic-index-row:focus-visible {
+        outline: 2px solid #9cddbb;
+        outline-offset: 2px;
+      }
+      .semantic-index-mark {
+        display: flex;
+        align-items: center;
+        gap: 7px;
+        font-variant-numeric: tabular-nums;
+      }
+      .semantic-index-chevron {
+        border-right: 1.5px solid currentColor;
+        border-bottom: 1.5px solid currentColor;
+        width: 6px;
+        height: 6px;
+        transform: rotate(-45deg);
+        flex: none;
+      }
+      .semantic-group[open] .semantic-index-chevron {
+        transform: rotate(45deg);
+      }
+      .semantic-index-role,
+      .semantic-index-treatment,
+      .semantic-index-count,
+      .semantic-index-outcome {
+        color: #bdcbc2;
+      }
+      .semantic-index-element small {
+        display: block;
+        color: #b6c6ff;
+      }
+      .semantic-index-row[data-outcome="violation"] .semantic-index-outcome {
+        color: #ffae96;
+      }
+      .semantic-index-row[data-outcome="unassessed"] .semantic-index-outcome {
+        color: #b6c6ff;
+      }
+      .semantic-index-sr {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        padding: 0;
+        margin: -1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
       }
       .semantic-target {
         scroll-margin-top: 1rem;
-        margin: 8px 0;
+        margin: 8px 0 12px;
+      }
+      .semantic-target-meta {
+        color: #b7c5bd;
+        font-size: 12px;
+      }
+      @container (max-width: 570px) {
+        .semantic-index-head,
+        .semantic-index-row {
+          grid-template-columns: 44px minmax(0, 1fr) minmax(58px, auto);
+          column-gap: 10px;
+          row-gap: 2px;
+        }
+        .semantic-index-head > :nth-child(2) {
+          grid-column: 2;
+        }
+        .semantic-index-head > :not(:first-child):not(:nth-child(2)):not(:last-child) {
+          display: none;
+        }
+        .semantic-index-head > :last-child {
+          grid-column: 3;
+        }
+        .semantic-index-mark {
+          grid-column: 1;
+          grid-row: 1;
+        }
+        .semantic-index-element {
+          grid-column: 2;
+          grid-row: 1;
+        }
+        .semantic-index-role,
+        .semantic-index-treatment {
+          grid-column: 2;
+          font-size: 12px;
+        }
+        .semantic-index-role {
+          grid-row: 2;
+        }
+        .semantic-index-treatment {
+          grid-row: 3;
+        }
+        .semantic-index-count {
+          grid-column: 3;
+          grid-row: 1;
+        }
+        .semantic-index-outcome {
+          grid-column: 3;
+          grid-row: 2 / span 2;
+          text-align: right;
+          font-size: 12px;
+        }
       }
       .semantic-target:target,
       .semantic-finding:target {

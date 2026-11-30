@@ -130,7 +130,7 @@
               id="{{anchor}}-mark"
               href="#{{anchor}}"
               data-inspection-title="{{observation.observationId}} · {{outcomeLabel}}"
-              data-inspection-context="{{observation.role}}{{^observation.role}}Undeclared role{{/observation.role}}{{#observation.treatment}} / {{.}}{{/observation.treatment}} · {{rowCountLabel}}{{#targetNames}} · {{.}}{{/targetNames}}"
+              data-inspection-context="{{#targetLabel}}{{.}} · {{/targetLabel}}{{observation.role}}{{^observation.role}}Undeclared role{{/observation.role}}{{#observation.treatment}} / {{.}}{{/observation.treatment}} · {{rowCountLabel}}{{#targetNames}} · {{.}}{{/targetNames}}"
               aria-label="{{observation.observationId}} · {{outcomeLabel}} · {{targetNames}}. Review {{rowCountLabel}}."
               title="{{observation.observationId}} · {{outcomeLabel}} · {{targetNames}}"
               >{{observation.observationId}}</a
@@ -150,35 +150,43 @@
     </figure>
     {{/approved}}
   </div>
+
   {{#semanticReview}}
   <div class="semantic-review">
     <h3>Semantic treatment findings</h3>
     <p class="semantic-totals">
       <strong>{{violationCount}}</strong> violations ·
-      <strong>{{unassessedCount}}</strong> unassessed findings ·
+      <strong>{{unassessedCount}}</strong> unassessed ·
       <strong>{{passed}}</strong> passing observations
     </p>
     {{#hasSemanticMarkers}}
     <p class="semantic-key">
-      <span class="semantic-swatch"></span> Violation
-      <span class="semantic-swatch unassessed"></span> Unassessed
-      {{#hasMixedMarks}}<span class="semantic-swatch mixed"></span>
-      Both{{/hasMixedMarks}}
-      <span>Hover or focus a mark to inspect; click or tap to pin.</span>
+      {{#hasViolationMarks}}<span class="semantic-key-item"><span class="semantic-swatch" aria-hidden="true"></span> Violation</span>{{/hasViolationMarks}}
+      {{#hasUnassessedMarks}}<span class="semantic-key-item"><span class="semantic-swatch unassessed" aria-hidden="true"></span> Unassessed</span>{{/hasUnassessedMarks}}
+      {{#hasMixedMarks}}<span class="semantic-key-item"><span class="semantic-swatch mixed" aria-hidden="true"></span> Both</span>{{/hasMixedMarks}}
+      <span>Hover or focus a mark; click or tap to pin.</span>
     </p>
-    {{/hasSemanticMarkers}} {{#targets}}
-    <details class="semantic-group">
-      <summary>
-        <strong>{{observation.observationId}}</strong> · {{outcomeLabel}} ·
-        {{observation.role}}{{^observation.role}}Undeclared
-        role{{/observation.role}} {{#observation.treatment}} /
-        {{.}}{{/observation.treatment}}
-        <small>
-          · {{rowCountLabel}}{{#targetNames}} ·
-          <code>{{.}}</code>{{/targetNames}}{{#locationNote}} ·
-          {{.}}{{/locationNote}}</small
-        >
-      </summary>
+    {{/hasSemanticMarkers}}
+    {{#hasTargets}}
+    <div class="semantic-index{{#hasDifferentOutcomes}} semantic-index-mixed{{/hasDifferentOutcomes}}">
+      <div class="semantic-index-head" aria-hidden="true">
+        <span>Mark</span>
+        <span>Element</span>
+        <span>Role</span>
+        <span>Treatment</span>
+        {{#hasDifferentOutcomes}}<span>Outcome</span>{{/hasDifferentOutcomes}}
+        <span>{{countHeading}}</span>
+      </div>
+      {{#targets}}
+      <details class="semantic-group">
+        <summary class="semantic-index-row" data-outcome="{{outcome}}">
+          <span class="semantic-index-mark"><span class="semantic-index-chevron" aria-hidden="true"></span><strong>{{observation.observationId}}</strong></span>
+          <span class="semantic-index-element">{{#targetLabel}}{{.}}{{/targetLabel}}{{^targetLabel}}—{{/targetLabel}}{{#locationNote}}<small>Not located</small>{{/locationNote}}</span>
+          <span class="semantic-index-role"><span class="semantic-index-sr">Role: </span>{{roleLabel}}</span>
+          <span class="semantic-index-treatment"><span class="semantic-index-sr">Treatment: </span>{{treatmentLabel}}</span>
+          {{#hasDifferentOutcomes}}<span class="semantic-index-outcome"><span class="semantic-index-sr">Outcome: </span>{{shortOutcome}}</span>{{/hasDifferentOutcomes}}
+          <span class="semantic-index-count"><span class="semantic-index-sr">{{countHeading}}: </span>{{rowCount}}</span>
+        </summary>
       <div id="{{anchor}}" class="semantic-target" tabindex="-1">
         <p>
           <code>{{firstFinding.rule}}</code>
@@ -188,6 +196,12 @@
           <a href="{{href}}">{{source}}</a>{{/firstFinding.sourceCitations}}
           {{#style}} ·
           <a href="#{{anchor}}-mark">Locate in capture</a>{{/style}}
+        </p>
+        <p class="semantic-target-meta">
+          Role: <code>{{observation.role}}{{^observation.role}}undeclared{{/observation.role}}</code> ·
+          Treatment: <code>{{observation.treatment}}{{^observation.treatment}}undeclared{{/observation.treatment}}</code> ·
+          Target: <code>{{targetNames}}{{^targetNames}}{{firstFinding.selector}}{{/targetNames}}</code>
+          {{#locationNote}} · {{.}}{{/locationNote}}
         </p>
         <table>
           <thead>
@@ -209,8 +223,8 @@
               <td>
                 <strong>{{label}}</strong><br />
                 <small
-                  >{{outcome}} · {{severity}} ·
-                  <code>{{element}}{{^element}}{{selector}}{{/element}}</code>
+                  >{{outcome}} · {{severity}}
+                  {{#hasMultipleNames}} · <code>{{element}}</code>{{/hasMultipleNames}}
                   {{#identity}} ·
                   <a href="#{{.}}" aria-label="Finding {{.}}" title="{{.}}">#</a
                   >{{/identity}}</small
@@ -228,8 +242,10 @@
         <p>{{.}}</p>
         {{/firstFinding.suggestion}}
       </div>
-    </details>
-    {{/targets}}
+      </details>
+      {{/targets}}
+    </div>
+    {{/hasTargets}}
   </div>
   {{/semanticReview}} {{#details}}
   <details>

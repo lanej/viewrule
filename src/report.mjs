@@ -123,14 +123,25 @@ function semanticReview(page, pageNumber, findings, boxStyle, width, height) {
         : JSON.stringify(expected),
     });
   }
+  const displayName = (value, fallback) => {
+    if (!value) return fallback;
+    const label = value.replace(/[-_]+/g, " ");
+    return label.charAt(0).toUpperCase() + label.slice(1);
+  };
   const targets = [...groups.values()].map((group) => {
     const outcomes = new Set(group.rows.map((row) => row.outcome));
     const outcome = outcomes.size > 1 ? "mixed" : group.rows[0].outcome;
+    const labels = [...new Set(group.rows.map((row) => row.targetLabel).filter(Boolean))];
+    const names = [...new Set(group.rows.map((row) => row.element).filter(Boolean))];
     return {
       ...group,
-      targetNames: [
-        ...new Set(group.rows.map((row) => row.element).filter(Boolean)),
-      ].join(", "),
+      targetLabel: labels.join(" / "),
+      targetNames: names.join(", "),
+      hasMultipleNames: names.length > 1,
+      roleLabel: displayName(group.observation.role, "Undeclared"),
+      treatmentLabel: displayName(group.observation.treatment, "Undeclared"),
+      rowCount: group.rows.length,
+      shortOutcome: outcome === "mixed" ? "Both" : outcome === "unassessed" ? "Unassessed" : "Violation",
       rowCountLabel: `${group.rows.length} finding${group.rows.length === 1 ? "" : "s"}`,
       outcome,
       outcomeLabel:
@@ -141,7 +152,16 @@ function semanticReview(page, pageNumber, findings, boxStyle, width, height) {
             : "Violation",
     };
   });
+  const outcomeSet = new Set(targets.map((target) => target.outcome));
+  const hasDifferentOutcomes = outcomeSet.size > 1 || outcomeSet.has("mixed");
+  const countHeading = hasDifferentOutcomes ? "Findings" : outcomeSet.has("unassessed") ? "Unassessed" : "Violations";
+  const markers = targets.filter((target) => target.style);
   return {
+    hasTargets: targets.length > 0,
+    hasDifferentOutcomes,
+    countHeading,
+    hasViolationMarks: markers.some((target) => target.outcome === "violation"),
+    hasUnassessedMarks: markers.some((target) => target.outcome === "unassessed"),
     passed: [...observations.values()].filter((o) => o.passed === true).length,
     violationCount,
     unassessedCount: findingCount - violationCount,
@@ -149,7 +169,7 @@ function semanticReview(page, pageNumber, findings, boxStyle, width, height) {
       (target) => target.style && target.outcome === "mixed",
     ),
     targets,
-    markers: targets.filter((target) => target.style),
+    markers,
   };
 }
 

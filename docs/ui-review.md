@@ -607,6 +607,15 @@ outcome. The full findings index and original capture remain available. Use
 View in findings for explicit navigation. Missing geometry is never invented;
 unlocated findings remain in the index.
 
+The index is secondary to the annotated capture (DR-006, DR-013, DR-021).
+It uses aligned columns for the mark, a bounded excerpt of the affected element's
+rendered text, declared role, treatment and finding count. A uniform outcome is
+stated once by the count heading; heterogeneous outcomes are labeled per row.
+Full selectors, raw declaration names and individual observed/expected values
+remain in the expanded evidence and JSON. A missing text excerpt is shown as
+unavailable, not inferred from a selector; an unlocated finding is explicit.
+The excerpt is descriptive context, not a finding identity or accessible name.
+
 ## Composition contracts
 
 DR-017–DR-020 provide opt-in relational measurements. They have no default numeric

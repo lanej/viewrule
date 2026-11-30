@@ -535,12 +535,37 @@ export async function runCompositionScenario({
         }
       }
       if (!capture.findings.length) {
+        assert.equal(await section.locator(".semantic-index-row").count(), 0);
         assert.equal(await markers.count(), 0);
         assert.equal(
           await figure.locator(".semantic-overlay-toggle").count(),
           0,
         );
         continue;
+      }
+      const indexRows = section.locator(".semantic-index-row");
+      assert.equal(await indexRows.count(), await section.locator(".semantic-target").count());
+      assert.equal(await section.locator(".semantic-index-row code").count(), 0, "Raw selectors belong in the expanded evidence");
+      for (const row of await indexRows.all()) {
+        const group = row.locator("xpath=parent::details");
+        const count = Number(await row.locator(".semantic-index-count").evaluate((el) => el.lastChild.textContent.trim()));
+        assert.equal(count, await group.locator(".semantic-finding").count());
+        const id = await row.locator(".semantic-index-mark strong").textContent();
+        const matching = capture.findings.filter((finding) => finding.observationId === id);
+        const label = await row.locator(".semantic-index-element").textContent();
+        assert.ok(matching.length);
+        if (matching.some((finding) => finding.targetLabel))
+          assert.ok(matching.some((finding) => finding.targetLabel && label.includes(finding.targetLabel)));
+      }
+      if (capture.name === "semantic-bad") {
+        assert.equal(await section.locator(".semantic-index-outcome").count(), 0, "Uniform violations share one heading");
+        assert.equal(await section.locator(".semantic-index-head > :last-child").textContent(), "Violations");
+        assert.equal(await indexRows.count(), 6);
+        const labels = await section.locator(".semantic-index-element").allTextContents();
+        assert.deepEqual(labels.map((label) => label.trim()), ["Alder", "Birch", "Delayed", "Cedar", "At risk", "Risk"]);
+      } else {
+        assert.equal(await section.locator(".semantic-index-outcome").count(), await indexRows.count());
+        assert.ok(await section.locator(".semantic-index-element small").count());
       }
       const image = figure.locator("img");
       const dimensions = await image.evaluate(async (el) => {

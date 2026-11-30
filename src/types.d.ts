@@ -375,6 +375,8 @@ export interface Finding {
   severity: "error" | "warning";
   message: string;
   observationId?: string;
+  /** Bounded rendered text excerpt for human navigation, not finding identity. */
+  targetLabel?: string | null;
   outcome?: "violation" | "unassessed";
   identity?: string;
   selector?: string;

@@ -113,6 +113,14 @@ export function inspectPage(rules) {
     width: box.right - box.left,
     height: box.bottom - box.top,
   });
+  // A bounded excerpt of rendered text is navigation context, not identity.
+  // Do not extract hidden content, form values, or fabricate a missing label.
+  const treatmentTargetLabel = (el) => {
+    if (!(el instanceof HTMLElement) || !visible(el)) return null;
+    const text = el.innerText.replace(/\s+/g, " ").trim();
+    const chars = Array.from(text);
+    return chars.length > 64 ? chars.slice(0, 63).join("") + "…" : text || null;
+  };
   const add = (rule, message, el, actual, expected, treatmentEvidence = null) =>
     findings.push({
       rule: rule.id,
@@ -128,6 +136,7 @@ export function inspectPage(rules) {
           ? documentBox(rect(el))
           : null,
       ...treatmentEvidence,
+      ...(treatmentEvidence ? { targetLabel: treatmentTargetLabel(el) } : {}),
     });
   const width = document.documentElement.clientWidth;
   const viewportBounds = { left: 0, right: width, top: 0, bottom: innerHeight };
