@@ -132,6 +132,13 @@ export async function runCompositionScenario({
         carriers[0].removeAttribute('data-semantic-role');
         carriers[1].setAttribute('data-treatment', 'unknown');
         carriers[2].setAttribute('data-treatment', 'tinted-pill');
+        Object.assign(carriers[2].style, {
+          color: 'rgb(237, 191, 132)',
+          backgroundColor: 'rgb(73, 52, 38)',
+          borderRadius: '5px',
+          paddingLeft: '7px',
+          paddingRight: '7px'
+        });
         document.querySelector('[data-case="compound-one-hue"] .scope-good .scope-value').style.display = 'none';
       });
     }`,
@@ -246,10 +253,15 @@ export async function runCompositionScenario({
               entry.treatment === "unknown" && entry.status === "unassessed",
           ),
         );
+        const disallowed = measurements.find(
+          (entry) => entry.permitted === false,
+        );
+        assert.equal(disallowed.passed, false);
         assert.ok(
-          measurements.some(
-            (entry) => entry.permitted === false && entry.passed === false,
+          disallowed.styles.every((style) =>
+            style.allowed.includes(style.actual),
           ),
+          "Even correctly rendered styling must fail if the role forbids it",
         );
         assert.ok(
           measurements

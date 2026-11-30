@@ -2091,6 +2091,7 @@ export function inspectPage(rules) {
             permitted,
           );
         const contract = rule.treatments[treatment];
+        /** @param {Element} target @param {Record<string, string[]>} styles */
         const measureStyles = (target, styles) => {
           if (!(target instanceof HTMLElement) || !visible(target)) {
             unassessed(

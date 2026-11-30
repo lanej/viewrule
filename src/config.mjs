@@ -192,7 +192,7 @@ const semanticAttribute = { type: "string", pattern: "^data-[a-z][a-z0-9-]*$" };
 const semanticStyles = {
   type: "object",
   minProperties: 1,
-  propertyNames: { pattern: "^[a-z][a-z0-9-]*$" },
+  propertyNames: { type: "string", pattern: "^[a-z][a-z0-9-]*$" },
   additionalProperties: names,
 };
 const semanticPart = object(
