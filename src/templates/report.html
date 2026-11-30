@@ -362,6 +362,161 @@
       .tile img {
         max-width: none;
       }
+
+      .annotation-inspector {
+        position: fixed;
+        inset: auto;
+        z-index: 1000;
+        box-sizing: border-box;
+        width: min(388px, calc(100vw - 20px));
+        max-height: min(500px, calc(100vh - 20px));
+        margin: 0;
+        padding: 0;
+        border: 1px solid #687d70;
+        border-radius: 9px;
+        background: #1b2823;
+        color: #e2eae5;
+        color-scheme: dark;
+        font: 14px/1.4 system-ui, sans-serif;
+        box-shadow: 0 12px 32px #0009, 0 2px 6px #0007;
+        overflow: auto;
+        overflow-wrap: anywhere;
+        overscroll-behavior: contain;
+      }
+      .annotation-inspector[hidden] {
+        display: none;
+      }
+      .annotation-inspector::backdrop {
+        background: transparent;
+        pointer-events: none;
+      }
+      .annotation-header {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        align-items: start;
+        gap: 8px;
+        padding: 12px 14px 10px;
+        border-bottom: 1px solid #40534a;
+      }
+      .annotation-title {
+        font-size: 15px;
+        font-weight: 700;
+        margin: 0 0 3px;
+      }
+      .annotation-context {
+        margin: 0;
+        font-size: 12px;
+        color: #b8c9be;
+      }
+      .annotation-close {
+        background: none;
+        color: #d8e7dd;
+        border: 0;
+        border-radius: 4px;
+        font: 22px/1 system-ui, sans-serif;
+        padding: 3px 5px;
+        cursor: pointer;
+      }
+      .annotation-close:hover {
+        background: #31463b;
+      }
+      .annotation-close:focus-visible,
+      .annotation-inspector a:focus-visible,
+      .annotation-inspector summary:focus-visible {
+        outline: 2px solid #b6c6ff;
+        outline-offset: 2px;
+      }
+      .annotation-content {
+        padding: 0 14px;
+      }
+      .annotation-rule {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 6px 10px;
+        padding: 9px 0;
+        color: #b8c9be;
+        font-size: 12px;
+      }
+      .annotation-finding {
+        padding: 10px 0;
+        border-top: 1px solid #40534a;
+      }
+      .annotation-property {
+        display: block;
+        font-weight: 650;
+        margin-bottom: 3px;
+      }
+      .annotation-finding small {
+        display: block;
+        font-size: 12px;
+        color: #b8c9be;
+        margin-bottom: 8px;
+      }
+      .annotation-values {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+        gap: 7px;
+        margin: 0;
+      }
+      .annotation-value {
+        background: #121c18;
+        border-radius: 5px;
+        padding: 7px 8px;
+        min-width: 0;
+      }
+      .annotation-value dt {
+        color: #aabcb0;
+        font-size: 11px;
+        margin: 0 0 4px;
+      }
+      .annotation-value dd {
+        margin: 0;
+        font: 12px/1.45 ui-monospace, SFMono-Regular, Consolas, monospace;
+      }
+      .annotation-finding[data-outcome="violation"] .annotation-value:first-child dd {
+        color: #ffae96;
+      }
+      .annotation-finding[data-outcome="unassessed"] .annotation-value:first-child dd {
+        color: #b6c6ff;
+      }
+      .annotation-value:last-child dd {
+        color: #a9d5b8;
+      }
+      .annotation-guidance {
+        border-top: 1px solid #40534a;
+        padding: 10px 0;
+        font-size: 13px;
+      }
+      .annotation-guidance summary {
+        color: #c9d9ce;
+        cursor: pointer;
+      }
+      .annotation-guidance p {
+        margin: 6px 0 0;
+      }
+      .annotation-footer {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        padding: 9px 14px;
+        border-top: 1px solid #40534a;
+        font-size: 12px;
+        color: #aabcb0;
+      }
+      .annotation-inspector a {
+        color: #9cddbb;
+      }
+      .annotation-pin-hint::before {
+        content: "Click to pin";
+      }
+      .annotation-inspector[data-pinned="true"] .annotation-pin-hint::before {
+        content: "Pinned · Esc to close";
+      }
+      .semantic-marker[data-inspecting] {
+        box-shadow: 0 0 0 1px #15201c, 0 0 0 3px var(--mark-color);
+      }
     </style>
   </head>
   <body>
@@ -696,5 +851,6 @@ ui-review feedback --report .ui-review/runs/{{id}}/report.json --decision approv
 ui-review feedback --report .ui-review/runs/{{id}}/report.json --decision adjust --note "What to change and why"</pre>
       </section>
     </main>
+    {{> annotationInspector}}
   </body>
 </html>

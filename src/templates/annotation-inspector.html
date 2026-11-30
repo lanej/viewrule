@@ -1,0 +1,221 @@
+<aside id="annotation-inspector" class="annotation-inspector" popover="manual" hidden role="dialog" aria-labelledby="annotation-title">
+  <header class="annotation-header">
+    <div>
+      <h2 id="annotation-title" class="annotation-title"></h2>
+      <p class="annotation-context"></p>
+    </div>
+    <button type="button" class="annotation-close" aria-label="Close annotation details">×</button>
+  </header>
+  <div class="annotation-content"></div>
+  <footer class="annotation-footer">
+    <a class="annotation-index" href="#">View in findings</a>
+    <span class="annotation-pin-hint"></span>
+  </footer>
+</aside>
+<script>
+  // Local inspection is a view of the existing finding group, not a new finding.
+  (() => {
+    const badges = document.querySelectorAll(".semantic-badge");
+    const panel = document.getElementById("annotation-inspector");
+    if (!badges.length || !panel) return;
+    const title = panel.querySelector(".annotation-title");
+    const context = panel.querySelector(".annotation-context");
+    const content = panel.querySelector(".annotation-content");
+    const closeButton = panel.querySelector(".annotation-close");
+    const indexLink = panel.querySelector(".annotation-index");
+    let active = null;
+    let pinned = false;
+    let closeTimer;
+    let restoring = false;
+
+    const make = (tag, className, text) => {
+      const el = document.createElement(tag);
+      el.className = className;
+      if (text !== undefined) el.textContent = text;
+      return el;
+    };
+    const cancelClose = () => clearTimeout(closeTimer);
+    const dismiss = (restoreFocus = false) => {
+      cancelClose();
+      const badge = active;
+      if (!badge) return;
+      const returnFocus = restoreFocus && panel.contains(document.activeElement);
+      active = null;
+      pinned = false;
+      badge.setAttribute("aria-expanded", "false");
+      badge.closest(".semantic-marker").removeAttribute("data-inspecting");
+      if (typeof panel.hidePopover === "function") panel.hidePopover();
+      panel.hidden = true;
+      panel.removeAttribute("data-anchor");
+      panel.removeAttribute("data-pinned");
+      content.replaceChildren();
+      if (returnFocus && badge.getClientRects().length) {
+        restoring = true;
+        badge.focus({ preventScroll: true });
+        restoring = false;
+      }
+    };
+    const clamp = (value, min, max) => Math.max(min, Math.min(value, max));
+    function position() {
+      if (!active) return;
+      const w = document.documentElement.clientWidth;
+      const h = document.documentElement.clientHeight;
+      const a = active.getBoundingClientRect();
+      // The badge may be inside a clipped screenshot or a native-size scroller.
+      let left = 0, top = 0, right = w, bottom = h;
+      for (let el = active.parentElement; el; el = el.parentElement) {
+        const style = getComputedStyle(el);
+        const r = el.getBoundingClientRect();
+        if (["hidden", "clip", "auto", "scroll"].includes(style.overflowX)) {
+          left = Math.max(left, r.left);
+          right = Math.min(right, r.right);
+        }
+        if (["hidden", "clip", "auto", "scroll"].includes(style.overflowY)) {
+          top = Math.max(top, r.top);
+          bottom = Math.min(bottom, r.bottom);
+        }
+      }
+      if (!a.width || !a.height || a.right <= left || a.left >= right || a.bottom <= top || a.top >= bottom) {
+        dismiss();
+        return;
+      }
+      const r = active.closest(".semantic-marker").getBoundingClientRect();
+      const gap = 8, margin = 10;
+      const b = {
+        left: Math.max(left, Math.min(a.left, r.left)),
+        right: Math.min(right, Math.max(a.right, r.right)),
+        top: Math.max(top, Math.min(a.top, r.top)),
+        bottom: Math.min(bottom, Math.max(a.bottom, r.bottom)),
+      };
+      panel.style.width = Math.max(1, Math.min(388, w - 2 * margin)) + "px";
+      panel.style.maxHeight = Math.max(1, Math.min(500, h - 2 * margin)) + "px";
+      const pw = panel.offsetWidth;
+      const ph = panel.offsetHeight;
+      let x, y;
+      // Prefer an adjacent placement that does not obscure the measured target.
+      // Fall back to above/below and constrain the panel to the viewport.
+      if (b.left - gap - pw >= margin) {
+        x = b.left - gap - pw;
+        y = a.top;
+      } else if (b.right + gap + pw <= w - margin) {
+        x = b.right + gap;
+        y = a.top;
+      } else {
+        const above = b.top - gap - margin;
+        const below = h - margin - b.bottom - gap;
+        const useBelow = below >= ph || below >= above;
+        const available = useBelow ? below : above;
+        if (available >= 100) panel.style.maxHeight = Math.min(500, available) + "px";
+        x = a.left;
+        y = useBelow ? b.bottom + gap : b.top - gap - panel.offsetHeight;
+      }
+      panel.style.left = clamp(x, margin, w - margin - pw) + "px";
+      panel.style.top = clamp(y, margin, h - margin - panel.offsetHeight) + "px";
+    }
+    function populate(badge) {
+      const source = document.getElementById(badge.getAttribute("href").slice(1));
+      if (!source) return false;
+      title.textContent = badge.dataset.inspectionTitle;
+      context.textContent = badge.dataset.inspectionContext;
+      indexLink.href = badge.getAttribute("href");
+      const ruleLine = make("div", "annotation-rule");
+      for (const el of source.querySelectorAll(":scope > p:first-child > code, :scope > p:first-child > a")) {
+        if (!el.getAttribute("href")?.endsWith("-mark")) ruleLine.append(el.cloneNode(true));
+      }
+      const list = make("div", "annotation-findings");
+      for (const row of source.querySelectorAll(".semantic-finding")) {
+        const item = make("article", "annotation-finding");
+        for (const key of ["findingId", "observationId", "outcome"]) item.dataset[key] = row.dataset[key];
+        item.append(make("strong", "annotation-property", row.cells[0].querySelector("strong").textContent));
+        // The canonical finding retains the sole HTML id; its existing link
+        // intentionally navigates to the index only when selected.
+        item.append(row.cells[0].querySelector("small").cloneNode(true));
+        const values = make("dl", "annotation-values");
+        for (const [i, label] of [[1, "Observed"], [2, "Expected"]]) {
+          const field = make("div", "annotation-value");
+          field.append(make("dt", "", label), make("dd", "", row.cells[i].textContent.trim()));
+          values.append(field);
+        }
+        item.append(values);
+        list.append(item);
+      }
+      content.replaceChildren(ruleLine, list);
+      const notes = [...source.querySelectorAll(":scope > p")].slice(1);
+      if (notes.length) {
+        const details = make("details", "annotation-guidance");
+        details.append(make("summary", "", "Rule reason and remediation"), ...notes.map((note) => note.cloneNode(true)));
+        content.append(details);
+      }
+      panel.scrollTop = 0;
+      return true;
+    }
+    function show(badge, keepOpen = false) {
+      cancelClose();
+      if (pinned && !keepOpen && active !== badge) return;
+      if (active !== badge) {
+        dismiss();
+        if (!populate(badge)) return;
+        active = badge;
+        badge.setAttribute("aria-expanded", "true");
+        badge.closest(".semantic-marker").setAttribute("data-inspecting", "");
+        panel.dataset.anchor = badge.id;
+        panel.hidden = false;
+        if (typeof panel.showPopover === "function") panel.showPopover();
+      }
+      if (keepOpen) pinned = true;
+      panel.dataset.pinned = String(pinned);
+      position();
+      if (keepOpen && active) closeButton.focus({ preventScroll: true });
+    }
+    const deferClose = () => {
+      cancelClose();
+      closeTimer = setTimeout(() => {
+        if (!active || pinned || active.matches(":hover") || panel.matches(":hover") || active === document.activeElement || panel.contains(document.activeElement)) return;
+        dismiss();
+      }, 280);
+    };
+    for (const badge of badges) {
+      badge.setAttribute("aria-controls", panel.id);
+      badge.setAttribute("aria-haspopup", "dialog");
+      badge.setAttribute("aria-expanded", "false");
+      badge.removeAttribute("title");
+      badge.addEventListener("pointerenter", (event) => {
+        if (event.pointerType !== "touch") show(badge);
+      });
+      badge.addEventListener("pointerleave", deferClose);
+      badge.addEventListener("focus", () => {
+        if (!restoring) show(badge);
+      });
+      badge.addEventListener("blur", deferClose);
+      badge.addEventListener("click", (event) => {
+        if (event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+        event.preventDefault();
+        if (active === badge && pinned) dismiss(true);
+        else show(badge, true);
+      });
+    }
+    panel.addEventListener("pointerenter", cancelClose);
+    panel.addEventListener("pointerleave", deferClose);
+    panel.addEventListener("focusout", deferClose);
+    closeButton.addEventListener("click", () => dismiss(true));
+    panel.addEventListener("click", (event) => {
+      if (event.target.closest('a[href^="#"]')) dismiss();
+    });
+    document.addEventListener("pointerdown", (event) => {
+      if (active && !panel.contains(event.target) && !event.target.closest(".semantic-badge")) dismiss();
+    });
+    document.addEventListener("keydown", (event) => {
+      if (active && event.key === "Escape") {
+        event.preventDefault();
+        dismiss(true);
+      }
+    });
+    document.addEventListener("change", (event) => {
+      if (active && event.target.matches(".semantic-overlay-toggle") && !event.target.checked) dismiss();
+    });
+    window.addEventListener("resize", position);
+    window.addEventListener("scroll", (event) => {
+      if (!(event.target instanceof Node) || !panel.contains(event.target)) position();
+    }, true);
+  })();
+</script>

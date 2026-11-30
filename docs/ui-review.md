@@ -599,6 +599,14 @@ multiple permitted treatments and a compound token with independently checked
 segments. The same declarations appear in both the passing and rejected
 variants; different CSS is what causes the rejected variant to fail.
 
+The report marks the recorded target or descendant box. Hover or focus a badge
+to inspect its observed and expected values adjacent to the capture; click or
+tap to pin the panel, and use Escape or Close to dismiss. The local panel reads
+the canonical finding group in the report, preserving each JSON identity and
+outcome. The full findings index and original capture remain available. Use
+View in findings for explicit navigation. Missing geometry is never invented;
+unlocated findings remain in the index.
+
 ## Composition contracts
 
 DR-017–DR-020 provide opt-in relational measurements. They have no default numeric

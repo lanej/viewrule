@@ -612,17 +612,64 @@ export async function runCompositionScenario({
       await figure.screenshot({
         path: path.join(compositionEvidence, `${capture.name}-overlay.png`),
       });
-      const badge = markers.first().locator("a");
+      const badge =
+        capture.name === "semantic-bad"
+          ? markers.locator('xpath=self::*[@data-observation-id="T6"]').locator("a")
+          : figure.locator('.semantic-marker[data-outcome="mixed"] a');
       const targetId = (await badge.getAttribute("href")).slice(1);
-      await badge.click();
       const target = section.locator(`[id="${targetId}"]`);
-      assert.ok(await target.isVisible(), "A badge should reveal its evidence");
+      const inspector = page.locator("#annotation-inspector");
+      await badge.hover();
+      await inspector.waitFor({ state: "visible" });
+      assert.equal(await badge.getAttribute("aria-expanded"), "true");
+      assert.equal(await inspector.getAttribute("data-pinned"), "false");
+      assert.equal(await inspector.getAttribute("data-anchor"), await badge.getAttribute("id"));
+      const indexed = await target.locator(".semantic-finding").evaluateAll((elements) =>
+        elements.map((el) => ({
+          identity: el.getAttribute("data-finding-id"),
+          observationId: el.getAttribute("data-observation-id"),
+          outcome: el.getAttribute("data-outcome"),
+          values: [...el.querySelectorAll("td")].slice(1).map((cell) => cell.textContent.trim()),
+        })),
+      );
+      const local = await inspector.locator(".annotation-finding").evaluateAll((elements) =>
+        elements.map((el) => ({
+          identity: el.getAttribute("data-finding-id"),
+          observationId: el.getAttribute("data-observation-id"),
+          outcome: el.getAttribute("data-outcome"),
+          values: [...el.querySelectorAll("dd")].map((cell) => cell.textContent.trim()),
+        })),
+      );
+      assert.deepEqual(local, indexed, "Local panel and finding index retain the same evidence");
+      const bounds = await inspector.boundingBox();
+      const viewport = page.viewportSize();
+      assert.ok(bounds.x >= 0 && bounds.y >= 0 && bounds.x + bounds.width <= viewport.width && bounds.y + bounds.height <= viewport.height);
+      const beforeURL = page.url();
+      const beforeScroll = await page.evaluate(() => globalThis.scrollY);
+      await badge.click();
+      assert.equal(await inspector.getAttribute("data-pinned"), "true");
+      assert.equal(page.url(), beforeURL, "Inspecting locally must not navigate");
+      assert.equal(await page.evaluate(() => globalThis.scrollY), beforeScroll);
+      await page.mouse.move(2, 2);
+      assert.ok(await inspector.isVisible(), "Pinned evidence stays open");
+      await page.keyboard.press("Escape");
+      await inspector.waitFor({ state: "hidden" });
+      assert.equal(await badge.getAttribute("aria-expanded"), "false");
+      assert.ok(await badge.evaluate((el) => el === globalThis.document.activeElement));
+      await badge.press("Enter");
+      assert.equal(await inspector.getAttribute("data-pinned"), "true");
+      await inspector.getByRole("link", { name: "View in findings" }).click();
+      assert.ok(await target.isVisible(), "Explicit index navigation remains available");
+      assert.equal(new URL(page.url()).hash.slice(1), targetId);
       await target.getByRole("link", { name: "Locate in capture" }).click();
       assert.equal(
         new URL(page.url()).hash.slice(1),
         await badge.getAttribute("id"),
       );
+      await badge.hover();
+      await inspector.waitFor({ state: "visible" });
       await figure.locator(".semantic-overlay-toggle").uncheck();
+      assert.equal(await inspector.isVisible(), false);
       assert.equal(
         await figure.locator(".semantic-overlay-layer").isVisible(),
         false,

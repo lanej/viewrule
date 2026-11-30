@@ -129,6 +129,8 @@
               class="semantic-badge"
               id="{{anchor}}-mark"
               href="#{{anchor}}"
+              data-inspection-title="{{observation.observationId}} · {{outcomeLabel}}"
+              data-inspection-context="{{observation.role}}{{^observation.role}}Undeclared role{{/observation.role}}{{#observation.treatment}} / {{.}}{{/observation.treatment}} · {{rowCountLabel}}{{#targetNames}} · {{.}}{{/targetNames}}"
               aria-label="{{observation.observationId}} · {{outcomeLabel}} · {{targetNames}}. Review {{rowCountLabel}}."
               title="{{observation.observationId}} · {{outcomeLabel}} · {{targetNames}}"
               >{{observation.observationId}}</a
@@ -162,7 +164,7 @@
       <span class="semantic-swatch unassessed"></span> Unassessed
       {{#hasMixedMarks}}<span class="semantic-swatch mixed"></span>
       Both{{/hasMixedMarks}}
-      <span>Choose a mark to inspect its evidence.</span>
+      <span>Hover or focus a mark to inspect; click or tap to pin.</span>
     </p>
     {{/hasSemanticMarkers}} {{#targets}}
     <details class="semantic-group">

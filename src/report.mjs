@@ -7,6 +7,7 @@ const template = (name) =>
   readFileSync(new URL(`./templates/${name}.html`, import.meta.url), "utf8");
 const reportTemplate = template("report");
 const pageTemplate = template("page");
+const annotationInspectorTemplate = template("annotation-inspector");
 const policyTemplate = template("design-rules");
 const documentsTemplate = template("project-documents");
 
@@ -434,6 +435,6 @@ export function renderReport(report, preferences, reference) {
         pageView(page, reference, documents, index + 1),
       ),
     },
-    { page: pageTemplate },
+    { page: pageTemplate, annotationInspector: annotationInspectorTemplate },
   );
 }
