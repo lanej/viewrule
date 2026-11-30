@@ -117,7 +117,11 @@ export function inspectPage(rules) {
   // Do not extract hidden content, form values, or fabricate a missing label.
   const treatmentTargetLabel = (el) => {
     if (!(el instanceof HTMLElement) || !visible(el)) return null;
-    if (el.matches("input, textarea, select") || el.querySelector("input, textarea, select")) return null;
+    if (
+      el.matches("input, textarea, select") ||
+      el.querySelector("input, textarea, select")
+    )
+      return null;
     const text = el.innerText.replace(/\s+/g, " ").trim();
     const chars = Array.from(text);
     return chars.length > 64 ? chars.slice(0, 63).join("") + "…" : text || null;
