@@ -161,14 +161,23 @@
     </p>
     {{#hasSemanticMarkers}}
     <p class="semantic-key">
-      {{#hasViolationMarks}}<span class="semantic-key-item"><span class="semantic-swatch" aria-hidden="true"></span> Violation</span>{{/hasViolationMarks}}
-      {{#hasUnassessedMarks}}<span class="semantic-key-item"><span class="semantic-swatch unassessed" aria-hidden="true"></span> Unassessed</span>{{/hasUnassessedMarks}}
-      {{#hasMixedMarks}}<span class="semantic-key-item"><span class="semantic-swatch mixed" aria-hidden="true"></span> Both</span>{{/hasMixedMarks}}
+      {{#hasViolationMarks}}<span class="semantic-key-item"
+        ><span class="semantic-swatch" aria-hidden="true"></span>
+        Violation</span
+      >{{/hasViolationMarks}} {{#hasUnassessedMarks}}<span
+        class="semantic-key-item"
+        ><span class="semantic-swatch unassessed" aria-hidden="true"></span>
+        Unassessed</span
+      >{{/hasUnassessedMarks}} {{#hasMixedMarks}}<span class="semantic-key-item"
+        ><span class="semantic-swatch mixed" aria-hidden="true"></span>
+        Both</span
+      >{{/hasMixedMarks}}
       <span>Hover or focus a mark; click or tap to pin.</span>
     </p>
-    {{/hasSemanticMarkers}}
-    {{#hasTargets}}
-    <div class="semantic-index{{#hasDifferentOutcomes}} semantic-index-mixed{{/hasDifferentOutcomes}}">
+    {{/hasSemanticMarkers}} {{#hasTargets}}
+    <div
+      class="semantic-index{{#hasDifferentOutcomes}} semantic-index-mixed{{/hasDifferentOutcomes}}"
+    >
       <div class="semantic-index-head" aria-hidden="true">
         <span>Mark</span>
         <span>Element</span>
@@ -180,68 +189,96 @@
       {{#targets}}
       <details class="semantic-group">
         <summary class="semantic-index-row" data-outcome="{{outcome}}">
-          <span class="semantic-index-mark"><span class="semantic-index-chevron" aria-hidden="true"></span><strong>{{observation.observationId}}</strong></span>
-          <span class="semantic-index-element">{{#targetLabel}}{{.}}{{/targetLabel}}{{^targetLabel}}—{{/targetLabel}}{{#locationNote}}<small>Not located</small>{{/locationNote}}</span>
-          <span class="semantic-index-role"><span class="semantic-index-sr">Role: </span>{{roleLabel}}</span>
-          <span class="semantic-index-treatment"><span class="semantic-index-sr">Treatment: </span>{{treatmentLabel}}</span>
-          {{#hasDifferentOutcomes}}<span class="semantic-index-outcome"><span class="semantic-index-sr">Outcome: </span>{{shortOutcome}}</span>{{/hasDifferentOutcomes}}
-          <span class="semantic-index-count"><span class="semantic-index-sr">{{countHeading}}: </span>{{rowCount}}</span>
+          <span class="semantic-index-mark"
+            ><span class="semantic-index-chevron" aria-hidden="true"></span
+            ><strong>{{observation.observationId}}</strong></span
+          >
+          <span class="semantic-index-element"
+            >{{#targetLabel}}{{.}}{{/targetLabel}}{{^targetLabel}}—{{/targetLabel}}{{#locationNote}}<small
+              >Not located</small
+            >{{/locationNote}}</span
+          >
+          <span class="semantic-index-role"
+            ><span class="semantic-index-sr">Role: </span>{{roleLabel}}</span
+          >
+          <span class="semantic-index-treatment"
+            ><span class="semantic-index-sr">Treatment: </span
+            >{{treatmentLabel}}</span
+          >
+          {{#hasDifferentOutcomes}}<span class="semantic-index-outcome"
+            ><span class="semantic-index-sr">Outcome: </span
+            >{{shortOutcome}}</span
+          >{{/hasDifferentOutcomes}}
+          <span class="semantic-index-count"
+            ><span class="semantic-index-sr">{{countHeading}}: </span
+            >{{rowCount}}</span
+          >
         </summary>
-      <div id="{{anchor}}" class="semantic-target" tabindex="-1">
-        <p>
-          <code>{{firstFinding.rule}}</code>
-          {{#firstFinding.citations}} ·
-          <a href="design-rules.html#{{id}}">{{id}}</a
-          >{{/firstFinding.citations}} {{#firstFinding.sourceCitations}} ·
-          <a href="{{href}}">{{source}}</a>{{/firstFinding.sourceCitations}}
-          {{#style}} ·
-          <a href="#{{anchor}}-mark">Locate in capture</a>{{/style}}
-        </p>
-        <p class="semantic-target-meta">
-          Role: <code>{{observation.role}}{{^observation.role}}undeclared{{/observation.role}}</code> ·
-          Treatment: <code>{{observation.treatment}}{{^observation.treatment}}undeclared{{/observation.treatment}}</code> ·
-          Target: <code>{{targetNames}}{{^targetNames}}{{firstFinding.selector}}{{/targetNames}}</code>
-          {{#locationNote}} · {{.}}{{/locationNote}}
-        </p>
-        <table>
-          <thead>
-            <tr>
-              <th>Finding</th>
-              <th>Observed</th>
-              <th>Expected</th>
-            </tr>
-          </thead>
-          <tbody>
-            {{#rows}}
-            <tr
-              class="semantic-finding"
-              id="{{identity}}"
-              data-finding-id="{{identity}}"
-              data-observation-id="{{observationId}}"
-              data-outcome="{{outcome}}"
+        <div id="{{anchor}}" class="semantic-target" tabindex="-1">
+          <p>
+            <code>{{firstFinding.rule}}</code>
+            {{#firstFinding.citations}} ·
+            <a href="design-rules.html#{{id}}">{{id}}</a
+            >{{/firstFinding.citations}} {{#firstFinding.sourceCitations}} ·
+            <a href="{{href}}">{{source}}</a>{{/firstFinding.sourceCitations}}
+            {{#style}} ·
+            <a href="#{{anchor}}-mark">Locate in capture</a>{{/style}}
+          </p>
+          <p class="semantic-target-meta">
+            Role:
+            <code
+              >{{observation.role}}{{^observation.role}}undeclared{{/observation.role}}</code
             >
-              <td>
-                <strong>{{label}}</strong><br />
-                <small
-                  >{{outcome}} · {{severity}}
-                  {{#hasMultipleNames}} · <code>{{element}}</code>{{/hasMultipleNames}}
-                  {{#identity}} ·
-                  <a href="#{{.}}" aria-label="Finding {{.}}" title="{{.}}">#</a
-                  >{{/identity}}</small
-                >
-              </td>
-              <td><code>{{observed}}</code></td>
-              <td><code>{{expectedLabel}}</code></td>
-            </tr>
-            {{/rows}}
-          </tbody>
-        </table>
-        {{#firstFinding.reason}}
-        <p>{{.}}</p>
-        {{/firstFinding.reason}} {{#firstFinding.suggestion}}
-        <p>{{.}}</p>
-        {{/firstFinding.suggestion}}
-      </div>
+            · Treatment:
+            <code
+              >{{observation.treatment}}{{^observation.treatment}}undeclared{{/observation.treatment}}</code
+            >
+            · Target:
+            <code
+              >{{targetNames}}{{^targetNames}}{{firstFinding.selector}}{{/targetNames}}</code
+            >
+            {{#locationNote}} · {{.}}{{/locationNote}}
+          </p>
+          <table>
+            <thead>
+              <tr>
+                <th>Finding</th>
+                <th>Observed</th>
+                <th>Expected</th>
+              </tr>
+            </thead>
+            <tbody>
+              {{#rows}}
+              <tr
+                class="semantic-finding"
+                id="{{identity}}"
+                data-finding-id="{{identity}}"
+                data-observation-id="{{observationId}}"
+                data-outcome="{{outcome}}"
+              >
+                <td>
+                  <strong>{{label}}</strong><br />
+                  <small
+                    >{{outcome}} · {{severity}} {{#hasMultipleNames}} ·
+                    <code>{{element}}</code>{{/hasMultipleNames}} {{#identity}}
+                    ·
+                    <a href="#{{.}}" aria-label="Finding {{.}}" title="{{.}}"
+                      >#</a
+                    >{{/identity}}</small
+                  >
+                </td>
+                <td><code>{{observed}}</code></td>
+                <td><code>{{expectedLabel}}</code></td>
+              </tr>
+              {{/rows}}
+            </tbody>
+          </table>
+          {{#firstFinding.reason}}
+          <p>{{.}}</p>
+          {{/firstFinding.reason}} {{#firstFinding.suggestion}}
+          <p>{{.}}</p>
+          {{/firstFinding.suggestion}}
+        </div>
       </details>
       {{/targets}}
     </div>
