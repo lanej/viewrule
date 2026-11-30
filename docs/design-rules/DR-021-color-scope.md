@@ -40,13 +40,14 @@ label adds no value; retain the identity in text.
 **Neutral pill:** Use when a discrete boundary is meaningful: a removable
 filter, a bounded token, or a category that must be distinguished from surrounding
 prose. A table column already establishes the category; it does not inherently
-need pills. Color is not a prerequisite for containment. A noninteractive badge must not imply an action.
+need pills. Color is not a prerequisite for containment. A noninteractive badge
+must not imply an action.
 
 **Tinted pill:** Use when a discrete boundary and a semantic color are both
 necessary, such as an independently scanned warning state. Foreground and
 background can be tonal variants of the same semantic hue; they are not two
-independent encodings. Compare against equally legible colored text, not only uncolored text. Ordinary
-states need not receive equal emphasis to exceptions.
+independent encodings. Compare against equally legible colored text, not only
+uncolored text. Ordinary states need not receive equal emphasis to exceptions.
 
 **Compound pill:** Join two segments only when each conveys a distinct part of
 one meaningful unit and the boundary between them is informative. For example,
@@ -79,8 +80,8 @@ If both are needed, use a semantic token. Join segments only when their
 relationship must remain visually intact; choose one or two hues according to
 the independently meaningful mappings. Evaluate regional scope and salience
 separately; a stronger fill is not an automatic escalation. Inspect the rendered
-interface in context. Identify the meaning
-and scope of each colored element and the relationship each boundary expresses.
+interface in context. Identify the meaning and scope of each colored element
+and the relationship each boundary expresses.
 Check whether weaker treatment preserves the same utility, whether ordinary
 states compete with actionable exceptions, and whether compound segments express
 independently meaningful roles. Essential distinctions must survive removal of

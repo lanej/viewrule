@@ -818,3 +818,20 @@ body {
     padding: 6px 2px;
   }
 }
+
+/* Keep paired sample surfaces and explanations aligned on wide screens. */
+@media (min-width: 701px) {
+  #composition-examples:not([data-quality]) .scope-pair {
+    grid-template-rows: auto auto auto;
+    row-gap: 8px;
+  }
+  #composition-examples:not([data-quality]) .scope-variant {
+    display: grid;
+    grid-template-rows: subgrid;
+    grid-row: span 3;
+    row-gap: 8px;
+  }
+}
+.scope-decision .scope-data tbody tr:last-child th {
+  border-bottom: 0;
+}

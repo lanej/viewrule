@@ -2292,6 +2292,24 @@ test(
               "A compound annotation must keep both parts on the same line",
             );
           }
+          const looseParts = await annotations
+            .locator(".scope-bad .scope-route-pair:last-child .scope-part")
+            .evaluateAll((parts) =>
+              parts.map((part) => part.getBoundingClientRect().top),
+            );
+          assert.equal(looseParts.length, 2);
+          assert.notEqual(
+            looseParts[0],
+            looseParts[1],
+            "The independent parts demonstrate the displaced state at the authored strip width",
+          );
+          for (const part of [".scope-route-a-part", ".scope-route-b-part", ".scope-value"]) {
+            const colors = await annotations.locator(part).evaluateAll((nodes) =>
+              nodes.map((node) => globalThis.getComputedStyle(node).color),
+            );
+            assert.equal(colors.length, 2);
+            assert.equal(colors[0], colors[1], "The color mapping is held constant");
+          }
           for (const example of await cases.all()) {
             const good = example.locator(".scope-good .scope-preview");
             const bad = example.locator(".scope-bad .scope-preview");
