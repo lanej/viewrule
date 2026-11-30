@@ -2281,10 +2281,16 @@ test(
           const paired = annotations.locator(".scope-good .scope-route-pair");
           assert.equal(await paired.count(), 2);
           for (const route of await paired.all()) {
-            const bounds = await route.locator(".scope-part").evaluateAll(
-              (parts) => parts.map((part) => part.getBoundingClientRect().top),
+            const bounds = await route
+              .locator(".scope-part")
+              .evaluateAll((parts) =>
+                parts.map((part) => part.getBoundingClientRect().top),
+              );
+            assert.equal(
+              bounds[0],
+              bounds[1],
+              "A compound annotation must keep both parts on the same line",
             );
-            assert.equal(bounds[0], bounds[1], "A compound annotation must keep both parts on the same line");
           }
           for (const example of await cases.all()) {
             const good = example.locator(".scope-good .scope-preview");

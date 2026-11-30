@@ -786,7 +786,10 @@ body {
 .scope-case[data-case="compound-two-hues"] .scope-bad .scope-route-pair {
   display: contents;
 }
-.scope-case[data-case="compound-two-hues"] .scope-bad .scope-route-pair .scope-part {
+.scope-case[data-case="compound-two-hues"]
+  .scope-bad
+  .scope-route-pair
+  .scope-part {
   border-radius: 5px;
 }
 .scope-imports {
