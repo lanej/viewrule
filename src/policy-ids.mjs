@@ -86,6 +86,7 @@ export const designRuleRegistry = Object.freeze([
   { id: "DR-018", file: "DR-018-rhythm.md", enforcement: "automated" },
   { id: "DR-019", file: "DR-019-spatial-economy.md", enforcement: "automated" },
   { id: "DR-020", file: "DR-020-balance.md", enforcement: "automated" },
+  { id: "DR-021", file: "DR-021-color-scope.md", enforcement: "review" },
 ]);
 
 export const designRuleIds = Object.freeze(

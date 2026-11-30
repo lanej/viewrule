@@ -40,8 +40,9 @@ why controls/prose use warnings and numeric alignment uses explicit annotations.
 | [DR-018](design-rules/DR-018-rhythm.md) — Rhythm | `gap-variance` bounds the coefficient of variation of adjacent border-box gaps along one declared axis; overlapping sequences fail. | The intended sequence, equivalent relationships, group separation, and useful absolute spacing need review. |
 | [DR-019](design-rules/DR-019-spatial-economy.md) — Spatial economy | `viewport-growth-yield` compares fractional growth of visible, legible identities with fractional growth of usable region area against a named reference; `chrome-allocation` bounds a declared union-area ratio. | Relevant evidence units, exhaustive finite sets, justified chrome, information quality, and useful whitespace remain task judgments. |
 | [DR-020](design-rules/DR-020-balance.md) — Balance | `peer-footprint` bounds the coefficient of variation of declared peer areas or computed font sizes. | Equal priority, warranted differences, optical size, contrast, imagery, and perceived salience need review; symmetry is not required. |
+| [DR-021](design-rules/DR-021-color-scope.md) — Color scope | Scoped `style` and `consistent` checks can inspect an authored treatment; contrast checks provide partial evidence of legibility. | The need for a boundary, semantic scope, attention order, and the appropriateness of compound colors or a filled region require review. No universal color-coverage or pill-count threshold. |
 
-Each page/viewport lists all twenty IDs as `checks-passed`, `findings`, or
+Each page/viewport lists all twenty-one IDs as `checks-passed`, `findings`, or
 `unassessed`. `checks-passed` means the configured conditions passed; it does not
 certify the complete requirement. Optional selectors with no visible matches
 remain unassessed. An unavailable capture cannot establish coverage.
@@ -249,7 +250,7 @@ combines these partial checks under DR-006/007/008/016. Density remains the exis
 `region-density` proxy, summary redundancy uses explicit identities, scalar height
 uses `max-height`, and unsupported contrast paint stays unassessed. See the
 [rule reference](ui-review.md#analytical-decision-surfaces) for scopes, units, and
-missing-evidence behavior. DR-008 and DR-016 retain their review enforcement modes.
+missing-evidence behavior. DR-008 and DR-016 retain their review enforcement modes; DR-021 is also review-based.
 
 ## Contained chart labels and controls
 

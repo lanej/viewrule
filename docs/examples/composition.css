@@ -265,3 +265,136 @@ body {
 #composition-examples[data-fixed-rule] {
   padding: 0;
 }
+
+.scope-surface {
+  --scope-ink: #e2e8e4;
+  --scope-muted: #b3c1bb;
+  --scope-line: #35443e;
+  --scope-warn: #edbf84;
+  --scope-route: #b2cce5;
+  color-scheme: dark;
+  color: var(--scope-ink);
+  background: #151d1b;
+  border-color: var(--scope-line);
+}
+.scope-surface > header {
+  padding: 20px;
+}
+.scope-surface header p,
+.scope-detail > p:last-child {
+  color: var(--scope-muted);
+}
+.scope-surface footer {
+  background: #202b27;
+  color: var(--scope-muted);
+}
+.scope-table {
+  width: calc(100% - 40px);
+  margin: 0 20px;
+  border-collapse: collapse;
+  text-align: left;
+  font-size: 14px;
+}
+.scope-table th,
+.scope-table td {
+  padding: 10px 6px;
+  border-bottom: 1px solid var(--scope-line);
+  overflow-wrap: anywhere;
+}
+.scope-table th {
+  color: var(--scope-muted);
+  font-weight: 500;
+}
+.scope-table th:last-child,
+.scope-table td:last-child {
+  text-align: right;
+}
+.scope-late .scope-state,
+.scope-late .scope-delta {
+  color: var(--scope-warn);
+  font-weight: 650;
+}
+.scope-detail {
+  margin: 20px;
+}
+.scope-detail h4 {
+  margin: 0 0 8px;
+}
+.scope-detail p {
+  margin: 8px 0 0;
+  font-size: 14px;
+}
+.scope-context {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.scope-compound {
+  display: inline-flex;
+  border-radius: 5px;
+  overflow: hidden;
+  font-weight: 600;
+}
+.scope-route,
+.scope-risk {
+  padding: 3px 8px;
+}
+.scope-route {
+  background: #293c4f;
+  color: var(--scope-route);
+}
+.scope-risk {
+  background: #493426;
+  color: var(--scope-warn);
+}
+#bad .scope-table td span {
+  display: inline-block;
+  padding: 3px 6px;
+  border-radius: 5px;
+  background: #293c4f;
+  color: var(--scope-route);
+}
+#bad .scope-table tr:first-child .scope-carrier {
+  background: #284536;
+  color: #b0d5ba;
+}
+#bad .scope-table tr:nth-child(2) .scope-carrier,
+#bad .scope-table .scope-late .scope-state,
+#bad .scope-table .scope-late .scope-delta {
+  background: #493426;
+  color: var(--scope-warn);
+}
+#bad .scope-table tr:last-child .scope-carrier {
+  background: #433550;
+  color: #d7bee9;
+}
+#bad .scope-table tr:last-child .scope-state {
+  background: #284536;
+  color: #b0d5ba;
+}
+#bad .scope-detail {
+  padding: 12px;
+  border: 1px solid #577999;
+  border-radius: 8px;
+  background: #223342;
+}
+@media (max-width: 480px) {
+  .scope-surface > header {
+    padding: 14px;
+  }
+  .scope-table {
+    width: calc(100% - 16px);
+    margin: 0 8px;
+  }
+  .scope-table th,
+  .scope-table td {
+    padding: 8px 3px;
+  }
+  #bad .scope-table td span {
+    padding: 3px;
+  }
+  .scope-detail {
+    margin: 14px;
+  }
+}

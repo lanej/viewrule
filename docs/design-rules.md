@@ -2,7 +2,7 @@
 
 Viewrule's design policy is defined by the individual files in [`docs/design-rules/`](design-rules/). This page is the human-readable index; rule files are canonical and are loaded directly by the engine.
 
-DR-001–DR-008 apply ideas from Edward Tufte's *The Visual Display of Quantitative Information* and later writing. DR-009–DR-016 add task-scoped interaction and resilience requirements with their own cited sources. DR-017–DR-020 add Viewrule-authored composition contracts for alignment, rhythm, spatial economy, and balance. These are our interpretations and measurement conventions, not quotations, endorsements, or universal prescriptions for every interface.
+DR-001–DR-008 apply ideas from Edward Tufte's *The Visual Display of Quantitative Information* and later writing. DR-009–DR-016 add task-scoped interaction and resilience requirements with their own cited sources. DR-017–DR-020 add Viewrule-authored composition contracts for alignment, rhythm, spatial economy, and balance. DR-021 adds a review-based composition rule for color and containment. These are our interpretations and measurement conventions, not quotations, endorsements, or universal prescriptions for every interface.
 
 [Detection and enforcement](ui-review-enforcement.md) describes the implemented checks and their limits. [UI review](ui-review.md) covers setup. The [illustrated examples](design-examples.md) pair good and bad versions of common components, and the generated `/rules/` site provides one canonical page per design rule, with interactive good/bad examples embedded beside the requirement and verification guidance. The `/examples/` gallery is optional browsing; rule pages do not depend on it.
 
@@ -180,6 +180,14 @@ Space allocated to a task supports its evidence and interaction.
 Equal-priority peers receive comparable visual allocation.
 
 [Canonical rule →](design-rules/DR-020-balance.md)
+
+<a id="dr-021--color-and-containment-follow-the-scope-of-the-meaning"></a>
+
+## DR-021 — Rule of Color Scope
+
+Color and containment follow the scope of the meaning.
+
+[Canonical rule →](design-rules/DR-021-color-scope.md)
 
 ## Refining the rules
 

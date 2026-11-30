@@ -24,6 +24,11 @@ const compositionCopy = {
     "The peers receive comparable card areas without requiring page symmetry.",
     "The middle peer receives 1.8 times its neighbors’ width despite equal priority.",
   ],
+  "DR-021": [
+    "Find the shipment that needs intervention; route identity also corresponds to a plotted route.",
+    "Plain category labels use the existing table boundaries. Colored deviation and state text isolate the exception. A compound token joins route identity and risk only in the focused detail.",
+    "Every table cell becomes a colored token. Normal states and routine identities compete with the delayed shipment, and unrelated framing dilutes the compound token.",
+  ],
 };
 function renderComposition() {
   const selected = compositionRoot.dataset.fixedRule || compositionPicker.value;

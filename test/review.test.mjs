@@ -1927,7 +1927,7 @@ test(
     const contextSchema = JSON.parse(
       (await cli(["schema", "--type", "context"])).stdout,
     );
-    assert.equal(contextSchema.properties.designRules.items.enum.length, 20);
+    assert.equal(contextSchema.properties.designRules.items.enum.length, 21);
     assert.deepEqual(
       contextSchema.properties.designRules.items.enum.slice(8, 16),
       additions,
@@ -2013,7 +2013,7 @@ test(
     const behaviorReport = JSON.parse(
       await readFile(JSON.parse(behaviorCheck.stdout).report, "utf8"),
     );
-    assert.equal(behaviorReport.designPolicy.rules.length, 20);
+    assert.equal(behaviorReport.designPolicy.rules.length, 21);
     for (const capture of behaviorReport.pages) {
       const findings = capture.findings.filter(
         (finding) => finding.rule !== "design-coverage",
@@ -2057,7 +2057,7 @@ test(
     }
     await writeFile(
       proposal,
-      JSON.stringify({ ...behaviorRules[0], designRules: ["DR-021"] }),
+      JSON.stringify({ ...behaviorRules[0], designRules: ["DR-022"] }),
     );
     assert.equal(
       (await cli(["add-rule", "--rule", proposal, "--dry-run"])).code,
