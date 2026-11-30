@@ -326,13 +326,13 @@
       }
       .semantic-index {
         --index-columns: 58px minmax(0, 1fr) minmax(0, 1.25fr) minmax(0, 1fr)
-          minmax(66px, auto);
+          78px;
         margin-top: 12px;
         container-type: inline-size;
       }
       .semantic-index-mixed {
         --index-columns: 58px minmax(0, 1fr) minmax(0, 1.15fr) minmax(0, 1fr)
-          minmax(78px, auto) minmax(56px, auto);
+          92px 72px;
       }
       .semantic-index-head,
       .semantic-index-row {
@@ -426,7 +426,7 @@
       @container (max-width: 570px) {
         .semantic-index-head,
         .semantic-index-row {
-          grid-template-columns: 44px minmax(0, 1fr) minmax(58px, auto);
+          grid-template-columns: 44px minmax(0, 1fr) 78px;
           column-gap: 10px;
           row-gap: 2px;
         }
