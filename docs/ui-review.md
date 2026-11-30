@@ -568,8 +568,23 @@ unassessed with findings. A known but prohibited treatment, wrong part count,
 or unapproved computed property produces a finding. Required selectors without
 visible matches cannot establish coverage; optional absence is skipped.
 
-The JSON report records `metrics.semanticTreatments` with roles, treatments,
-permission, observed CSS values, part counts, problems, and measurement status.
+In the HTML report, turn on the color-scope marks to locate the element or
+compound segment that produced a finding. Follow its badge to compare the
+observed value with the configured expectation. Turn the marks off to inspect
+the original colors and boundaries. Several failed properties on one element
+can share a mark.
+
+In `report.json`, join each semantic `pages[].findings[]` entry to the same
+page's `metrics.semanticTreatments[]` entry by `observationId` (for example,
+`T1`). IDs restart for each capture. The observation records the role,
+treatment, permission, measured CSS, part counts, and aggregate status. The
+finding carries its own `identity`, `outcome`, `actual`, `expected`, and
+`box` in CSS pixels from the page origin. Use the finding's box to locate a
+failing child. A missing part can be reported at its measured container, and
+a missing root has no box. Unlocated findings remain in the report.
+
+Read `outcome` per finding. For example, the same compound token can have
+both a measured part-count violation and an unassessed missing segment.
 Passing the configured check establishes only that declared properties and
 roles agree for the selected targets. It does not inspect arbitrary ancestors,
 undeclared descendants, pseudo-elements, overlays, composited paint, or infer

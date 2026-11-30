@@ -54,13 +54,109 @@ function changeView(entry) {
       .filter(Boolean)
       .join(" · "),
     authority: entry.finding.sourceCheck?.authority ?? "rendered",
+    semanticFindingId: entry.finding.observationId
+      ? entry.finding.identity
+      : null,
+  };
+}
+
+// Group the saved findings by observation and target geometry. Several CSS
+// properties can disagree on the same box. Each retains its JSON identity.
+function semanticReview(page, pageNumber, findings, boxStyle, width, height) {
+  const observations = new Map(
+    (page.metrics?.semanticTreatments ?? [])
+      .filter((entry) => entry.observationId)
+      .map((entry) => [entry.observationId, entry]),
+  );
+  if (!observations.size) return null;
+  const groups = new Map();
+  let violationCount = 0;
+  let findingCount = 0;
+  for (const finding of findings) {
+    const observation = observations.get(finding.observationId);
+    if (!observation || !finding.outcome) continue;
+    const { box, actual, expected, outcome } = finding;
+    const key = JSON.stringify([observation.observationId, box]);
+    if (!groups.has(key)) {
+      const hasArea = box?.width > 0 && box.height > 0;
+      const inCapture =
+        hasArea &&
+        box.x < width &&
+        box.y < height &&
+        box.x + box.width > 0 &&
+        box.y + box.height > 0;
+      groups.set(key, {
+        observation,
+        firstFinding: finding,
+        anchor: `semantic-${pageNumber}-${groups.size + 1}`,
+        style:
+          page.screenshot && inCapture
+            ? [
+                boxStyle(box),
+                `--page-x:${(100 * box.x) / width}cqw`,
+                `--page-center-y:${(100 * (box.y + box.height / 2)) / height}cqh`,
+              ].join(";")
+            : null,
+        locationNote: !page.screenshot
+          ? "Screenshot unavailable."
+          : !hasArea
+            ? "No target box was recorded."
+            : !inCapture
+              ? "Target lies outside the capture."
+              : null,
+        rows: [],
+      });
+    }
+    const group = groups.get(key);
+    findingCount++;
+    if (outcome === "violation") violationCount++;
+    group.rows.push({
+      ...finding,
+      label:
+        actual?.property && actual?.value !== undefined
+          ? actual.property
+          : finding.message,
+      observed: actual?.value ?? JSON.stringify(actual),
+      expectedLabel: Array.isArray(expected)
+        ? expected.join(" or ")
+        : JSON.stringify(expected),
+    });
+  }
+  const targets = [...groups.values()].map((group) => {
+    const outcomes = new Set(group.rows.map((row) => row.outcome));
+    const outcome = outcomes.size > 1 ? "mixed" : group.rows[0].outcome;
+    return {
+      ...group,
+      targetNames: [
+        ...new Set(group.rows.map((row) => row.element).filter(Boolean)),
+      ].join(", "),
+      rowCountLabel: `${group.rows.length} finding${group.rows.length === 1 ? "" : "s"}`,
+      outcome,
+      outcomeLabel:
+        outcome === "mixed"
+          ? "Violation and unassessed evidence"
+          : outcome === "unassessed"
+            ? "Unassessed"
+            : "Violation",
+    };
+  });
+  return {
+    passed: [...observations.values()].filter((o) => o.passed === true).length,
+    violationCount,
+    unassessedCount: findingCount - violationCount,
+    hasMixedMarks: targets.some(
+      (target) => target.style && target.outcome === "mixed",
+    ),
+    targets,
+    markers: targets.filter((target) => target.style),
   };
 }
 
 /** @param {import("./types.js").PageResult} page
  * @param {import("./types.js").Reference} reference
- * @param {import("./types.js").ProjectDocument[]} documents */
-function pageView(page, reference, documents) {
+ * @param {import("./types.js").ProjectDocument[]} documents
+ * @param {number} pageNumber */
+function pageView(page, reference, documents, pageNumber) {
   const approved = reference?.report.pages.find(
     (candidate) =>
       candidate.name === page.name &&
@@ -193,6 +289,34 @@ function pageView(page, reference, documents) {
       };
     },
   );
+  const findings = page.findings.map((finding) => ({
+    ...finding,
+    citations: (finding.designRules ?? []).map((id, index, ids) => ({
+      id,
+      separator: index < ids.length - 1 ? ", " : "",
+    })),
+    sourceCitations: (finding.sources ?? []).map((source) =>
+      documentSource(source, documents),
+    ),
+    evidence: JSON.stringify({
+      actual: finding.actual,
+      expected: finding.expected,
+    }),
+  }));
+  const semantic = semanticReview(
+    page,
+    pageNumber,
+    findings,
+    boxStyle,
+    imageWidth,
+    imageHeight,
+  );
+  const semanticIds = new Set(
+    semantic?.targets.map(({ observation }) => observation.observationId),
+  );
+  const otherFindings = findings.filter(
+    (finding) => !finding.outcome || !semanticIds.has(finding.observationId),
+  );
   return {
     ...page,
     viewportDensity,
@@ -225,20 +349,10 @@ function pageView(page, reference, documents) {
     peerInferenceCount: peerInference.length,
     peerInference,
     hasFindings: page.findings.length > 0,
-    findings: page.findings.map((finding) => ({
-      ...finding,
-      citations: (finding.designRules ?? []).map((id, index, ids) => ({
-        id,
-        separator: index < ids.length - 1 ? ", " : "",
-      })),
-      sourceCitations: (finding.sources ?? []).map((source) =>
-        documentSource(source, documents),
-      ),
-      evidence: JSON.stringify({
-        actual: finding.actual,
-        expected: finding.expected,
-      }),
-    })),
+    hasOtherFindings: otherFindings.length > 0,
+    findings: otherFindings,
+    semanticReview: semantic,
+    hasSemanticMarkers: Boolean(semantic?.markers.length),
   };
 }
 
@@ -316,7 +430,9 @@ export function renderReport(report, preferences, reference) {
       preferences: preferences.map((entry) =>
         typeof entry === "string" ? entry : entry.note,
       ),
-      pages: report.pages.map((page) => pageView(page, reference, documents)),
+      pages: report.pages.map((page, index) =>
+        pageView(page, reference, documents, index + 1),
+      ),
     },
     { page: pageTemplate },
   );

@@ -267,6 +267,25 @@ body {
 }
 
 /* DR-021: paired examples on the same dark substrate. */
+:root:has(
+  #composition-examples[data-rule="DR-021"][data-mode="semantic-treatment"]
+) {
+  color-scheme: dark;
+  color: #e2e8e4;
+  background: #101715;
+}
+#composition-examples[data-mode="semantic-treatment"][data-rule="DR-021"] {
+  & .composition-intro :is(nav, p, a) {
+    color: #b3c1bb;
+  }
+  & .composition-intro select {
+    background: #26332f;
+    border-color: #71877c;
+  }
+  & .composition-limit {
+    display: none;
+  }
+}
 .scope-gallery {
   --scope-bg: #151d1b;
   --scope-soft: #26332f;

@@ -107,7 +107,13 @@ export function inspectPage(rules) {
           sum + channel * [0.2126, 0.7152, 0.0722][index],
         0,
       );
-  const add = (rule, message, el, actual, expected) =>
+  const documentBox = (box) => ({
+    x: box.left + scrollX,
+    y: box.top + scrollY,
+    width: box.right - box.left,
+    height: box.bottom - box.top,
+  });
+  const add = (rule, message, el, actual, expected, treatmentEvidence = null) =>
     findings.push({
       rule: rule.id,
       severity: rule.severity,
@@ -117,17 +123,11 @@ export function inspectPage(rules) {
       reason: rule.reason,
       actual,
       expected,
-      box: el
-        ? (() => {
-            const r = rect(el);
-            return {
-              x: r.x + scrollX,
-              y: r.y + scrollY,
-              width: r.width,
-              height: r.height,
-            };
-          })()
-        : null,
+      box:
+        el && (!treatmentEvidence || visible(el))
+          ? documentBox(rect(el))
+          : null,
+      ...treatmentEvidence,
     });
   const width = document.documentElement.clientWidth;
   const viewportBounds = { left: 0, right: width, top: 0, bottom: innerHeight };
@@ -372,12 +372,6 @@ export function inspectPage(rules) {
       return observation;
     }
     const viewport = { left: 0, top: 0, right: width, bottom: innerHeight };
-    const documentBox = (box) => ({
-      x: box.left + scrollX,
-      y: box.top + scrollY,
-      width: box.right - box.left,
-      height: box.bottom - box.top,
-    });
     const clipAncestors = (box, subject, includeSelf) => {
       const clipped = { ...box };
       let containingBlock = null;
@@ -904,11 +898,17 @@ export function inspectPage(rules) {
       status: els.length ? "checked" : rule.optional ? "skipped" : "missing",
     });
     if (!els.length) {
-      if (!rule.optional && rule.type === "semantic-treatment") {
+      if (rule.optional) continue;
+      let treatmentEvidence;
+      if (rule.type === "semantic-treatment") {
+        const observationId = `T${semanticTreatments.length + 1}`;
+        treatmentEvidence = { observationId, outcome: "unassessed" };
         evaluations.at(-1).status = "unassessed";
         semanticTreatments.push({
+          observationId,
           rule: rule.id,
           element: null,
+          box: null,
           role: null,
           treatment: null,
           status: "unassessed",
@@ -919,7 +919,7 @@ export function inspectPage(rules) {
           problems: ["Required selector has no visible matches."],
         });
       }
-      if (!rule.optional && textTypes.includes(rule.type)) {
+      if (textTypes.includes(rule.type)) {
         evaluations.at(-1).status = "unassessed";
         textLegibility.push({
           rule: rule.id,
@@ -929,7 +929,7 @@ export function inspectPage(rules) {
           problems: ["Required selector has no visible matches."],
         });
       }
-      if (!rule.optional && compositionTypes.includes(rule.type)) {
+      if (compositionTypes.includes(rule.type)) {
         evaluations.at(-1).status = "unassessed";
         composition.push({
           rule: rule.id,
@@ -940,7 +940,7 @@ export function inspectPage(rules) {
           problems: ["Required selector has no visible matches."],
         });
       }
-      if (!rule.optional && rule.type === "viewport-growth-yield") {
+      if (rule.type === "viewport-growth-yield") {
         evaluations.at(-1).status = "unassessed";
         growth.push({
           rule: rule.id,
@@ -955,14 +955,14 @@ export function inspectPage(rules) {
           problems: ["Required selector has no visible matches."],
         });
       }
-      if (!rule.optional)
-        add(
-          rule,
-          "Required selector has no visible matches.",
-          null,
-          0,
-          "at least one visible match",
-        );
+      add(
+        rule,
+        "Required selector has no visible matches.",
+        null,
+        0,
+        "at least one visible match",
+        treatmentEvidence,
+      );
       continue;
     }
     if (textTypes.includes(rule.type)) {
@@ -2040,10 +2040,13 @@ export function inspectPage(rules) {
       for (const el of els) {
         const role = el.getAttribute(rule.roleAttribute);
         const treatment = el.getAttribute(rule.treatmentAttribute);
+        const observationId = `T${semanticTreatments.length + 1}`;
         /** @type {import("./types.js").SemanticTreatmentMeasurement} */
         const observation = {
+          observationId,
           rule: rule.id,
           element: describe(el),
+          box: visible(el) ? documentBox(rect(el)) : null,
           role,
           treatment,
           status: "measured",
@@ -2059,12 +2062,18 @@ export function inspectPage(rules) {
           observation.passed = null;
           observation.problems.push(message);
           evaluations.at(-1).status = "unassessed";
-          add(rule, message, target, actual, expected);
+          add(rule, message, target, actual, expected, {
+            observationId,
+            outcome: "unassessed",
+          });
         };
         const reject = (message, target, actual, expected) => {
           if (observation.status === "measured") observation.passed = false;
           observation.problems.push(message);
-          add(rule, message, target, actual, expected);
+          add(rule, message, target, actual, expected, {
+            observationId,
+            outcome: "violation",
+          });
         };
         if (
           !Object.hasOwn(rule.roles, role ?? "") ||

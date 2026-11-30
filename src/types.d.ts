@@ -231,8 +231,11 @@ export interface Rule {
   groups?: { selector: string; optional: boolean }[];
 }
 export interface SemanticTreatmentMeasurement {
+  /** Capture-local key shared with each finding from this observation. */
+  observationId: string;
   rule: string;
   element: string | null;
+  box: Finding["box"];
   role: string | null;
   treatment: string | null;
   status: "measured" | "unassessed";
@@ -371,13 +374,15 @@ export interface Finding {
   rule: string;
   severity: "error" | "warning";
   message: string;
+  observationId?: string;
+  outcome?: "violation" | "unassessed";
   identity?: string;
   selector?: string;
   element?: string;
   reason?: string;
   actual?: unknown;
   expected?: unknown;
-  box?: { x: number; y: number; width: number; height: number };
+  box?: { x: number; y: number; width: number; height: number } | null;
   designRules?: string[];
   sources?: string[];
   suggestion?: string;
