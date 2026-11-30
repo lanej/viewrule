@@ -377,8 +377,12 @@
         background: #1b2823;
         color: #e2eae5;
         color-scheme: dark;
-        font: 14px/1.4 system-ui, sans-serif;
-        box-shadow: 0 12px 32px #0009, 0 2px 6px #0007;
+        font:
+          14px/1.4 system-ui,
+          sans-serif;
+        box-shadow:
+          0 12px 32px #0009,
+          0 2px 6px #0007;
         overflow: auto;
         overflow-wrap: anywhere;
         overscroll-behavior: contain;
@@ -413,7 +417,9 @@
         color: #d8e7dd;
         border: 0;
         border-radius: 4px;
-        font: 22px/1 system-ui, sans-serif;
+        font:
+          22px/1 system-ui,
+          sans-serif;
         padding: 3px 5px;
         cursor: pointer;
       }
@@ -472,12 +478,20 @@
       }
       .annotation-value dd {
         margin: 0;
-        font: 12px/1.45 ui-monospace, SFMono-Regular, Consolas, monospace;
+        font:
+          12px/1.45 ui-monospace,
+          SFMono-Regular,
+          Consolas,
+          monospace;
       }
-      .annotation-finding[data-outcome="violation"] .annotation-value:first-child dd {
+      .annotation-finding[data-outcome="violation"]
+        .annotation-value:first-child
+        dd {
         color: #ffae96;
       }
-      .annotation-finding[data-outcome="unassessed"] .annotation-value:first-child dd {
+      .annotation-finding[data-outcome="unassessed"]
+        .annotation-value:first-child
+        dd {
         color: #b6c6ff;
       }
       .annotation-value:last-child dd {
@@ -515,7 +529,9 @@
         content: "Pinned · Esc to close";
       }
       .semantic-marker[data-inspecting] {
-        box-shadow: 0 0 0 1px #15201c, 0 0 0 3px var(--mark-color);
+        box-shadow:
+          0 0 0 1px #15201c,
+          0 0 0 3px var(--mark-color);
       }
     </style>
   </head>
