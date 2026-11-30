@@ -77,4 +77,9 @@ color. Explicit project-specific `style`, `consistent`, and contrast checks can
 support review of a declared implementation; they do not determine meaningful
 scope or perceived salience. No universal color-area, saturation, or pill-count
 threshold is implied.
-[Good/bad example](../examples/composition.html?rule=DR-021).
+[Good/bad example](../examples/composition.html?rule=DR-021). The gallery
+includes nineteen paired treatments spanning ordinary categories, value and
+identity color, removable filters, warning tokens, compound tokens with one or
+two semantic hues, primary and selected controls, local and regional conditions,
+shared context, and dense category comparison. Each pair declares its task;
+the same treatment may be appropriate or inappropriate in different contexts.

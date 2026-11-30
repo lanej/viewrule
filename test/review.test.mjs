@@ -2248,7 +2248,7 @@ test(
       }
 
       // Every canonical rule owns its examples and resolves links under /viewrule/.
-      for (let number = 1; number <= 20; number++) {
+      for (let number = 1; number <= 21; number++) {
         const id = `DR-${String(number).padStart(3, "0")}`;
         const url = `${baseURL}/viewrule/rules/${id.toLowerCase()}/`;
         await page.goto(url);
@@ -2272,8 +2272,47 @@ test(
             `${id} has a broken link: ${link}`,
           );
         }
-        assert.equal(await page.locator("#good .sample").count(), 1);
-        assert.equal(await page.locator("#bad .sample").count(), 1);
+        if (id === "DR-021") {
+          const cases = page.locator(".scope-case");
+          assert.equal(await cases.count(), 19);
+          for (const example of await cases.all()) {
+            const good = example.locator(".scope-good .scope-preview");
+            const bad = example.locator(".scope-bad .scope-preview");
+            assert.equal(await good.textContent(), await bad.textContent());
+            assert.equal(await good.isVisible(), true);
+            assert.equal(await bad.isVisible(), true);
+          }
+          const filters = page.locator(
+            '[data-case="removable-filters"] .scope-good',
+          );
+          await filters.getByRole("button", { name: "Remove carrier filter" }).click();
+          assert.equal(
+            await filters.locator("[data-scope-output]").textContent(),
+            "1 active filter",
+          );
+          await filters.getByRole("button", { name: "Restore filters" }).click();
+          assert.equal(
+            await filters.locator("[data-scope-output]").textContent(),
+            "2 active filters",
+          );
+          const ranges = page.locator('[data-case="selected-state"] .scope-good');
+          await ranges.getByRole("button", { name: "30 days" }).click();
+          assert.equal(
+            await ranges.getByRole("button", { name: "30 days" }).getAttribute("aria-pressed"),
+            "true",
+          );
+          assert.equal(
+            await ranges.getByRole("button", { name: "7 days" }).getAttribute("aria-pressed"),
+            "false",
+          );
+          await ranges.getByRole("button", { name: "7 days" }).click();
+          await page.locator(".scope-gallery").screenshot({
+            path: path.join(compositionEvidence, "DR-021-pairs.png"),
+          });
+        } else {
+          assert.equal(await page.locator("#good .sample").count(), 1);
+          assert.equal(await page.locator("#bad .sample").count(), 1);
+        }
         if (number <= 8) {
           const before = await page.locator("#good .sample").innerHTML();
           await page.locator("#evidence-toggle").click();

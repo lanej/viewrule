@@ -13,8 +13,8 @@
         <nav><a href="index.html">Examples</a> / Composition</nav>
         <h1>Composition, measured in context</h1>
         <p>
-          One small dispatch task per pair. The same invented data, readable
-          type, and content order; one controlled layout change.
+          One focused task per pair. The same invented data and readable type;
+          one controlled difference in layout or visual treatment.
         </p>
         <label
           >Design rule
@@ -40,6 +40,7 @@
           <div class="sample"></div>
         </section>
       </div>
+      <div class="scope-gallery" hidden></div>
       <p class="composition-limit">
         The first four rules provide scoped measurements; relevance, grouping,
         color scope, priority, and appropriate whitespace remain human
@@ -173,57 +174,101 @@
       </article>
     </template>
     <template id="scene-DR-021">
-      <article class="composition-surface scope-surface">
-        <header>
-          <span class="eyebrow">Morning dispatch · invented data</span>
-          <h3>Shipment exceptions</h3>
-          <p>Find the shipment that needs intervention.</p>
-        </header>
-        <table class="scope-table">
-          <thead>
-            <tr>
-              <th scope="col">Shipment</th>
-              <th scope="col">Carrier</th>
-              <th scope="col">State</th>
-              <th scope="col">Deviation</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr>
-              <td><span class="scope-id">AL-104</span></td>
-              <td><span class="scope-carrier">Alder</span></td>
-              <td><span class="scope-state">In transit</span></td>
-              <td><span class="scope-delta">—</span></td>
-            </tr>
-            <tr class="scope-late">
-              <td><span class="scope-id">BI-208</span></td>
-              <td><span class="scope-carrier">Birch</span></td>
-              <td><span class="scope-state">Delayed</span></td>
-              <td><span class="scope-delta">+2 days</span></td>
-            </tr>
-            <tr>
-              <td><span class="scope-id">CE-312</span></td>
-              <td><span class="scope-carrier">Cedar</span></td>
-              <td><span class="scope-state">Delivered</span></td>
-              <td><span class="scope-delta">—</span></td>
-            </tr>
-          </tbody>
-        </table>
-        <div class="scope-detail">
-          <h4>Exception to investigate</h4>
-          <p class="scope-context">
-            <span class="scope-compound">
-              <span class="scope-route">Route B</span>
-              <span class="scope-risk">At risk</span>
-            </span>
-            <span>BI-208 · Missed handoff</span>
-          </p>
-          <p>
-            Route color matches its plotted identity; risk is a distinct state.
-          </p>
-        </div>
-        <footer>Same shipment identities, statuses, and deviations</footer>
-      </article>
+      <article class="scope-case" data-case="table-categories" data-good="Reserve amber text for the exception. The ordinary carrier names and normal states require no extra containment." data-bad="Every cell becomes a capsule. Routine identities and states compete with the exception.">
+          <h3>01. Ordinary table categories</h3>
+          <p class="scope-task">Identify the carrier and find the delayed shipment. The columns already establish each category.</p>
+          <div class="scope-preview"><table class="scope-data"><thead><tr><th scope="col">Shipment</th><th scope="col">Carrier</th><th scope="col">State</th></tr></thead><tbody><tr><td><span class="scope-token scope-id">AL-104</span></td><td><span class="scope-token scope-carrier">Alder</span></td><td><span class="scope-token scope-normal">In transit</span></td></tr><tr><td><span class="scope-token scope-id">BI-208</span></td><td><span class="scope-token scope-carrier">Birch</span></td><td><span class="scope-token scope-warn scope-status">Delayed</span></td></tr><tr><td><span class="scope-token scope-id">CE-312</span></td><td><span class="scope-token scope-carrier">Cedar</span></td><td><span class="scope-token scope-normal">Delivered</span></td></tr></tbody></table></div>
+        </article>
+        <article class="scope-case" data-case="numeric-delta" data-good="Only the signed deviation carries the warning. The estimate and commitment remain neutral." data-bad="Filling the entire metric implies that all of its contents are exceptional.">
+          <h3>02. Color the value, not its container</h3>
+          <p class="scope-task">Compare the current delivery estimate with the commitment.</p>
+          <div class="scope-preview"><div class="scope-metric"><span class="scope-muted">Delivery estimate</span><strong>Thursday, Oct 8</strong><div>Committed Tuesday, Oct 6 <span class="scope-warn scope-delta">+2 days late</span></div></div></div>
+        </article>
+        <article class="scope-case" data-case="inline-status" data-good="An ordinary project name is plain text; the local warning is colored text." data-bad="Wrapping every annotation turns a simple sentence into a collection of competing objects.">
+          <h3>03. Inline annotations</h3>
+          <p class="scope-task">Read a work item and its metadata without breaking the reading flow.</p>
+          <div class="scope-preview"><div class="scope-stack"><strong>Rotate API signing keys</strong><p><span class="scope-muted">Project:</span> <span class="scope-token scope-meta">Platform</span> · <span class="scope-muted">Owner:</span> <span class="scope-token scope-meta">Infra</span></p><p>Latest check: <span class="scope-token scope-warn scope-meta">Key expires in 2 days</span></p></div></div>
+        </article>
+        <article class="scope-case" data-case="route-marker" data-good="Small colored line markers and the line pattern preserve identity without coloring the whole row." data-bad="Full colored rows imply a larger distinction than route identity; the route names and marks were sufficient.">
+          <h3>04. Markers for cross-view identity</h3>
+          <p class="scope-task">Match list entries to two routes in the diagram.</p>
+          <div class="scope-preview"><svg class="scope-plot" viewBox="0 0 300 76" role="img" aria-label="Route A is sage and solid; Route B is blue and dashed."><path d="M20 57 L90 28 L155 44 L276 17" class="scope-path scope-a" fill="none" stroke-width="3"/><path d="M20 57 L90 57 L155 18 L276 17" class="scope-path scope-b" fill="none" stroke-width="3" stroke-dasharray="7 4"/><text x="104" y="70" class="scope-svg-label">B</text><text x="96" y="22" class="scope-svg-label">A</text></svg><ul class="scope-list scope-routes"><li><span class="scope-mark scope-a"></span><span>Route A</span><span class="scope-muted">3 stops</span></li><li><span class="scope-mark scope-b"></span><span>Route B</span><span class="scope-muted">4 stops</span></li></ul></div>
+        </article>
+        <article class="scope-case" data-case="colored-identity" data-good="The blue route ID is sufficient to connect the detail to the diagram; no extra pill is needed." data-bad="A bright filled token gives a routine reference unnecessary priority.">
+          <h3>05. Color an identifier in context</h3>
+          <p class="scope-task">Read the identity of the route associated with a checkpoint in the same plotted view.</p>
+          <div class="scope-preview"><svg class="scope-plot" viewBox="0 0 300 76" role="img" aria-label="Route A is sage and solid; Route B is blue and dashed."><path d="M20 57 L90 28 L155 44 L276 17" class="scope-path scope-a" fill="none" stroke-width="3"/><path d="M20 57 L90 57 L155 18 L276 17" class="scope-path scope-b" fill="none" stroke-width="3" stroke-dasharray="7 4"/><text x="104" y="70" class="scope-svg-label">B</text><text x="96" y="22" class="scope-svg-label">A</text></svg><div class="scope-stack"><strong>Checkpoint 14</strong><div class="scope-line"><span class="scope-muted">Route</span><span class="scope-route-id">B</span><span class="scope-muted">09:42 · Oakland</span></div></div></div>
+        </article>
+        <article class="scope-case" data-case="neutral-tags" data-good="Neutral containment separates the tags from prose without inventing priority or category colors." data-bad="Arbitrary blue, amber, and purple suggest distinctions that the task does not use.">
+          <h3>06. Neutral tokens for discrete tags</h3>
+          <p class="scope-task">Distinguish three independent labels from the surrounding note; none has a semantic hue.</p>
+          <div class="scope-preview"><div class="scope-stack"><strong>API reliability</strong><p>Topics associated with this review:</p><div class="scope-inline scope-tags"><span class="scope-token scope-chip">Retries</span><span class="scope-token scope-chip">Tracing</span><span class="scope-token scope-chip">Rate limiting</span></div><p class="scope-muted">All topics have equal priority.</p></div></div>
+        </article>
+        <article class="scope-case" data-case="removable-filters" data-good="A bounded, labeled button makes each removable filter a distinct interactive object." data-bad="Bare text has a weaker control boundary. The same buttons work, but their independent removal targets are less apparent.">
+          <h3>07. Neutral pills for removable filters</h3>
+          <p class="scope-task">Remove individual filters from the active query. Try a filter and Restore filters.</p>
+          <div class="scope-preview"><div class="scope-stack"><strong>Active filters</strong><div class="scope-inline"><button type="button" class="scope-filter" data-scope-action="remove" aria-label="Remove carrier filter">Carrier: Birch ×</button><button type="button" class="scope-filter" data-scope-action="remove" aria-label="Remove service filter">Service: Ground ×</button></div><div class="scope-line"><span class="scope-muted" aria-live="polite" data-scope-output>2 active filters</span><button type="button" class="scope-link-button" data-scope-action="restore">Restore filters</button></div></div></div>
+        </article>
+        <article class="scope-case" data-case="tinted-warning" data-good="A soft warning fill and matching foreground define a discrete, high-priority state." data-bad="Plain neutral text underemphasizes the warning in a busy summary.">
+          <h3>08. Tinted pill for a standalone warning</h3>
+          <p class="scope-task">Scan a shipment summary and identify the single state that needs investigation.</p>
+          <div class="scope-preview"><div class="scope-stack"><div class="scope-line"><strong>Shipment BI-208</strong><span class="scope-token scope-alert-token scope-warn">At risk</span></div><p class="scope-muted">Birch · Ground · Expected Oct 8</p><p>Last scan: missed handoff</p></div></div>
+        </article>
+        <article class="scope-case" data-case="routine-states" data-good="The exception has a tinted warning token; ordinary states remain plain." data-bad="Equal-strength pills for every state consume attention and weaken the exception.">
+          <h3>09. Routine states versus exceptions</h3>
+          <p class="scope-task">Scan a service health list for the one service that requires intervention.</p>
+          <div class="scope-preview"><ul class="scope-list scope-health"><li><span>Authentication</span><span class="scope-token scope-ok">Healthy</span></li><li><span>Rating</span><span class="scope-token scope-alert-token scope-warn">Degraded</span></li><li><span>Tracking</span><span class="scope-token scope-ok">Healthy</span></li><li><span>Billing</span><span class="scope-token scope-ok">Healthy</span></li></ul></div>
+        </article>
+        <article class="scope-case" data-case="compound-one-hue" data-good="The neutral key and amber value express the relationship without a second semantic hue." data-bad="Coloring the key blue invents an additional visual encoding.">
+          <h3>10. Compound pill with one semantic hue</h3>
+          <p class="scope-task">Keep a compact label–value unit for a risk assessment. The label itself has no color meaning.</p>
+          <div class="scope-preview"><div class="scope-stack"><strong>Review summary</strong><div><span class="scope-joined"><span class="scope-part scope-key">Risk</span><span class="scope-part scope-warn scope-value">High</span></span></div><p class="scope-muted">Requires review before release</p></div></div>
+        </article>
+        <article class="scope-case" data-case="compound-two-hues" data-good="Blue independently identifies Route B; amber independently identifies risk. The segments have a shared boundary because the risk applies to that route." data-bad="Using amber for both segments destroys the established blue identity mapping; using color only for identity would similarly lose risk emphasis.">
+          <h3>11. Compound pill with two semantic hues</h3>
+          <p class="scope-task">Identify the affected route and its risk in one compact annotation linked to the diagram.</p>
+          <div class="scope-preview"><svg class="scope-plot" viewBox="0 0 300 76" role="img" aria-label="Route A is sage and solid; Route B is blue and dashed."><path d="M20 57 L90 28 L155 44 L276 17" class="scope-path scope-a" fill="none" stroke-width="3"/><path d="M20 57 L90 57 L155 18 L276 17" class="scope-path scope-b" fill="none" stroke-width="3" stroke-dasharray="7 4"/><text x="104" y="70" class="scope-svg-label">B</text><text x="96" y="22" class="scope-svg-label">A</text></svg><div class="scope-stack"><strong>Exception annotation</strong><div><span class="scope-joined"><span class="scope-part scope-route-part">Route B</span><span class="scope-part scope-warn scope-value">At risk</span></span></div><p class="scope-muted">Missed handoff · 09:42</p></div></div>
+        </article>
+        <article class="scope-case" data-case="unrelated-fields" data-good="Separate labels establish the two independent fields without suggesting a shared token." data-bad="A joined capsule implies a semantic unit or unified control that does not exist.">
+          <h3>12. Do not join unrelated fields</h3>
+          <p class="scope-task">Read a task's independent owner and due date. Neither is a subcomponent of the other.</p>
+          <div class="scope-preview"><div class="scope-stack"><strong>Review incident notes</strong><div class="scope-unrelated"><span><span class="scope-muted">Owner:</span> Alex</span><span><span class="scope-muted">Due:</span> Friday</span></div><p class="scope-muted">Two independent task attributes</p></div></div>
+        </article>
+        <article class="scope-case" data-case="primary-action" data-good="One filled button clearly identifies the primary action." data-bad="Three equally filled controls compete even though the task has one primary next step.">
+          <h3>13. Solid fill for the primary action</h3>
+          <p class="scope-task">Apply a display preference; Preview and Reset remain secondary. Try the controls in either variant.</p>
+          <div class="scope-preview"><div class="scope-stack"><strong>Display preferences</strong><p>Compact layout · 25 rows</p><div class="scope-inline scope-actions"><button type="button" class="scope-button scope-primary" data-scope-action="apply">Apply view</button><button type="button" class="scope-button" data-scope-action="preview">Preview</button><button type="button" class="scope-button" data-scope-action="reset">Reset</button></div><p class="scope-muted" aria-live="polite" data-scope-output>Preview not applied</p></div></div>
+        </article>
+        <article class="scope-case" data-case="selected-state" data-good="The selected range alone has a strong fill; the pressed state and visible selected label communicate the same meaning." data-bad="Identical filled backgrounds erase the selected control's visual distinction. The text still identifies the active range.">
+          <h3>14. Fill for the selected control</h3>
+          <p class="scope-task">Switch between three time ranges. The active range must remain obvious.</p>
+          <div class="scope-preview"><div class="scope-stack"><strong>Delivery history</strong><div class="scope-inline scope-ranges" role="group" aria-label="Time range"><button type="button" class="scope-button" aria-pressed="true" data-scope-action="range">7 days</button><button type="button" class="scope-button" aria-pressed="false" data-scope-action="range">30 days</button><button type="button" class="scope-button" aria-pressed="false" data-scope-action="range">90 days</button></div><p class="scope-muted" aria-live="polite" data-scope-output>Selected range: 7 days</p></div></div>
+        </article>
+        <article class="scope-case" data-case="local-error" data-good="The error and its explanation sit beside the affected timeout value." data-bad="Tinting the entire record falsely extends the error's visual scope to valid fields.">
+          <h3>15. A local error stays local</h3>
+          <p class="scope-task">Inspect a configuration record with one invalid field; other values are valid.</p>
+          <div class="scope-preview"><div class="scope-stack scope-config"><strong>Request configuration</strong><dl class="scope-fields"><div><dt>Endpoint</dt><dd>/v1/shipments</dd></div><div><dt>Retries</dt><dd>3</dd></div><div><dt>Timeout</dt><dd><span class="scope-error">0 ms — invalid</span><small class="scope-error">Must be greater than zero.</small></dd></div></dl></div></div>
+        </article>
+        <article class="scope-case" data-case="region-error" data-good="A subtle error surface and accent edge group the failure and the recovery guidance. All enclosed content concerns the same failure." data-bad="Only the heading is colored; the recovery information is visually detached from the error condition.">
+          <h3>16. Color a region when the whole region is affected</h3>
+          <p class="scope-task">Determine whether a failed import and its recovery instructions can be acted on.</p>
+          <div class="scope-preview"><div class="scope-stack"><div class="scope-region"><strong class="scope-error">Import failed</strong><p>All 42 records were rejected. No changes were saved.</p><p>Correct the invalid date format and retry the import.</p></div><p class="scope-muted">Previous successful import: 08:15</p></div></div>
+        </article>
+        <article class="scope-case" data-case="row-scope" data-good="A restrained row fill and an explicit blocked label communicate the scope of the condition." data-bad="Only the state text changes; the row-level blocking condition is harder to track across columns.">
+          <h3>17. Row-level color for a row-level condition</h3>
+          <p class="scope-task">Identify the release-queue record that is blocked as a whole; no individual field is independently invalid.</p>
+          <div class="scope-preview"><table class="scope-data scope-release"><thead><tr><th scope="col">Shipment</th><th scope="col">Dock</th><th scope="col">Release</th></tr></thead><tbody><tr><td>AL-104</td><td>2</td><td>Ready</td></tr><tr class="scope-held"><td>BI-208</td><td>4</td><td><span class="scope-warn">Blocked</span></td></tr><tr><td>CE-312</td><td>1</td><td>Ready</td></tr></tbody></table></div>
+        </article>
+        <article class="scope-case" data-case="shared-context" data-good="One bounded label governs the group. Repeating it on every row would not add evidence." data-bad="Repeating the same label for every metric fractures a single shared condition into several apparent distinctions.">
+          <h3>18. One treatment for one shared condition</h3>
+          <p class="scope-task">Read three corroborating metrics that are all excluded from a ranking.</p>
+          <div class="scope-preview"><div class="scope-stack"><strong>Supporting evidence</strong><div class="scope-context-group"><div class="scope-context-label"><span class="scope-token scope-chip">Not used in ranking</span></div><dl class="scope-fields"><div><dt>Delivery volume</dt><dd>1,260</dd></div><div><dt>Median dwell</dt><dd>18 min</dd></div><div><dt>Last refresh</dt><dd>09:15</dd></div></dl></div></div></div>
+        </article>
+        <article class="scope-case" data-case="dense-categories" data-good="Consistent labeled color marks make repeated categories easy to scan. Repetition serves this comparison task." data-bad="Without identity marks, the reader must repeatedly read carrier names to find the same category.">
+          <h3>19. Repeated color when comparison needs it</h3>
+          <p class="scope-task">Find recurring carrier identities across a queue whose primary task is grouping by carrier, not finding an exception.</p>
+          <div class="scope-preview"><ul class="scope-list scope-dense"><li><span>AL-104</span><span class="scope-category"><span class="scope-dot scope-a"></span>Alder</span></li><li><span>BI-208</span><span class="scope-category"><span class="scope-dot scope-b"></span>Birch</span></li><li><span>CE-312</span><span class="scope-category"><span class="scope-dot scope-c"></span>Cedar</span></li><li><span>BI-214</span><span class="scope-category"><span class="scope-dot scope-b"></span>Birch</span></li><li><span>AL-116</span><span class="scope-category"><span class="scope-dot scope-a"></span>Alder</span></li><li><span>CE-324</span><span class="scope-category"><span class="scope-dot scope-c"></span>Cedar</span></li></ul></div>
+        </article>
     </template>
   </body>
 </html>

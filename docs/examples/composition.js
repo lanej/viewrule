@@ -25,9 +25,9 @@ const compositionCopy = {
     "The middle peer receives 1.8 times its neighbors’ width despite equal priority.",
   ],
   "DR-021": [
-    "Find the shipment that needs intervention; route identity also corresponds to a plotted route.",
-    "Plain category labels use the existing table boundaries. Colored deviation and state text isolate the exception. A compound token joins route identity and risk only in the focused detail.",
-    "Every table cell becomes a colored token. Normal states and routine identities compete with the delayed shipment, and unrelated framing dilutes the compound token.",
+    "Nineteen paired examples: choose the treatment that fits each task.",
+    "Use the smallest effective scope.",
+    "Avoid unnecessary or insufficient visual emphasis.",
   ],
 };
 function renderComposition() {
@@ -39,8 +39,19 @@ function renderComposition() {
   const quality = compositionParams.get("quality");
   if (["good", "bad"].includes(quality))
     compositionRoot.dataset.quality = quality;
+  const scope = id === "DR-021";
+  const gallery = /** @type {HTMLElement} */ (
+    compositionRoot.querySelector(".scope-gallery")
+  );
+  const standardPair = /** @type {HTMLElement} */ (
+    compositionRoot.querySelector(".composition-pair")
+  );
+  gallery.hidden = !scope;
+  standardPair.hidden = scope;
+  if (scope) renderScopeGallery(quality);
+  else gallery.replaceChildren();
   compositionRoot.dataset.mode = compositionParams.get("mode") || "queue";
-  for (const variant of ["good", "bad"]) {
+  for (const variant of scope ? [] : ["good", "bad"]) {
     const panel = /** @type {HTMLElement} */ (document.getElementById(variant));
     panel.hidden = Boolean(quality && quality !== variant);
     panel.querySelector(".explanation").textContent =
@@ -72,6 +83,74 @@ function renderComposition() {
   compositionRoot.dataset.rule = id;
   compositionRoot.dataset.ready = "true";
 }
+
+// Color scope compares treatments case by case. Each pair is cloned from one
+// source of content, so styling can change without silently changing the facts.
+function renderScopeGallery(quality) {
+  const gallery = /** @type {HTMLElement} */ (
+    compositionRoot.querySelector(".scope-gallery")
+  );
+  const template = /** @type {HTMLTemplateElement} */ (
+    document.getElementById("scene-DR-021")
+  );
+  gallery.replaceChildren(template.content.cloneNode(true));
+  for (const item of gallery.querySelectorAll(".scope-case")) {
+    const article = /** @type {HTMLElement} */ (item);
+    const sample = article.querySelector(".scope-preview");
+    const pair = document.createElement("div");
+    pair.className = "scope-pair";
+    for (const variant of ["good", "bad"]) {
+      const panel = document.createElement("section");
+      panel.className = `scope-variant scope-${variant}`;
+      panel.hidden = Boolean(quality && quality !== variant);
+      const heading = document.createElement("h4");
+      heading.textContent =
+        variant === "good" ? "Good for this task" : "Bad for this task";
+      const explanation = document.createElement("p");
+      explanation.textContent = article.dataset[variant];
+      panel.append(heading, sample.cloneNode(true), explanation);
+      pair.append(panel);
+    }
+    sample.replaceWith(pair);
+  }
+}
+
+compositionRoot.addEventListener("click", (event) => {
+  if (!(event.target instanceof Element)) return;
+  const button = /** @type {HTMLButtonElement | null} */ (
+    event.target.closest("button[data-scope-action]")
+  );
+  if (!button) return;
+  const sample = button.closest(".scope-preview");
+  if (!sample) return;
+  const output = sample.querySelector("[data-scope-output]");
+  const action = button.dataset.scopeAction;
+  if (action === "remove" || action === "restore") {
+    for (const filter of sample.querySelectorAll(".scope-filter")) {
+      const control = /** @type {HTMLButtonElement} */ (filter);
+      if (action === "restore" || control === button)
+        control.hidden = action === "remove";
+    }
+    const count = sample.querySelectorAll(".scope-filter:not([hidden])").length;
+    output.textContent = `${count} active filter${count === 1 ? "" : "s"}`;
+    if (action === "remove")
+      /** @type {HTMLButtonElement} */ (
+        sample.querySelector(".scope-filter:not([hidden]), [data-scope-action='restore']")
+      ).focus();
+  } else if (action === "range") {
+    for (const control of sample.querySelectorAll("[data-scope-action='range']"))
+      control.setAttribute("aria-pressed", String(control === button));
+    output.textContent = `Selected range: ${button.textContent}`;
+  } else {
+    output.textContent =
+      action === "apply"
+        ? "View applied"
+        : action === "preview"
+          ? "Preview shown; not applied"
+          : "Preview not applied";
+  }
+});
+
 compositionPicker.value = compositionParams.get("rule") || "DR-017";
 compositionPicker.addEventListener("change", renderComposition);
 renderComposition();
