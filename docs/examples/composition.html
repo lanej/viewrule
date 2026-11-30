@@ -174,6 +174,42 @@
       </article>
     </template>
     <template id="scene-DR-021">
+      <section class="scope-supplement">
+        <h3>Treatment spectrum</h3>
+        <p class="scope-task">
+          Same information, different visual scope. These are alternatives, not
+          an escalation ladder. Blue identifies Route B; amber identifies risk
+          where those encodings matter to the task.
+        </p>
+        <div class="scope-spectrum scope-preview">
+          <div><span>Plain text</span><span>Route B · At risk</span><small>Identity and state need no extra emphasis.</small></div>
+          <div><span>Colored text</span><span><span class="scope-route-id">Route B</span> · <span class="scope-warn">At risk</span></span><small>Color belongs to the values.</small></div>
+          <div><span>Marker and text</span><span class="scope-spectrum-mark"><span class="scope-mark scope-b"></span>Route B · <span class="scope-warn">At risk</span></span><small>Match a plotted route without coloring the label.</small></div>
+          <div><span>Neutral token</span><span class="scope-chip">Route B · At risk</span><small>Containment helps; semantic color does not.</small></div>
+          <div><span>Tinted state</span><span><span class="scope-route-id">Route B</span> <span class="scope-alert-token scope-warn">At risk</span></span><small>Only the state needs a boundary and emphasis.</small></div>
+          <div><span>Compound · one hue</span><span class="scope-joined"><span class="scope-part">Route B</span><span class="scope-part scope-warn scope-value">At risk</span></span><small>The relationship matters; only risk needs color.</small></div>
+          <div><span>Compound · two hues</span><span class="scope-joined"><span class="scope-part scope-route-part">Route B</span><span class="scope-part scope-warn scope-value">At risk</span></span><small>Both segments independently encode meaning.</small></div>
+          <div><span>Solid fill</span><span class="scope-spectrum-solid">Route B · At risk</span><small>Only when the whole unit warrants strong attention and the identity hue can be omitted.</small></div>
+        </div>
+        <h3>Choose the treatment</h3>
+        <p class="scope-task">First identify the meaning and its scope. Then ask independently whether color and containment help.</p>
+        <div class="scope-preview scope-decision">
+          <table class="scope-data">
+            <thead><tr><th scope="col">Boundary needed?</th><th scope="col">No semantic color needed</th><th scope="col">Semantic color needed</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">No</th><td>Plain text</td><td><span class="scope-warn">Colored text</span> or marker</td></tr>
+              <tr><th scope="row">Yes, one token</th><td><span class="scope-chip">Neutral pill</span></td><td><span class="scope-alert-token scope-warn">Tinted pill</span></td></tr>
+              <tr><th scope="row">Yes, joined parts</th><td><span class="scope-joined"><span class="scope-part">Key</span><span class="scope-part scope-decision-separator">Value</span></span></td><td><span class="scope-joined"><span class="scope-part">Key</span><span class="scope-part scope-warn scope-value">Value</span></span></td></tr>
+            </tbody>
+          </table>
+          <ol class="scope-checks">
+            <li><strong>Scope:</strong> If a condition applies to a whole row or region, consider a shared treatment there; otherwise keep it local.</li>
+            <li><strong>Independent meanings:</strong> A second hue belongs in a compound pill only if the second segment independently needs a color mapping.</li>
+            <li><strong>Salience:</strong> Choose fill intensity by task priority. Selection, a primary action, or an urgent state may warrant stronger treatment.</li>
+            <li><strong>Counterfactual:</strong> Compare with the next simpler treatment in context. Keep the added weight only when it improves recognition, grouping, interaction, or scanning. Preserve labels and contrast.</li>
+          </ol>
+        </div>
+      </section>
       <article
         class="scope-case"
         data-case="table-categories"
@@ -427,27 +463,14 @@
           </div>
         </div>
       </article>
-      <article
-        class="scope-case"
-        data-case="tinted-warning"
-        data-good="A soft warning fill and matching foreground define a discrete, high-priority state."
-        data-bad="Plain neutral text underemphasizes the warning in a busy summary."
-      >
-        <h3>08. Tinted pill for a standalone warning</h3>
-        <p class="scope-task">
-          Scan a shipment summary and identify the single state that needs
-          investigation.
-        </p>
+      <article class="scope-case" data-case="tinted-warning" data-good="The pill bounds the actual state. The two supporting warning values remain colored text, so state and evidence have distinct visual roles." data-bad="Colored text alone is a reasonable fallback, but the state and supporting evidence now share the same visual treatment. The boundary earns its place when fast status scanning matters.">
+        <h3>08. Tinted pill versus colored text</h3>
+        <p class="scope-task">Scan the shipment summary for its independently reported risk state, not just the supporting warning measurements. Both treatments use the same amber warning hue.</p>
         <div class="scope-preview">
-          <div class="scope-stack">
-            <div class="scope-line">
-              <strong>Shipment BI-208</strong
-              ><span class="scope-token scope-alert-token scope-warn"
-                >At risk</span
-              >
-            </div>
+          <div class="scope-stack scope-warning-summary">
+            <div class="scope-line"><strong>Shipment BI-208</strong><span class="scope-token scope-alert-token scope-warn">At risk</span></div>
             <p class="scope-muted">Birch · Ground · Expected Oct 8</p>
-            <p>Last scan: missed handoff</p>
+            <dl class="scope-fields"><div><dt>Missed scans</dt><dd class="scope-warn">2 scans</dd></div><div><dt>ETA deviation</dt><dd class="scope-warn">+2 days</dd></div></dl>
           </div>
         </div>
       </article>
@@ -511,51 +534,23 @@
           </div>
         </div>
       </article>
-      <article
-        class="scope-case"
-        data-case="compound-two-hues"
-        data-good="Blue independently identifies Route B; amber independently identifies risk. The segments have a shared boundary because the risk applies to that route."
-        data-bad="Using amber for both segments destroys the established blue identity mapping; using color only for identity would similarly lose risk emphasis."
-      >
+      <article class="scope-case" data-case="compound-two-hues" data-good="Route identity keeps its established hue, and risk keeps amber. The shared boundary keeps each relationship intact across line breaks." data-bad="The same color mappings survive, but independent segments can wrap apart. The reader must infer which route owns the displaced state.">
         <h3>11. Compound pill with two semantic hues</h3>
-        <p class="scope-task">
-          Identify the affected route and its risk in one compact annotation
-          linked to the diagram.
-        </p>
+        <p class="scope-task">Match two compact risk annotations to the diagram in a narrow annotation strip. Keep each route and its own state together when the strip wraps.</p>
         <div class="scope-preview">
-          <svg
-            class="scope-plot"
-            viewBox="0 0 300 76"
-            role="img"
-            aria-label="Route A is sage and solid; Route B is blue and dashed."
-          >
-            <path
-              d="M20 57 L90 28 L155 44 L276 17"
-              class="scope-path scope-a"
-              fill="none"
-              stroke-width="3"
-            />
-            <path
-              d="M20 57 L90 57 L155 18 L276 17"
-              class="scope-path scope-b"
-              fill="none"
-              stroke-width="3"
-              stroke-dasharray="7 4"
-            />
+          <svg class="scope-plot" viewBox="0 0 300 76" role="img" aria-label="Route A is sage and solid; Route B is blue and dashed.">
+            <path d="M20 57 L90 28 L155 44 L276 17" class="scope-path scope-a" fill="none" stroke-width="3"/>
+            <path d="M20 57 L90 57 L155 18 L276 17" class="scope-path scope-b" fill="none" stroke-width="3" stroke-dasharray="7 4"/>
             <text x="104" y="70" class="scope-svg-label">B</text>
             <text x="96" y="22" class="scope-svg-label">A</text>
           </svg>
           <div class="scope-stack">
-            <strong>Exception annotation</strong>
-            <div>
-              <span class="scope-joined"
-                ><span class="scope-part scope-route-part">Route B</span
-                ><span class="scope-part scope-warn scope-value"
-                  >At risk</span
-                ></span
-              >
+            <strong>Route risk annotations</strong>
+            <div class="scope-annotation-strip">
+              <span class="scope-joined scope-route-pair"><span class="scope-part scope-route-a-part">Route A</span><span class="scope-part">On track</span></span>
+              <span class="scope-joined scope-route-pair"><span class="scope-part scope-route-b-part">Route B</span><span class="scope-part scope-warn scope-value">At risk</span></span>
             </div>
-            <p class="scope-muted">Missed handoff · 09:42</p>
+            <p class="scope-muted">Compact annotation strip · same route/state pairs</p>
           </div>
         </div>
       </article>
@@ -705,64 +700,37 @@
           </div>
         </div>
       </article>
-      <article
-        class="scope-case"
-        data-case="region-error"
-        data-good="A subtle error surface and accent edge group the failure and the recovery guidance. All enclosed content concerns the same failure."
-        data-bad="Only the heading is colored; the recovery information is visually detached from the error condition."
-      >
+      <article class="scope-case" data-case="region-error" data-good="The error surface includes only the failed job and its recovery guidance. Successful work remains neutral." data-bad="The error background extends over both jobs, incorrectly suggesting that successful work shares the failure. The text is correct; the visual scope is not.">
         <h3>16. Color a region when the whole region is affected</h3>
-        <p class="scope-task">
-          Determine whether a failed import and its recovery instructions can be
-          acted on.
-        </p>
+        <p class="scope-task">Identify the failed import and its recovery instructions without treating the successful import as affected.</p>
         <div class="scope-preview">
-          <div class="scope-stack">
+          <div class="scope-stack scope-imports">
+            <strong>Import run · 09:15</strong>
             <div class="scope-region">
-              <strong class="scope-error">Import failed</strong>
+              <div class="scope-line"><strong>Orders.csv</strong><strong class="scope-error">Import failed</strong></div>
               <p>All 42 records were rejected. No changes were saved.</p>
-              <p>Correct the invalid date format and retry the import.</p>
+              <p>Correct the invalid date format and retry this import.</p>
             </div>
-            <p class="scope-muted">Previous successful import: 08:15</p>
+            <div class="scope-import-ok scope-stack">
+              <div class="scope-line"><strong>Carriers.csv</strong><span>Completed</span></div>
+              <p>18 records saved. No action needed.</p>
+            </div>
           </div>
         </div>
       </article>
-      <article
-        class="scope-case"
-        data-case="row-scope"
-        data-good="A restrained row fill and an explicit blocked label communicate the scope of the condition."
-        data-bad="Only the state text changes; the row-level blocking condition is harder to track across columns."
-      >
+      <article class="scope-case" data-case="row-scope" data-good="A restrained row treatment carries the blocking condition across the lookup columns. The explicit Blocked label remains necessary." data-bad="The status labels remain correct and readable, but the reader must trace from the rightmost state back to the other columns without a row-level visual cue. For status-only lookup, this lighter treatment could be sufficient.">
         <h3>17. Row-level color for a row-level condition</h3>
-        <p class="scope-task">
-          Identify the release-queue record that is blocked as a whole; no
-          individual field is independently invalid.
-        </p>
+        <p class="scope-task">Assign recovery work: find both blocked shipments and read across to their docks and owners. The entire record is blocked, not an individual field.</p>
         <div class="scope-preview">
           <table class="scope-data scope-release">
-            <thead>
-              <tr>
-                <th scope="col">Shipment</th>
-                <th scope="col">Dock</th>
-                <th scope="col">Release</th>
-              </tr>
-            </thead>
+            <thead><tr><th scope="col">Shipment</th><th scope="col">Dock</th><th scope="col">Owner</th><th scope="col">Release</th></tr></thead>
             <tbody>
-              <tr>
-                <td>AL-104</td>
-                <td>2</td>
-                <td>Ready</td>
-              </tr>
-              <tr class="scope-held">
-                <td>BI-208</td>
-                <td>4</td>
-                <td><span class="scope-warn">Blocked</span></td>
-              </tr>
-              <tr>
-                <td>CE-312</td>
-                <td>1</td>
-                <td>Ready</td>
-              </tr>
+              <tr><td>AL-104</td><td>2</td><td>Alex</td><td>Ready</td></tr>
+              <tr class="scope-held"><td>BI-208</td><td>4</td><td>Sam</td><td><span class="scope-warn">Blocked</span></td></tr>
+              <tr><td>CE-312</td><td>1</td><td>Lee</td><td>Ready</td></tr>
+              <tr><td>AL-116</td><td>3</td><td>Alex</td><td>Ready</td></tr>
+              <tr class="scope-held"><td>BI-220</td><td>5</td><td>Lee</td><td><span class="scope-warn">Blocked</span></td></tr>
+              <tr><td>CE-324</td><td>2</td><td>Sam</td><td>Ready</td></tr>
             </tbody>
           </table>
         </div>

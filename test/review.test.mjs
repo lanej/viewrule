@@ -2275,6 +2275,17 @@ test(
         if (id === "DR-021") {
           const cases = page.locator(".scope-case");
           assert.equal(await cases.count(), 19);
+          assert.equal(await page.locator(".scope-spectrum > div").count(), 8);
+          assert.equal(await page.locator(".scope-decision").isVisible(), true);
+          const annotations = page.locator('[data-case="compound-two-hues"]');
+          const paired = annotations.locator(".scope-good .scope-route-pair");
+          assert.equal(await paired.count(), 2);
+          for (const route of await paired.all()) {
+            const bounds = await route.locator(".scope-part").evaluateAll(
+              (parts) => parts.map((part) => part.getBoundingClientRect().top),
+            );
+            assert.equal(bounds[0], bounds[1], "A compound annotation must keep both parts on the same line");
+          }
           for (const example of await cases.all()) {
             const good = example.locator(".scope-good .scope-preview");
             const bad = example.locator(".scope-bad .scope-preview");

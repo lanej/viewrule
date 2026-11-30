@@ -271,6 +271,7 @@ body {
   --scope-bg: #151d1b;
   --scope-soft: #26332f;
   --scope-line: #40524a;
+  --scope-control-line: #71877c;
   --scope-ink: #e2e8e4;
   --scope-muted: #b3c1bb;
   --scope-amber: #edbf84;
@@ -537,7 +538,7 @@ body {
 .scope-filter,
 .scope-button {
   background: var(--scope-soft);
-  border: 1px solid var(--scope-line);
+  border: 1px solid var(--scope-control-line);
   border-radius: 6px;
   padding: 4px 9px;
 }
@@ -551,12 +552,6 @@ body {
   padding: 2px 4px;
   text-decoration: underline;
   text-underline-offset: 3px;
-}
-.scope-bad [data-case="tinted-warning"] .scope-alert-token,
-.scope-case[data-case="tinted-warning"] .scope-bad .scope-alert-token {
-  background: transparent;
-  color: var(--scope-ink);
-  font-weight: 400;
 }
 .scope-joined {
   display: inline-flex;
@@ -578,10 +573,6 @@ body {
 .scope-bad .scope-key {
   background: var(--scope-blue-bg);
   color: var(--scope-blue);
-}
-.scope-bad .scope-route-part {
-  background: var(--scope-amber-bg);
-  color: var(--scope-amber);
 }
 .scope-unrelated {
   display: flex;
@@ -703,5 +694,124 @@ body {
   }
   .scope-case {
     margin-bottom: 24px;
+  }
+}
+
+/* Reference alternatives and independent color/containment decisions. */
+.scope-supplement {
+  margin-bottom: 32px;
+}
+.scope-supplement h3 {
+  font-size: 18px;
+  margin: 20px 0 4px;
+}
+.scope-spectrum > div {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr);
+  align-items: center;
+  gap: 4px 12px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--scope-line);
+}
+.scope-spectrum > div:first-child {
+  padding-top: 0;
+}
+.scope-spectrum > div:last-child {
+  padding-bottom: 0;
+  border-bottom: 0;
+}
+.scope-spectrum > div > span:nth-child(2) {
+  justify-self: start;
+}
+.scope-spectrum small {
+  grid-column: 1 / -1;
+  font-size: 14px;
+  color: var(--scope-muted);
+}
+.scope-spectrum-mark {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+}
+.scope-spectrum-solid {
+  padding: 3px 9px;
+  background: var(--scope-amber);
+  color: var(--scope-bg);
+  border-radius: 5px;
+  font-weight: 650;
+}
+.scope-decision-separator {
+  border-left: 1px solid var(--scope-line);
+}
+.scope-decision .scope-checks {
+  padding-left: 20px;
+  margin: 12px 0 0;
+}
+.scope-checks li + li {
+  margin-top: 8px;
+}
+#composition-examples[data-quality] .scope-supplement {
+  display: none;
+}
+.scope-case[data-case="tinted-warning"] .scope-bad .scope-alert-token {
+  background: transparent;
+  color: var(--scope-amber);
+  font-weight: 650;
+}
+.scope-annotation-strip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  max-width: 240px;
+}
+.scope-route-pair {
+  flex: none;
+  max-width: 100%;
+  flex-wrap: nowrap;
+}
+.scope-route-pair .scope-part {
+  white-space: nowrap;
+}
+.scope-route-a-part {
+  background: var(--scope-sage-bg);
+  color: var(--scope-sage);
+}
+.scope-route-b-part {
+  background: var(--scope-blue-bg);
+  color: var(--scope-blue);
+}
+.scope-case[data-case="compound-two-hues"] .scope-bad .scope-route-pair {
+  display: contents;
+}
+.scope-case[data-case="compound-two-hues"] .scope-bad .scope-route-pair .scope-part {
+  border-radius: 5px;
+}
+.scope-imports {
+  padding: 8px;
+  border-radius: 5px;
+}
+.scope-import-ok {
+  padding: 10px 13px;
+}
+.scope-case[data-case="region-error"] .scope-bad .scope-imports {
+  background: var(--scope-red-bg);
+  box-shadow: inset 3px 0 var(--scope-red);
+}
+.scope-case[data-case="region-error"] .scope-bad .scope-region {
+  background: transparent;
+  border-color: transparent;
+}
+@media (max-width: 420px) {
+  .scope-spectrum > div {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .scope-decision .scope-data th,
+  .scope-decision .scope-data td,
+  .scope-release th,
+  .scope-release td {
+    padding: 6px 2px;
   }
 }

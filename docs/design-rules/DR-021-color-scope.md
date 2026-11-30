@@ -4,7 +4,10 @@
 
 **Requirement:** Apply color and containment at the narrowest semantic scope
 that preserves recognition, grouping, interaction, and task-relevant emphasis.
-Decide separately what the treatment means and how much attention it deserves.
+Decide independently what color means, whether containment improves the
+relationship, and how much attention the treatment deserves. Justify added
+visual weight against a simpler alternative; do not minimize it at the expense
+of recognition, grouping, or interaction.
 A value, entity, relationship, control, or region may warrant a different
 treatment. Do not introduce a boundary merely to add color, or use a larger
 colored surface when a smaller treatment communicates the same information
@@ -37,13 +40,13 @@ label adds no value; retain the identity in text.
 **Neutral pill:** Use when a discrete boundary is meaningful: a removable
 filter, a bounded token, or a category that must be distinguished from surrounding
 prose. A table column already establishes the category; it does not inherently
-need pills. A noninteractive badge must not imply an action.
+need pills. Color is not a prerequisite for containment. A noninteractive badge must not imply an action.
 
 **Tinted pill:** Use when a discrete boundary and a semantic color are both
 necessary, such as an independently scanned warning state. Foreground and
 background can be tonal variants of the same semantic hue; they are not two
-independent encodings. Ordinary states need not receive equal emphasis to
-exceptions.
+independent encodings. Compare against equally legible colored text, not only uncolored text. Ordinary
+states need not receive equal emphasis to exceptions.
 
 **Compound pill:** Join two segments only when each conveys a distinct part of
 one meaningful unit and the boundary between them is informative. For example,
@@ -60,7 +63,8 @@ should not turn a passive state into something that appears actionable.
 **Colored region:** Use a tinted background or accent edge when the condition
 applies to the enclosed content as a whole, such as an error with its recovery
 instructions. Do not color a card or row merely because one descendant has an
-exception.
+exception. Row treatment is particularly useful when the task requires
+tracking an affected record across columns; status-only lookup may need less.
 
 **Exception:** Dense categorical comparison, cross-view identity, selection,
 interactive controls, critical warnings, and accessibility needs may justify
@@ -68,7 +72,14 @@ repeated or stronger treatments. A small marker is not sufficient if users
 cannot distinguish it reliably. Preserve readable contrast, text and control
 affordances; reducing visual weight must not hide essential information.
 
-**Review:** Inspect the rendered interface in context. Identify the meaning
+**Review:** Ask independently whether semantic color and a discrete boundary
+are useful. If neither is needed, use plain text. If only color is needed, use
+colored text or a marker. If only a boundary is needed, use a neutral token.
+If both are needed, use a semantic token. Join segments only when their
+relationship must remain visually intact; choose one or two hues according to
+the independently meaningful mappings. Evaluate regional scope and salience
+separately; a stronger fill is not an automatic escalation. Inspect the rendered
+interface in context. Identify the meaning
 and scope of each colored element and the relationship each boundary expresses.
 Check whether weaker treatment preserves the same utility, whether ordinary
 states compete with actionable exceptions, and whether compound segments express
@@ -83,3 +94,6 @@ identity color, removable filters, warning tokens, compound tokens with one or
 two semantic hues, primary and selected controls, local and regional conditions,
 shared context, and dense category comparison. Each pair declares its task;
 the same treatment may be appropriate or inappropriate in different contexts.
+A treatment spectrum holds the information constant across eight alternatives,
+and a decision reference separates color, containment, regional scope, and
+salience.
