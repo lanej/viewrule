@@ -1,7 +1,54 @@
 {
-  "version": 1,
-  "foreground": [
+  "version": 2,
+  "scope": {
+    "application": "viewrule-calibration",
+    "fixture": "failed-refresh",
+    "state": "failed-refresh",
+    "theme": "sage-midnight",
+    "viewport": {
+      "columns": 56,
+      "rows": 7
+    }
+  },
+  "requirements": [
     {
+      "id": "title-fits",
+      "type": "no-clip",
+      "region": "title"
+    },
+    {
+      "id": "context-fits",
+      "type": "no-clip",
+      "region": "context"
+    },
+    {
+      "id": "status-label-fits",
+      "type": "no-clip",
+      "region": "status-label"
+    },
+    {
+      "id": "status-fits",
+      "type": "no-clip",
+      "region": "status"
+    },
+    {
+      "id": "evidence-label-fits",
+      "type": "no-clip",
+      "region": "evidence-label"
+    },
+    {
+      "id": "evidence-fits",
+      "type": "no-clip",
+      "region": "evidence"
+    },
+    {
+      "id": "quota-fits",
+      "type": "no-clip",
+      "region": "quota"
+    },
+    {
+      "id": "failure-foreground",
+      "type": "semantic-treatment",
       "region": "status",
       "role": "failure",
       "expected": "#f18c96"

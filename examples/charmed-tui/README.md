@@ -1,13 +1,14 @@
-# Review a Charmed terminal frame
+# Review Charmed terminal evidence
 
-This prototype imports a deterministic 56-column, seven-row failed-refresh screen composed from Charmed's API operations fixture. It does not drive an interactive terminal or infer semantics from screenshots. The capture preserves actual cell runs, foreground colors, the region plan, measured content sizes, and native clipping diagnostics. The contract independently declares the required foreground for the failure role.
+This example evaluates an independent terminal contract against native Charmed inspection. It includes a small failed-refresh calibration pair and a capture from the real `git/browser` scene. Both use Charmed's shared rendering/inspection boundary; the application capture uses its existing region composition rather than recreating its screen in this repository.
 
-| Capture | Evidence allocation | Failure foreground | Expected result |
-| --- | --- | --- | --- |
-| `clipped.json` | 39 cells into 23 | Muted `#a3b1a7` | Two violations |
-| `fits.json` | 39 cells into 42 | Danger `#f18c96` | Eight passing observations |
+| Capture | Native evidence | Expected review |
+| --- | --- | --- |
+| `clipped.json` | 39 cells allocated 23; failure foreground muted; original render blocked | Two violations across eight required checks |
+| `fits.json` | 39 cells allocated 42; expected failure foreground; native render accepted | Eight passing checks |
+| `git-browser.json` | Actual 80 × 24 Git browser, four visible regions and two explicitly hidden regions | Four passing checks and two contract-permitted omissions |
 
-Charmed rejects the clipped native frame. To display the rejected allocation, the generator renders a diagnostic replay with a capture-only exception; its recorded diagnostic is from the original strict attempt. It is not an approved exception or a successful native render. The two findings retain the same identities in the repaired capture's passing observations.
+The blocked capture is a diagnostic preview from the original measured attempt. No capture-only exception is added. Native exception reasons are evidence; they only satisfy a clipping requirement when the independent contract explicitly permits that exact reason.
 
 ## Review
 
@@ -17,27 +18,32 @@ From the Viewrule checkout after installing dependencies:
 example=examples/charmed-tui
 node bin/viewrule.mjs tui --capture "$example/clipped.json" --rules "$example/rules.json" --output dist/tui-clipped
 node bin/viewrule.mjs tui --capture "$example/fits.json" --rules "$example/rules.json" --output dist/tui-fits
+node bin/viewrule.mjs tui --capture "$example/git-browser.json" --rules "$example/git-browser-rules.json" --output dist/tui-git-browser
 ```
 
-The command exits 1 for violations or unassessed evidence, 0 for a passing review, and 2 for invalid input or another command error. Output directories must be new. Open each `index.html` to inspect the terminal marks or findings index. The standalone HTML embeds the same report as `report.json`; the Download JSON button exposes that evidence directly. Coordinates are zero-based, half-open terminal cells, not pixels.
+The rejected capture exits 1. The other commands exit 0. Output directories must be new. Open `index.html` to select a mark or finding and inspect its exact evidence. Download JSON exposes the same report saved as `report.json`. Coordinates are terminal cells, not pixels. Coverage and native exceptions remain visible even when no actionable findings remain.
 
-## Regenerate captures
+## Regenerate native captures
 
-The original snapshots were produced using Charmed revision `e697f24e126fc627bc983c9806d613297485a8ce`. Use its Go toolchain and dependency versions.
+The captures record their Charmed source revision and the SHA-256 of `capture.go`. Use the committed native revision and its Go toolchain/dependencies. Keep output outside the clean Charmed checkout so every capture can verify its source revision.
 
 ```sh
 example_dir="$PWD/examples/charmed-tui"
+charmed_revision="$(node -p 'JSON.parse(require("fs").readFileSync("examples/charmed-tui/clipped.json", "utf8")).source.frameworkRevision')"
 charmed_dir="$(mktemp -d)"
+captures_dir="$(mktemp -d)"
 git clone https://github.com/lanej/charmed.git "$charmed_dir"
-git -C "$charmed_dir" checkout --detach e697f24e126fc627bc983c9806d613297485a8ce
-for variant in clipped fits; do
-  (cd "$charmed_dir" && go run "$example_dir/capture.go" -variant "$variant") > "$charmed_dir/$variant.json" || exit 1
-  diff -u "$example_dir/$variant.json" "$charmed_dir/$variant.json"
+git -C "$charmed_dir" checkout --detach "$charmed_revision"
+for variant in clipped fits git-browser; do
+  (cd "$charmed_dir" && go run "$example_dir/capture.go" -variant "$variant") > "$captures_dir/$variant.json" || exit 1
+  diff -u "$example_dir/$variant.json" "$captures_dir/$variant.json" || exit 1
 done
 ```
 
+The native API is also available through Charmed's `workbench capture git/browser --inspect --columns 80 --rows 24` command. It exports producer evidence; `capture.go` adds the application/exporter/profile envelope expected by this experimental Viewrule adapter.
+
 ## Scope
 
-The adapter is intentionally foreground-only. It does not evaluate arbitrary ANSI effects, terminal backgrounds, physical glyph metrics, theme mappings, contrast, or input behavior. Unsupported or unresolved paint does not establish a foreground pass. Non-ASCII runs are not split at inferred string offsets. Native diagnostics and declared roles are evidence, not independent proof that the underlying application state is correct. The rule IDs are shared with Viewrule; the terminal-cell measurements and report schema are separate from DOM and CSS pixel measurements.
+The version 2 contracts explicitly declare required regions and bind the application, state, theme, and viewport. Missing required evidence is unassessed; an empty contract is invalid. Default/palette paint and unsupported foreground effects cannot establish a pass. The Git browser's hidden `context` and `details` regions are permitted explicitly by its contract, with their actual native reasons retained.
 
-The committed captures are retained from the original prototype. The source in this draft was recovered from that work and those artifacts after the unpushed checkout became unavailable; the regeneration procedure and installed tests must be rerun before treating this draft as equivalent to that tested commit.
+The two calibration variants are intentionally constructed examples, not coverage of the operations application from which they borrow data. `git-browser.json` demonstrates the real application integration. This prototype does not test arbitrary terminal applications, interactive focus/keyboard behavior, contrast, or complete DR-021 compliance. Read [terminal review](../../docs/terminal-review.md) for the schema, ownership boundaries, provenance, and limits.

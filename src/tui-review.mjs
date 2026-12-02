@@ -1,179 +1,131 @@
-import { createHash } from "node:crypto";
 import { Ajv } from "ajv";
-import { designIdsFor } from "./design.mjs";
+import { designIdsFor, readDesignPolicy } from "./design.mjs";
+import { digest, engineFingerprint, engineVersion } from "./fingerprints.mjs";
+import { readCharmedCapture } from "./tui-charmed.mjs";
 
-const text = { type: "string", minLength: 1, maxLength: 4096 };
-const dimension = { type: "integer", minimum: 1, maximum: 10000 };
-const offset = { type: "integer", minimum: 0, maximum: 1000000 };
-const color = { type: "string", pattern: "^#[0-9a-f]{6}$" };
-const ascii = /^[ -~]+$/;
+const text = { type: "string", minLength: 1, maxLength: 4096, pattern: "\\S" };
 const object = (properties, required = Object.keys(properties)) => ({
   type: "object",
   properties,
   required,
   additionalProperties: false,
 });
-const array = (items, maxItems = 10000) => ({
-  type: "array",
-  items,
-  maxItems,
-});
-const size = object({ width: offset, height: offset });
-const captureSchema = object({
-  version: { const: 1 },
-  source: object({
-    framework: { const: "charmed" },
+const identity = { id: text, region: text };
+const schema = object({
+  version: { const: 2 },
+  scope: object({
+    application: text,
     fixture: text,
     state: text,
-    variant: text,
-    revision: { type: "string", pattern: "^[0-9a-f]{40}$" },
-    render: { enum: ["native", "diagnostic-replay"] },
+    theme: text,
+    viewport: object({
+      columns: { type: "integer", minimum: 1, maximum: 4096 },
+      rows: { type: "integer", minimum: 1, maximum: 4096 },
+    }),
   }),
-  viewport: object({ columns: dimension, rows: dimension }),
-  regions: array(
-    object({
-      id: text,
-      x: offset,
-      y: offset,
-      width: dimension,
-      height: dimension,
-      contentSize: size,
-    }),
-  ),
-  diagnostics: array(
-    object({
-      rule: { const: "content-clipped" },
-      scope: text,
-      regions: { ...array(text, 1), minItems: 1 },
-      message: text,
-      exception: { type: "string", maxLength: 4096 },
-    }),
-  ),
-  rows: array(
-    array(
-      object(
-        {
-          text: {
-            type: "string",
-            minLength: 1,
-            maxLength: 1000000,
-            pattern: "^[^\\u0000-\\u001f\\u007f-\\u009f]*$",
+  requirements: {
+    type: "array",
+    minItems: 1,
+    maxItems: 10000,
+    items: {
+      oneOf: [
+        object(
+          {
+            ...identity,
+            type: { const: "no-clip" },
+            allowHidden: { type: "boolean" },
+            exception: text,
           },
-          width: dimension,
-          fg: color,
-        },
-        ["text", "width"],
-      ),
-    ),
-  ),
-});
-const contractSchema = object({
-  version: { const: 1 },
-  foreground: array(object({ region: text, role: text, expected: color })),
+          ["id", "type", "region"],
+        ),
+        object({
+          ...identity,
+          type: { const: "semantic-treatment" },
+          role: text,
+          expected: { type: "string", pattern: "^#[0-9a-f]{6}$" },
+        }),
+      ],
+    },
+  },
 });
 const ajv = new Ajv({ allErrors: true });
-const validateCapture = ajv.compile(captureSchema);
-const validateContract = ajv.compile(contractSchema);
+const validateContract = ajv.compile(schema);
+const ascii = /^[ -~]+$/;
 
-function indexUnique(items, key, label) {
-  const result = new Map();
-  for (const item of items) {
-    const id = item[key];
-    if (result.has(id)) throw new Error("Duplicate " + label + ": " + id);
-    result.set(id, item);
-  }
-  return result;
-}
-
-function exceedsAllocation({ width, height, contentSize }) {
-  return contentSize.width > width || contentSize.height > height;
-}
-
-function validate(capture, contract) {
-  if (!validateCapture(capture))
-    throw new Error(
-      "Invalid TUI capture: " + ajv.errorsText(validateCapture.errors),
-    );
+/** @param {unknown} input @returns {import("./tui-types.js").TerminalContract} */
+function contractInput(input) {
+  const contract = /** @type {import("./tui-types.js").TerminalContract} */ (
+    input
+  );
   if (!validateContract(contract))
     throw new Error(
-      "Invalid TUI contract: " + ajv.errorsText(validateContract.errors),
+      "Invalid TUI contract (at least one required check is necessary): " +
+        ajv.errorsText(validateContract.errors),
     );
-  const { columns, rows } = capture.viewport;
-  if (columns * rows > 1_000_000)
-    throw new Error("Terminal viewport exceeds one million cells");
-  if (capture.rows.length !== rows)
-    throw new Error("Grid row count differs from viewport");
-  for (const [index, row] of capture.rows.entries()) {
-    let width = 0;
-    for (const run of row) {
-      if (ascii.test(run.text) && run.width !== run.text.length)
-        throw new Error("ASCII width differs from text length in row " + index);
-      width += run.width;
-    }
-    if (width !== columns)
-      throw new Error("Grid row " + index + " differs from viewport width");
+  const ids = new Set();
+  for (const requirement of contract.requirements) {
+    if (ids.has(requirement.id))
+      throw new Error("Duplicate terminal requirement: " + requirement.id);
+    ids.add(requirement.id);
   }
-  const regions = indexUnique(capture.regions, "id", "region");
-  for (const { id, x, y, width, height } of regions.values()) {
-    if (x > columns - width || y > rows - height)
-      throw new Error(
-        "Region " + id + " extends outside the terminal viewport",
-      );
-  }
-  const diagnostics = indexUnique(
-    capture.diagnostics,
-    "scope",
-    "clipping diagnostic for",
-  );
-  for (const { scope, regions: targets } of diagnostics.values()) {
-    if (!regions.has(scope) || targets[0] !== scope)
-      throw new Error(
-        "Clipping diagnostic scope " +
-          scope +
-          " must match its captured region",
-      );
-  }
-  const blocked = capture.diagnostics.some((d) => !d.exception.trim());
-  if (capture.source.render === "native" && blocked)
-    throw new Error(
-      "An unexcepted native clipping diagnostic blocks the Charmed frame; capture it as a diagnostic replay",
-    );
-  if (
-    capture.source.render === "diagnostic-replay" &&
-    !blocked &&
-    !capture.regions.some(
-      (region) => exceedsAllocation(region) && !diagnostics.has(region.id),
-    )
-  )
-    throw new Error(
-      "A diagnostic replay requires evidence of a rejected native frame",
-    );
-  indexUnique(contract.foreground, "region", "foreground contract for");
-  return { regions, diagnostics };
+  return contract;
 }
 
-function clippingObservation(region, diagnostic) {
+/** @param {import("./tui-types.js").TerminalRequirement} requirement */
+function observation(requirement) {
+  return {
+    requirementId: requirement.id,
+    rule:
+      requirement.type === "no-clip" ? "content-clipped" : "semantic-treatment",
+    target: requirement.region,
+    severity: /** @type {const} */ ("error"),
+    authority: "project-contract",
+    evidenceKind:
+      requirement.type === "no-clip" ? "native-diagnostic" : "terminal-cells",
+    designRules: designIdsFor({ type: requirement.type }),
+  };
+}
+
+/** @param {import("./tui-types.js").TerminalRequirement} requirement @param {string} message */
+function unassessed(requirement, message) {
+  return {
+    ...observation(requirement),
+    outcome: /** @type {const} */ ("unassessed"),
+    message,
+    expected:
+      requirement.expected ?? "Required visible region with measured content",
+    actual: null,
+    boxes: [],
+  };
+}
+
+/** @param {import("./tui-types.js").TerminalRequirement} requirement
+ * @param {import("./tui-types.js").TerminalRegion} region
+ * @param {import("./tui-types.js").NativeDiagnostic} [diagnostic] */
+function clippingObservation(requirement, region, diagnostic) {
   const { x, y, width, height, contentSize } = region;
+  const clipped = contentSize.width > width || contentSize.height > height;
+  /** @type {import("./inspection-types.js").ReviewOutcome} */
   let outcome = "pass";
   let message = "Measured content fits its terminal allocation.";
-  if (diagnostic && exceedsAllocation(region)) {
-    outcome = diagnostic.exception.trim() ? "excepted" : "violation";
-    message = diagnostic.message;
-  } else if (diagnostic) {
+  if (clipped && diagnostic) {
+    const permitted =
+      diagnostic.exception.trim() &&
+      requirement.exception === diagnostic.exception;
+    outcome = permitted ? "excepted" : "violation";
+    message = permitted
+      ? diagnostic.message +
+        " The project contract explicitly permits this native exception."
+      : diagnostic.message;
+  } else if (clipped || diagnostic) {
     outcome = "unassessed";
     message =
-      "The native clipping diagnostic conflicts with the measured content size.";
-  } else if (exceedsAllocation(region)) {
-    outcome = "unassessed";
-    message =
-      "Measured content exceeds its allocation, but the capture has no native clipping diagnostic.";
+      "Native clipping diagnostics and measured content do not establish a consistent result.";
   }
   return {
-    target: region.id,
-    rule: "content-clipped",
+    ...observation(requirement),
     outcome,
     message,
-    designRules: designIdsFor({ type: "no-clip" }),
     expected: { width, height },
     actual: contentSize,
     diagnostic: diagnostic ?? null,
@@ -181,114 +133,269 @@ function clippingObservation(region, diagnostic) {
   };
 }
 
-function foregroundObservation(declaration, region, rows) {
-  const target = declaration.region;
-  const { role, expected } = declaration;
+/** @param {import("./inspection-types.js").EvidenceBox[]} boxes */
+function mergeBoxes(boxes) {
+  const merged = [];
+  for (const box of boxes) {
+    const last = merged.at(-1);
+    if (
+      last &&
+      last.y === box.y &&
+      last.height === box.height &&
+      last.x + last.width === box.x
+    )
+      last.width += box.width;
+    else merged.push({ ...box });
+  }
+  return merged;
+}
+
+/** @param {import("./tui-types.js").TerminalRequirement} requirement
+ * @param {import("./tui-types.js").TerminalRegion} region
+ * @param {import("./tui-types.js").TerminalCapture} capture */
+function foregroundObservation(requirement, region, capture) {
   const colors = new Set();
-  const mismatch = [];
-  const unknown = [];
-  const measured = [];
-  const mark = (x, y, width, fg) => {
+  const mismatch = [],
+    unknown = [],
+    measured = [];
+  const mark = (x, y, width, run) => {
     const box = { x, y, width, height: 1 };
-    if (!fg) {
+    const attributes = new Set(run.attributes ?? []);
+    const reversed = attributes.has("reverse");
+    const paint = reversed ? run.bg : run.fg;
+    const field = reversed ? "background:" : "foreground:";
+    const unsupported = ["faint", "conceal", "blink", "rapid-blink"].some(
+      (value) => attributes.has(value),
+    );
+    if (
+      !paint ||
+      unsupported ||
+      run.unresolved?.some((value) => value.startsWith(field))
+    ) {
       unknown.push(box);
       return;
     }
     measured.push(box);
-    colors.add(fg);
-    if (fg !== expected) mismatch.push(box);
+    colors.add(paint);
+    if (paint !== requirement.expected) mismatch.push(box);
   };
-  if (region) {
-    for (let y = region.y; y < region.y + region.height; y++) {
-      let cursor = 0;
-      for (const run of rows[y]) {
-        const start = cursor;
-        cursor += run.width;
-        const left = Math.max(start, region.x);
-        const right = Math.min(cursor, region.x + region.width);
-        if (left >= right || !run.text.trim()) continue;
-        if (ascii.test(run.text)) {
-          const slice = run.text.slice(left - start, right - start);
-          for (const match of slice.matchAll(/[^ ]+/g))
-            mark(left + match.index, y, match[0].length, run.fg);
-        } else if (left === start && right === cursor) {
-          mark(left, y, right - left, run.fg);
-        } else {
-          unknown.push({ x: left, y, width: right - left, height: 1 });
-        }
-      }
+  for (let y = region.y; y < region.y + region.height; y++) {
+    let cursor = 0;
+    for (const run of capture.rows[y]) {
+      const start = cursor;
+      cursor += run.width;
+      const left = Math.max(start, region.x),
+        right = Math.min(cursor, region.x + region.width);
+      if (left >= right || !run.text.trim()) continue;
+      if (ascii.test(run.text)) {
+        const slice = run.text.slice(left - start, right - start);
+        for (const match of slice.matchAll(/[^ ]+/g))
+          mark(left + match.index, y, match[0].length, run);
+      } else if (
+        left === start &&
+        right === cursor &&
+        !/\s/u.test(run.text) &&
+        /[^\p{Mark}\p{Format}]/u.test(run.text)
+      ) {
+        mark(left, y, right - left, run);
+      } else unknown.push({ x: left, y, width: right - left, height: 1 });
     }
   }
+  /** @type {import("./inspection-types.js").ReviewOutcome} */
   let outcome = "pass";
-  let message = "The visible foreground matches the declared role.";
+  let message =
+    "The measured foreground matches the declared role in this profile.";
   let boxes = measured;
   if (mismatch.length) {
     outcome = "violation";
-    message = "Visible foreground differs from the declared role.";
+    message = "Measured foreground differs from the declared role.";
     boxes = mismatch;
-  } else if (!region || unknown.length || !measured.length) {
+  } else if (unknown.length || !measured.length) {
     outcome = "unassessed";
-    message = !region
-      ? "The declared region is absent from the capture."
-      : "The captured cells do not establish the declared foreground.";
-    boxes = unknown;
+    message = "The captured cells do not establish the declared foreground.";
+    boxes = unknown.length
+      ? unknown
+      : [
+          {
+            x: region.x,
+            y: region.y,
+            width: region.width,
+            height: region.height,
+          },
+        ];
   }
   return {
-    rule: "semantic-treatment",
-    target,
-    role,
+    ...observation(requirement),
+    role: requirement.role,
     outcome,
     message,
-    designRules: designIdsFor({ type: "semantic-treatment" }),
-    expected,
-    actual: { colors: [...colors].sort(), unresolved: unknown.length > 0 },
-    boxes,
+    expected: requirement.expected,
+    actual: {
+      colors: [...colors].sort(),
+      unresolved: unknown.length > 0 || !measured.length,
+    },
+    boxes: mergeBoxes(boxes),
   };
 }
 
-export function evaluateTuiCapture(capture, contract) {
-  const { regions, diagnostics } = validate(capture, contract);
-  const results = [
-    ...capture.regions.map((region) =>
-      clippingObservation(region, diagnostics.get(region.id)),
-    ),
-    ...contract.foreground.map((declaration) =>
-      foregroundObservation(
-        declaration,
-        regions.get(declaration.region),
-        capture.rows,
-      ),
-    ),
-  ];
+/** Required targets are independent of the captured inventory. Stable keys follow
+ * the contract; separate content hashes identify this particular evidence.
+ * @param {unknown} input @param {unknown} contractData */
+export async function evaluateTuiCapture(input, contractData) {
+  const capture = readCharmedCapture(input);
+  const contract = contractInput(contractData);
+  const regions = new Map(capture.regions.map((region) => [region.id, region]));
+  const hidden = new Map(capture.hidden.map((region) => [region.id, region]));
+  const scope = {
+    application: capture.source.application,
+    fixture: capture.source.fixture,
+    state: capture.source.state,
+    theme: capture.profile.theme,
+    viewport: capture.viewport,
+  };
+  const scopeMatches = digest(scope) === digest(contract.scope);
+  const usedDiagnostics = new Set();
+  /** @type {(Omit<import("./tui-types.js").TerminalObservation, "id" | "identity">)[]} */
+  const results = contract.requirements.map((requirement) => {
+    if (!scopeMatches)
+      return unassessed(
+        requirement,
+        "The capture does not match the required application, state, theme, or viewport.",
+      );
+    const region = regions.get(requirement.region);
+    if (!region) {
+      const omission = hidden.get(requirement.region);
+      if (omission && requirement.type === "no-clip" && requirement.allowHidden)
+        return {
+          ...observation(requirement),
+          outcome: /** @type {const} */ ("excepted"),
+          message:
+            "The project contract permits this explicitly hidden region.",
+          expected: "Visible or explicitly hidden with a reason",
+          actual: { hidden: true, reason: omission.reason },
+          boxes: [],
+          diagnostic: {
+            rule: "region-hidden",
+            scope: requirement.region,
+            regions: [requirement.region],
+            message: omission.reason,
+            exception: omission.reason,
+            authority: "charmed",
+          },
+        };
+      return unassessed(
+        requirement,
+        omission
+          ? "The required visible region is hidden: " + omission.reason
+          : "The required region is absent from the capture.",
+      );
+    }
+    if (requirement.type === "semantic-treatment")
+      return foregroundObservation(requirement, region, capture);
+    const diagnostic = capture.diagnostics.find(
+      (item) => item.rule === "content-clipped" && item.scope === region.id,
+    );
+    if (diagnostic) usedDiagnostics.add(diagnostic);
+    return clippingObservation(requirement, region, diagnostic);
+  });
+  // Native rejection remains a failure if a project omitted a matching check.
+  // Accepted native exceptions remain recorded facts, not implicit approvals.
+  for (const diagnostic of capture.diagnostics) {
+    if (diagnostic.exception.trim() || usedDiagnostics.has(diagnostic))
+      continue;
+    results.push({
+      requirementId: `native:${diagnostic.rule}:${diagnostic.scope}`,
+      rule: diagnostic.rule,
+      target: diagnostic.scope,
+      severity: "error",
+      authority: "native-enforcement",
+      evidenceKind: "native-diagnostic",
+      outcome: "violation",
+      message: diagnostic.message,
+      expected: "Accepted native render",
+      actual: "Blocked native render",
+      diagnostic,
+      designRules:
+        diagnostic.rule === "content-clipped"
+          ? designIdsFor({ type: "no-clip" })
+          : [],
+      boxes: diagnostic.regions.flatMap((id) => {
+        const region = regions.get(id);
+        return region
+          ? [
+              {
+                x: region.x,
+                y: region.y,
+                width: region.width,
+                height: region.height,
+              },
+            ]
+          : [];
+      }),
+    });
+  }
   const observations = results.map((result) => {
-    const parts = [
-      capture.source.fixture,
-      capture.source.state,
-      capture.viewport.columns,
-      capture.viewport.rows,
-      result.rule,
-      result.target,
-      "role" in result ? result.role : null,
-    ];
     const id =
       "tui-" +
-      createHash("sha256")
-        .update(JSON.stringify(parts))
-        .digest("hex")
-        .slice(0, 16);
+      digest([
+        "terminal",
+        contract.scope,
+        result.authority,
+        result.requirementId,
+        result.target,
+        result.authority === "native-enforcement"
+          ? [...result.diagnostic.regions].sort()
+          : null,
+      ]).slice(0, 16);
     return { id, identity: id, ...result };
   });
+  const required = observations.slice(0, contract.requirements.length);
+  const count = (outcome) =>
+    required.filter((item) => item.outcome === outcome).length;
   const findings = observations.filter(
     (item) => item.outcome === "violation" || item.outcome === "unassessed",
   );
+  const [version, sha256, policy] = await Promise.all([
+    engineVersion(),
+    engineFingerprint(),
+    readDesignPolicy(),
+  ]);
+  const provenance = {
+    captureSHA256: digest(input),
+    contractSHA256: digest(contract),
+    evaluator: { name: "viewrule", version, sha256 },
+    policySHA256: policy.sha256,
+  };
   return {
-    format: "viewrule-tui-report/v1",
+    format: "viewrule-tui-report/v2",
     status: findings.length ? "fail" : "pass",
     coordinates: {
       unit: "cell",
       origin: "top-left",
       indexBase: 0,
       extent: "half-open",
+    },
+    coverage: {
+      required: required.length,
+      assessed: required.length - count("unassessed"),
+      passed: count("pass"),
+      violations: count("violation"),
+      unassessed: count("unassessed"),
+      excepted: count("excepted"),
+    },
+    provenance: { ...provenance, evidenceId: digest(provenance) },
+    limitations: [
+      "Only the declared checks in this application state and terminal profile are assessed.",
+      "Foreground checks do not establish appropriate semantic roles, color scope, contrast, keyboard behavior, or physical glyph metrics.",
+      "Default and palette-dependent paint, faint or concealed ink, and unresolved cell boundaries do not establish a foreground pass.",
+      "The HTML projects recorded cell geometry; browser fonts, default paint, and faint intensity are presentation approximations. Blink and terminal hyperlinks remain inert.",
+      "Native exceptions are application policy evidence, not human Viewrule approvals. This report does not update browser verification state.",
+    ],
+    designPolicy: {
+      sha256: policy.sha256,
+      rules: policy.rules.filter((rule) =>
+        observations.some((item) => item.designRules.includes(rule.id)),
+      ),
     },
     contract,
     capture,

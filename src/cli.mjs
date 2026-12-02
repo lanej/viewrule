@@ -176,7 +176,7 @@ try {
       readJSON(args.capture),
       readJSON(args.rules),
     ]);
-    const report = evaluateTuiCapture(capture, contract);
+    const report = await evaluateTuiCapture(capture, contract);
     const html = await renderTuiReport(report);
     const output = path.resolve(args.output);
     const paths = {

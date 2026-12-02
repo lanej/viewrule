@@ -1,6 +1,6 @@
 # Architecture
 
-Viewrule is a local Node CLI orchestrating a Chromium browser process. The CLI is
+Viewrule is a local Node CLI. Browser reviews use Chromium; terminal reviews import native inspection evidence. The CLI is
 the supported integration boundary; `src/` modules are internal. There is no daemon,
 database service, model dependency, or general plugin framework in 0.3.
 Coding agents are the primary operators; humans supply intent and review judgments.
@@ -105,6 +105,12 @@ development dependencies only. The demo uses the same fixtures.
 Rule definitions are data, not executable user JavaScript. Adding a measurement
 means extending its schema, observation/evaluation, policy mapping, and docs in one
 change. Do not add a generic extension API before a concrete integration needs one.
+
+## Terminal evidence
+
+The experimental `tui` command imports native Charmed inspection rather than launching a browser. Charmed owns the actual rendering path, cell widths, region measurements, and original diagnostics. `src/tui-charmed.mjs` validates that producer's evidence; `src/tui-review.mjs` evaluates independently declared requirements and explicit coverage. Missing required evidence stays unassessed. Native exceptions retain their reason and authority and do not imply human approval.
+
+`InspectionFinding` and `src/inspection.mjs` provide the shared result-to-inspector model for browser and terminal reports. Capture, measurement, and geometry projection remain surface-specific. Terminal cells never enter browser pixel measurements. Stable finding identity is separate from capture, contract, evaluator, and policy fingerprints. The isolated command does not update browser verification or approval state. See [terminal review](terminal-review.md).
 
 ## Versioned design guidance
 

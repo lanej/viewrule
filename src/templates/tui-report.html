@@ -342,17 +342,44 @@
         width: fit-content;
         color: var(--quiet);
       }
-      .observations {
+      .observations,
+      .native-diagnostics-list {
         padding: 8px 0 0;
         list-style: none;
       }
-      .observations li {
+      .observations li,
+      .native-diagnostics-list li {
         padding: 4px 0;
         color: var(--quiet);
         overflow-wrap: anywhere;
       }
-      .observations code {
+      .observations code,
+      .native-diagnostics-list code {
         color: var(--text);
+      }
+      .observations .evidence-values,
+      .native-diagnostics-list .evidence-values {
+        margin: 5px 0 9px;
+      }
+      .evidence-values {
+        display: grid;
+        grid-template-columns: minmax(7rem, auto) minmax(0, 1fr);
+        gap: 4px 14px;
+        color: var(--quiet);
+        line-height: 1.5;
+      }
+      .evidence-values dd {
+        color: var(--text);
+        overflow-wrap: anywhere;
+        white-space: pre-wrap;
+      }
+      .evidence-metadata {
+        margin-top: 10px;
+      }
+      .limitations {
+        padding-left: 20px;
+        color: var(--quiet);
+        line-height: 1.5;
       }
       [hidden] {
         display: none !important;
@@ -396,6 +423,10 @@
             <dd>{{source.framework}}</dd>
           </div>
           <div>
+            <dt>Application</dt>
+            <dd>{{source.application}}</dd>
+          </div>
+          <div>
             <dt>Fixture</dt>
             <dd>{{source.fixture}}</dd>
           </div>
@@ -412,8 +443,8 @@
       <figure class="capture">
         <figcaption>
           <strong
-            >{{#replay}}Diagnostic replay{{/replay}}{{^replay}}Native
-            frame{{/replay}}</strong
+            >{{#preview}}Diagnostic preview{{/preview}}{{^preview}}Native
+            frame{{/preview}}</strong
           >
           <span
             >{{viewport.columns}} × {{viewport.rows}} cells · zero-based</span
@@ -434,10 +465,15 @@
               <div aria-hidden="true">
                 {{#rows}}<span class="row-number">{{index}}</span>{{/rows}}
               </div>
-              <div class="frame-grid" id="terminal-grid" dir="ltr">
+              <div
+                class="frame-grid"
+                id="terminal-grid"
+                dir="ltr"
+                style="{{frameStyle}}"
+              >
                 {{#rows}}
                 <!-- prettier-ignore -->
-                <div class="terminal-row">{{#runs}}<span style="left:{{x}}ch;width:{{width}}ch;{{#fg}}color:{{.}};{{/fg}}">{{text}}</span>{{/runs}}</div>
+                <div class="terminal-row">{{#runs}}<span style="left:{{x}}ch;width:{{width}}ch;{{style}}">{{text}}</span>{{/runs}}</div>
                 {{/rows}} {{#findings}} {{#boxes}}
                 <button
                   type="button"
@@ -454,12 +490,17 @@
           </div>
         </div>
       </figure>
-      {{#replay}}
+      {{#preview}}
       <p class="capture-note">
-        Charmed rejected the original render. This frame replays the same
-        allocation with a capture-only clipping exception.
+        Native rendering was blocked. This preview uses the measurements and
+        cells from that attempt; it is not an accepted frame.
       </p>
-      {{/replay}}
+      {{/preview}} {{#coverage}}
+      <p class="capture-note" id="coverage-summary">
+        Required coverage: {{assessed}} of {{required}} checks assessed ·
+        {{passed}} passed · {{unassessed}} unassessed · {{excepted}} excepted.
+      </p>
+      {{/coverage}}
       <section class="review" aria-labelledby="findings-title">
         <header class="section-title">
           <h2 id="findings-title">Findings</h2>
@@ -501,22 +542,39 @@
               Close
             </button>
           </header>
-          <p class="message"></p>
-          <dl>
-            <dt class="role-label">Declared role</dt>
-            <dd class="role"></dd>
-            <dt>Observed</dt>
-            <dd class="observed"></dd>
-            <dt>Expected</dt>
-            <dd class="expected"></dd>
-            <dt>Cell bounds</dt>
-            <dd class="coordinates"></dd>
-            <dt>Design rules</dt>
-            <dd class="policy"></dd>
-            <dt>Finding ID</dt>
-            <dd class="identity"></dd>
-          </dl>
+          <div id="inspection-evidence"></div>
         </aside>
+        {{#findings}}
+        <template class="inspection-source" data-finding-id="{{id}}">
+          <p class="message">{{message}}</p>
+          <dl>
+            {{#role}}
+            <dt>Declared role</dt>
+            <dd class="role">{{.}}</dd>
+            {{/role}}
+            <dt>Observed</dt>
+            <dd class="observed">{{observed}}</dd>
+            <dt>Expected</dt>
+            <dd class="expected">{{expectedLabel}}</dd>
+            <dt>Cell bounds</dt>
+            <!-- prettier-ignore -->
+            <dd class="coordinates">{{locationLabel}}{{^locationLabel}}No cell bounds recorded{{/locationLabel}}</dd>
+            <dt>Requirement</dt>
+            <dd class="requirement">{{requirementId}}</dd>
+            <dt>Design rules</dt>
+            <!-- prettier-ignore -->
+            <dd class="policy">{{#designRules}}{{.}} {{/designRules}}{{^designRules}}None cited{{/designRules}}</dd>
+            <dt>Evidence authority</dt>
+            <dd class="authority">{{authorityLabel}}</dd>
+            {{#exceptionReason}}
+            <dt>Native exception</dt>
+            <dd class="native-exception">{{.}}</dd>
+            {{/exceptionReason}}
+            <dt>Finding ID</dt>
+            <dd class="identity">{{identity}}</dd>
+          </dl>
+        </template>
+        {{/findings}}
       </section>
       <details>
         <summary>All observations</summary>
@@ -524,8 +582,83 @@
           {{#observations}}
           <li>
             <code>{{target}}</code> · {{ruleLabel}} · {{outcome}} — {{message}}
+            <dl class="evidence-values">
+              <dt>Observed</dt>
+              <dd>{{observed}}</dd>
+              <dt>Expected</dt>
+              <dd>{{expectedLabel}}</dd>
+              <dt>Requirement</dt>
+              <dd>{{requirementId}}</dd>
+              <dt>Evidence authority</dt>
+              <dd>{{authorityLabel}}</dd>
+              {{#exceptionReason}}
+              <dt>Native exception</dt>
+              <dd>{{.}}</dd>
+              {{/exceptionReason}}
+            </dl>
           </li>
           {{/observations}}
+        </ul>
+      </details>
+      {{#hasNativeDiagnostics}}
+      <details id="native-diagnostics">
+        <summary>Native diagnostics</summary>
+        <ul class="native-diagnostics-list">
+          {{#nativeDiagnostics}}
+          <li>
+            <code class="native-rule">{{rule}}</code> ·
+            <code class="native-scope">{{scope}}</code>
+            <dl class="evidence-values">
+              <dt>Regions</dt>
+              <dd class="native-regions">{{regionsLabel}}</dd>
+              <dt>Message</dt>
+              <dd class="native-message">{{message}}</dd>
+              <dt>Evidence authority</dt>
+              <dd class="native-authority">{{authority}}</dd>
+              <dt>Native exception</dt>
+              <!-- prettier-ignore -->
+              <dd class="native-exception">{{exception}}{{^exception}}None recorded{{/exception}}</dd>
+            </dl>
+          </li>
+          {{/nativeDiagnostics}}
+        </ul>
+      </details>
+      {{/hasNativeDiagnostics}}
+      <details>
+        <summary>Capture and evidence</summary>
+        <dl class="evidence-values evidence-metadata">
+          <dt>Profile</dt>
+          <dd>{{profile}}</dd>
+          <dt>Capabilities</dt>
+          <dd>{{capabilities}}</dd>
+          <dt>Application revision</dt>
+          <dd>{{source.revision}}</dd>
+          <dt>Framework revision</dt>
+          <dd>{{source.frameworkRevision}}</dd>
+          {{#source.adapter}}
+          <dt>Capture adapter</dt>
+          <dd>{{name}} {{version}} · {{revision}}</dd>
+          {{/source.adapter}} {{#provenance}}
+          <dt>Evidence ID</dt>
+          <dd>{{evidenceId}}</dd>
+          <dt>Capture SHA-256</dt>
+          <dd>{{captureSHA256}}</dd>
+          <dt>Contract SHA-256</dt>
+          <dd>{{contractSHA256}}</dd>
+          <dt>Evaluator</dt>
+          <!-- prettier-ignore -->
+          <dd>{{evaluator.name}} {{evaluator.version}} · {{evaluator.sha256}}</dd>
+          <dt>Policy SHA-256</dt>
+          <dd>{{policySHA256}}</dd>
+          {{/provenance}} {{#hidden}}
+          <dt>Hidden region</dt>
+          <dd>{{id}} · {{reason}}</dd>
+          {{/hidden}}
+        </dl>
+        <ul class="limitations">
+          {{#limitations}}
+          <li>{{.}}</li>
+          {{/limitations}}
         </ul>
       </details>
     </main>
@@ -543,26 +676,13 @@
         ];
         const panel = document.getElementById("tui-inspector");
         const scroller = document.getElementById("frame-scroll");
-        const write = (selector, value) => {
-          panel.querySelector(selector).textContent = value;
-        };
-        function format(value) {
-          if (typeof value === "string") return value;
-          if (
-            value &&
-            Number.isInteger(value.width) &&
-            Number.isInteger(value.height)
-          )
-            return value.width + " × " + value.height + " cells";
-          if (value && Array.isArray(value.colors))
-            return (
-              [
-                ...value.colors,
-                ...(value.unresolved ? ["unresolved foreground"] : []),
-              ].join(", ") || "No measured foreground"
-            );
-          return JSON.stringify(value);
-        }
+        const evidence = document.getElementById("inspection-evidence");
+        const sources = new Map(
+          [...document.querySelectorAll(".inspection-source")].map((source) => [
+            source.dataset.findingId,
+            source,
+          ]),
+        );
         let activeButton;
         function positionPanel() {
           if (panel.hidden) return;
@@ -611,29 +731,18 @@
           activeButton = button;
           const id = button.dataset.findingId;
           const item = findings.get(id);
+          const source = sources.get(id);
+          if (!item || !source) return;
           for (const other of buttons)
             other.setAttribute(
               "aria-pressed",
               String(other.dataset.findingId === id),
             );
-          write("h3", item.target + " · " + item.rule);
-          write(".message", item.message);
-          write(".role", item.role ?? "");
-          panel.querySelector(".role").hidden = !item.role;
-          panel.querySelector(".role-label").hidden = !item.role;
-          write(".observed", format(item.actual));
-          write(".expected", format(item.expected));
-          write(
-            ".coordinates",
-            item.boxes
-              .map(
-                (box) =>
-                  `(${box.x}, ${box.y}) · ${box.width} × ${box.height} cells`,
-              )
-              .join("\n") || "No cell bounds recorded",
-          );
-          write(".policy", item.designRules.join(", ") || "None cited");
-          write(".identity", item.id);
+          panel.querySelector("h3").textContent =
+            item.target + " · " + item.rule;
+          // Both surfaces present the shared inspector model. Selection only
+          // copies its saved evidence; it never formats or evaluates a verdict.
+          evidence.replaceChildren(source.content.cloneNode(true));
           panel.dataset.findingId = id;
           panel.hidden = false;
           if (button.classList.contains("finding-select")) {

@@ -1,5 +1,6 @@
 // Internal contracts for checkJs. Ajv remains authoritative for runtime input,
 // including required fields on each rule type; these declarations emit no code.
+import type { InspectionFinding } from "./inspection-types.js";
 export type Selection = string[] | { include: string[]; exclude?: string[] };
 
 export interface Viewport {
@@ -370,7 +371,7 @@ export interface ViewportDensity {
   limitations: string;
   problem: string | null;
 }
-export interface Finding {
+export interface Finding extends InspectionFinding {
   rule: string;
   severity: "error" | "warning";
   message: string;

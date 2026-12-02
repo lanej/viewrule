@@ -1,0 +1,47 @@
+{
+  "version": 2,
+  "scope": {
+    "application": "charmed",
+    "fixture": "git/browser",
+    "state": "ready",
+    "theme": "sage-midnight",
+    "viewport": {
+      "columns": 80,
+      "rows": 24
+    }
+  },
+  "requirements": [
+    {
+      "id": "header-fits",
+      "type": "no-clip",
+      "region": "header"
+    },
+    {
+      "id": "tabs-fits",
+      "type": "no-clip",
+      "region": "tabs"
+    },
+    {
+      "id": "context-fits",
+      "type": "no-clip",
+      "region": "context",
+      "allowHidden": true
+    },
+    {
+      "id": "main-fits",
+      "type": "no-clip",
+      "region": "main"
+    },
+    {
+      "id": "details-fits",
+      "type": "no-clip",
+      "region": "details",
+      "allowHidden": true
+    },
+    {
+      "id": "footer-fits",
+      "type": "no-clip",
+      "region": "footer"
+    }
+  ]
+}

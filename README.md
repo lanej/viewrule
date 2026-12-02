@@ -43,7 +43,7 @@ the annotated result. See [configuration, usage, and comparison limits](docs/sav
 
 ## Terminal review prototype
 
-`viewrule tui --capture FILE --rules FILE --output DIR` reviews a Charmed terminal capture in display cells. Open the HTML to inspect the same findings, positions and observed values available in JSON. The [Charmed example](examples/charmed-tui/README.md) includes a reproducible failed-refresh screen, a repaired capture and their shared rules.
+`viewrule tui --capture FILE --rules FILE --output DIR` reviews native Charmed evidence against independently declared terminal requirements. Required coverage, cell bounds, exceptions, and observed/expected values remain consistent in JSON and the shared visual inspector. The [Charmed example](examples/charmed-tui/README.md) includes a rejected/repaired calibration pair and an actual Git browser capture. See [terminal review](docs/terminal-review.md) for the experimental format, provenance, and supported checks.
 
 ## Bounded local evidence
 

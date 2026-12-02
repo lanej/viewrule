@@ -15,3 +15,4 @@ docs/examples/encodings.html
 # Native snapshots retain the capture generator's formatting.
 examples/charmed-tui/clipped.json
 examples/charmed-tui/fits.json
+examples/charmed-tui/git-browser.json
