@@ -24,6 +24,7 @@ import { PNG } from "pngjs";
 import { inspectPage } from "../src/checks.mjs";
 import { verifyFixtures as verifyStatusAcceptance } from "../benchmarks/workflow/status-acceptance/case.mjs";
 import { runPatternReviewScenario } from "./pattern-scenario.mjs";
+import { runTuiScenario } from "./tui-scenario.mjs";
 import { runCompositionScenario } from "./composition-scenario.mjs";
 import { runSavedComparisonScenario } from "./saved-comparison-scenario.mjs";
 import { config } from "./fixtures.mjs";
@@ -2074,6 +2075,7 @@ test(
       const page = await browser.newPage({
         viewport: { width: 1440, height: 1000 },
       });
+      await runTuiScenario(cli, JSON.parse(setup.stdout).engine, project, page);
       const decisionEvidence = path.join(repository, "dist/decision-evidence");
       await mkdir(decisionEvidence, { recursive: true });
       await page.setViewportSize(decisionConfig.viewports[0]);

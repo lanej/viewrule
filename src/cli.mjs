@@ -5,7 +5,7 @@ import {
   assertLocalReviewDirectory,
 } from "./paths.mjs";
 import { parseArgs } from "node:util";
-import { mkdir, readFile, writeFile } from "node:fs/promises";
+import { mkdir, readFile, rmdir, unlink, writeFile } from "node:fs/promises";
 import path from "node:path";
 import {
   readJSON,
@@ -42,6 +42,8 @@ const help = `viewrule — rendered UI checks and a versioned design feedback lo
                                        --target selects bundled Impeccable; otherwise use configured providers
   check [--url URL] [--incremental | --full]
                                        Validate the contract, capture pages, check rules, write HTML + JSON
+  tui --capture FILE --rules FILE --output DIR
+                                       Review a captured Charmed terminal frame and write HTML + JSON
   prune [--dry-run]                    Remove old disposable runs under configured count, age, and byte limits
   compare --before REPORT --after REPORT --output DIR [--annotations FILE] [--image]
                                        Compare saved reviews; preserve originals and export annotated evidence
@@ -72,6 +74,8 @@ try {
       url: { type: "string" },
       project: { type: "string", multiple: true },
       report: { type: "string" },
+      capture: { type: "string" },
+      rules: { type: "string" },
       before: { type: "string" },
       after: { type: "string" },
       output: { type: "string" },
@@ -95,17 +99,21 @@ try {
   });
   const command = positionals[0];
   if (
-    [args.before, args.after, args.output, args.annotations, args.image].some(
+    [args.before, args.after, args.annotations, args.image].some(
       (value) => value !== undefined,
     ) &&
     command !== "compare"
   )
     throw new Error(
-      "--before, --after, --output, --annotations, and --image are only supported by compare",
+      "--before, --after, --annotations, and --image are only supported by compare",
     );
+  if (args.output !== undefined && !["compare", "tui"].includes(command))
+    throw new Error("--output is only supported by compare and tui");
+  if ((args.capture !== undefined || args.rules !== undefined) && command !== "tui")
+    throw new Error("--capture and --rules are only supported by tui");
   const gitEvent = ["pre-commit", "pre-push"].includes(command);
   const project =
-    args.project !== undefined || ["init", "lint"].includes(command)
+    args.project !== undefined || ["init", "lint", "tui"].includes(command)
       ? path.resolve(args.project?.at(-1) ?? process.cwd())
       : await findProject(process.cwd());
   const globalDir = globalConfigDir();
@@ -156,7 +164,42 @@ try {
     process.exitCode = result.status === "fail" ? 1 : 0;
   } else if (positionals.length !== 1)
     throw new Error("Expected one command; use --help.");
-  else if (command === "compare") {
+  else if (command === "tui") {
+    if (!args.capture || !args.rules || !args.output)
+      throw new Error("tui requires --capture FILE --rules FILE --output DIR");
+    const { evaluateTuiCapture } = await import("./tui-review.mjs");
+    const { renderTuiReport } = await import("./tui-report.mjs");
+    const [capture, contract] = await Promise.all([
+      readJSON(args.capture),
+      readJSON(args.rules),
+    ]);
+    const report = evaluateTuiCapture(capture, contract);
+    const html = await renderTuiReport(report);
+    const output = path.resolve(args.output);
+    const paths = {
+      report: path.join(output, "report.json"),
+      html: path.join(output, "index.html"),
+    };
+    await mkdir(path.dirname(output), { recursive: true });
+    // A retry or concurrent run must not replace evidence.
+    await mkdir(output);
+    try {
+      await writeFile(paths.report, JSON.stringify(report, null, 2) + "\n", { flag: "wx" });
+      await writeFile(paths.html, html, { flag: "wx" });
+    } catch (error) {
+      for (const file of [paths.report, paths.html]) {
+        await unlink(file).catch(() => {});
+      }
+      await rmdir(output).catch(() => {});
+      throw error;
+    }
+    console.log(JSON.stringify({
+      status: report.status,
+      findings: report.findings.length,
+      ...paths,
+    }));
+    process.exitCode = report.status === "pass" ? 0 : 1;
+  } else if (command === "compare") {
     if (!args.before || !args.after || !args.output)
       throw new Error(
         "compare requires --before REPORT --after REPORT --output DIR",

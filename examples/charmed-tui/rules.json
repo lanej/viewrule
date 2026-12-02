@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "foreground": [
+    {
+      "region": "status",
+      "role": "failure",
+      "expected": "#f18c96"
+    }
+  ]
+}

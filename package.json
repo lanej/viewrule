@@ -24,6 +24,7 @@
     "bin/",
     "src/",
     "docs/",
+    "examples/charmed-tui/",
     "presets/",
     "npm-shrinkwrap.json",
     "CHANGELOG.md",

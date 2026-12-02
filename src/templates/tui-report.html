@@ -1,0 +1,687 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{{title}} · Terminal review · Viewrule</title>
+    <style>
+      :root {
+        color-scheme: dark;
+        --paper: #111519;
+        --frame: #0c1014;
+        --text: #e1e5e6;
+        --quiet: #a8b2b7;
+        --line: #353e44;
+        --mark: #e4bb81;
+        --mono:
+          ui-monospace, "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+        font-family: "Inter", system-ui, sans-serif;
+        background: var(--paper);
+        color: var(--text);
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+      }
+      main {
+        max-width: 58rem;
+        margin: 0 auto;
+        padding: 30px clamp(16px, 5vw, 64px) 60px;
+      }
+      h1,
+      h2,
+      h3,
+      p,
+      ol,
+      dl,
+      dd,
+      figure {
+        margin: 0;
+      }
+      h1 {
+        font-size: clamp(28px, 4vw, 44px);
+        font-weight: 590;
+        line-height: 1.1;
+        letter-spacing: -0.045em;
+        overflow-wrap: anywhere;
+      }
+      h1::first-letter {
+        text-transform: uppercase;
+      }
+      h2 {
+        font-size: 18px;
+        font-weight: 620;
+        letter-spacing: -0.02em;
+      }
+      h3 {
+        font-size: 15px;
+        font-weight: 600;
+      }
+      button {
+        font: inherit;
+        color: inherit;
+        cursor: pointer;
+      }
+      button:focus-visible,
+      summary:focus-visible {
+        outline: 2px solid #9bcded;
+        outline-offset: 3px;
+      }
+      code,
+      .mono {
+        font-family: var(--mono);
+      }
+      .top {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 12px;
+        padding-bottom: 16px;
+        border-bottom: 1px solid var(--line);
+      }
+      .brand {
+        font-size: 14px;
+        font-weight: 650;
+      }
+      .brand span {
+        font-weight: 400;
+        color: var(--quiet);
+        margin-left: 0.65em;
+        border-left: 1px solid var(--line);
+        padding-left: 0.85em;
+      }
+      .text-action {
+        border: 0;
+        padding: 3px 0;
+        background: transparent;
+        font-size: 13px;
+        color: var(--quiet);
+        text-decoration: underline;
+        text-underline-offset: 3px;
+      }
+      .run-heading {
+        margin: 28px 0 16px;
+      }
+      .metadata {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 5px 16px;
+        margin-top: 10px;
+        color: var(--quiet);
+        font-size: 13px;
+        line-height: 1.5;
+      }
+      .metadata dd,
+      .metadata dt,
+      .metadata div {
+        display: inline;
+      }
+      .metadata {
+        overflow-wrap: anywhere;
+      }
+      .metadata dt {
+        margin-right: 4px;
+      }
+      .metadata dd {
+        font-family: var(--mono);
+        color: var(--text);
+      }
+      .capture {
+        background: var(--frame);
+        border: 1px solid var(--line);
+        border-radius: 6px;
+        overflow: hidden;
+      }
+      .capture figcaption {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px 20px;
+        justify-content: space-between;
+        align-items: baseline;
+        border-bottom: 1px solid var(--line);
+        padding: 10px 15px;
+        font-size: 13px;
+      }
+      .capture figcaption strong {
+        font-weight: 600;
+      }
+      .capture figcaption span {
+        color: var(--quiet);
+        font-family: var(--mono);
+        font-size: 12px;
+      }
+      .scroll {
+        overflow-x: auto;
+      }
+      .coordinate-space {
+        font: 15px/22px var(--mono);
+        font-variant-ligatures: none;
+        --line-height: 22px;
+        width: max-content;
+        min-width: 100%;
+        padding: 13px 18px 18px;
+      }
+      .axis-x {
+        margin-left: 4ch;
+        position: relative;
+        height: var(--line-height);
+        color: var(--quiet);
+        overflow: hidden;
+        width: calc(var(--cols) * 1ch);
+      }
+      .axis-x span {
+        position: absolute;
+        left: calc(var(--x) * 1ch);
+      }
+      .axis-x span,
+      .row-number {
+        opacity: 0.8;
+      }
+      .grid-with-axis {
+        display: flex;
+        align-items: flex-start;
+      }
+      .row-number {
+        display: block;
+        text-align: right;
+        height: var(--line-height);
+        color: var(--quiet);
+        padding-right: 1ch;
+        width: 3ch;
+      }
+      .frame-grid {
+        margin-left: 1ch;
+        position: relative;
+        width: calc(var(--cols) * 1ch);
+        isolation: isolate;
+      }
+      .terminal-row {
+        position: relative;
+        height: var(--line-height);
+        white-space: pre;
+      }
+      .terminal-row > span {
+        display: block;
+        position: absolute;
+        overflow: hidden;
+      }
+      .terminal-mark {
+        position: absolute;
+        display: block;
+        appearance: none;
+        margin: 0;
+        padding: 0;
+        font: inherit;
+        border: 1px dashed var(--mark);
+        background: transparent;
+        z-index: 1;
+        border-radius: 2px;
+      }
+      .terminal-mark[aria-pressed="true"] {
+        border-style: solid;
+        outline: 1px solid var(--mark);
+        outline-offset: 0;
+        z-index: 2;
+      }
+      .capture-note {
+        margin: 8px 0 0;
+        color: var(--quiet);
+        font-size: 13px;
+        line-height: 1.5;
+      }
+      .review {
+        margin-top: 28px;
+      }
+      .section-title {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 5px 18px;
+        justify-content: space-between;
+        align-items: baseline;
+        padding-bottom: 10px;
+        border-bottom: 1px solid var(--line);
+      }
+      .summary {
+        color: var(--quiet);
+        font-size: 13px;
+      }
+      .finding-list {
+        list-style: none;
+        padding: 0;
+      }
+      .finding-select {
+        display: grid;
+        grid-template-columns: minmax(12ch, 1.3fr) minmax(9ch, 0.9fr) auto;
+        gap: 12px;
+        align-items: baseline;
+        width: 100%;
+        padding: 10px 5px;
+        text-align: left;
+        background: none;
+        border: none;
+        border-bottom: 1px solid var(--line);
+        font-size: 14px;
+      }
+      .finding-select:hover,
+      .finding-select[aria-pressed="true"] {
+        background: #1a2025;
+      }
+      .finding-select strong {
+        font: 550 14px var(--mono);
+        overflow-wrap: anywhere;
+      }
+      .label {
+        display: block;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+      .label small {
+        margin-left: 0.7em;
+        font: 12px var(--mono);
+        color: var(--quiet);
+      }
+      .finding-rule {
+        color: var(--quiet);
+      }
+      .finding-outcome {
+        font-size: 12px;
+      }
+      .inspection {
+        position: fixed;
+        z-index: 10;
+        width: min(23rem, calc(100vw - 16px));
+        max-height: min(22rem, calc(100vh - 16px));
+        overflow: auto;
+        padding: 12px 16px;
+        background: #171c20;
+        border: 1px solid var(--line);
+        border-left: 2px solid var(--mark);
+        box-shadow: 0 8px 20px #0006;
+      }
+      .inspection header {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 16px;
+      }
+      .inspection p {
+        font-size: 14px;
+        line-height: 1.5;
+        margin: 5px 0 10px;
+        overflow-wrap: anywhere;
+      }
+      .inspection dl {
+        display: grid;
+        gap: 3px 12px;
+        grid-template-columns: auto 1fr;
+        color: var(--quiet);
+        font-size: 13px;
+        line-height: 1.5;
+      }
+      .inspection dd {
+        font-family: var(--mono);
+        color: var(--text);
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+        min-width: 0;
+      }
+      .empty {
+        padding: 12px 0;
+        font-size: 14px;
+        color: var(--quiet);
+      }
+      details {
+        margin-top: 22px;
+        font-size: 13px;
+      }
+      summary {
+        cursor: pointer;
+        width: fit-content;
+        color: var(--quiet);
+      }
+      .observations {
+        padding: 8px 0 0;
+        list-style: none;
+      }
+      .observations li {
+        padding: 4px 0;
+        color: var(--quiet);
+        overflow-wrap: anywhere;
+      }
+      .observations code {
+        color: var(--text);
+      }
+      [hidden] {
+        display: none !important;
+      }
+      @media (max-width: 540px) {
+        main {
+          padding-top: 17px;
+        }
+        .run-heading {
+          margin-top: 22px;
+        }
+        .finding-select {
+          grid-template-columns: 1fr auto;
+          row-gap: 3px;
+        }
+        .finding-rule {
+          grid-column: 1;
+          grid-row: 2;
+          font-size: 12px;
+        }
+        .finding-outcome {
+          grid-column: 2;
+          grid-row: 1;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <header class="top">
+        <p class="brand">Viewrule <span>Terminal review</span></p>
+        <button type="button" class="text-action" id="download-report">
+          Download JSON
+        </button>
+      </header>
+      <header class="run-heading">
+        <h1>{{title}}</h1>
+        <dl class="metadata">
+          <div>
+            <dt>Framework</dt>
+            <dd>{{source.framework}}</dd>
+          </div>
+          <div>
+            <dt>Fixture</dt>
+            <dd>{{source.fixture}}</dd>
+          </div>
+          <div>
+            <dt>Variant</dt>
+            <dd>{{source.variant}}</dd>
+          </div>
+          <div>
+            <dt>Revision</dt>
+            <dd title="{{source.revision}}">{{revision}}</dd>
+          </div>
+        </dl>
+      </header>
+      <figure class="capture">
+        <figcaption>
+          <strong
+            >{{#replay}}Diagnostic replay{{/replay}}{{^replay}}Native frame{{/replay}}</strong
+          >
+          <span
+            >{{viewport.columns}} × {{viewport.rows}} cells · zero-based</span
+          >
+        </figcaption>
+        <div
+          class="scroll"
+          id="frame-scroll"
+          tabindex="0"
+          role="region"
+          aria-label="Terminal capture"
+        >
+          <div class="coordinate-space" style="--cols:{{viewport.columns}}">
+            <div class="axis-x" aria-hidden="true">
+              {{#columns}}<span style="--x:{{x}}">{{x}}</span>{{/columns}}
+            </div>
+            <div class="grid-with-axis">
+              <div aria-hidden="true">
+                {{#rows}}<span class="row-number">{{index}}</span>{{/rows}}
+              </div>
+              <div class="frame-grid" id="terminal-grid" dir="ltr">
+                {{#rows}}
+                <!-- prettier-ignore -->
+                <div class="terminal-row">{{#runs}}<span style="left:{{x}}ch;width:{{width}}ch;{{#fg}}color:{{.}};{{/fg}}">{{text}}</span>{{/runs}}</div>
+                {{/rows}}
+                {{#findings}} {{#boxes}}
+                <button
+                  type="button"
+                  class="terminal-mark"
+                  data-finding-id="{{id}}"
+                  style="left:{{x}}ch;top:calc({{y}} * var(--line-height));width:{{width}}ch;height:calc({{height}} * var(--line-height))"
+                  aria-controls="tui-inspector"
+                  aria-pressed="false"
+                  aria-label="Inspect {{target}}, {{ruleLabel}}, at column {{x}}, row {{y}}"
+                ></button>
+                {{/boxes}} {{/findings}}
+              </div>
+            </div>
+          </div>
+        </div>
+      </figure>
+      {{#replay}}
+      <p class="capture-note">
+        Charmed rejected the original render. This frame replays the same
+        allocation with a capture-only clipping exception.
+      </p>
+      {{/replay}}
+      <section class="review" aria-labelledby="findings-title">
+        <header class="section-title">
+          <h2 id="findings-title">Findings</h2>
+          <div class="summary">{{summary}}</div>
+        </header>
+        <ol class="finding-list">
+          {{#findings}}
+          <li>
+            <button
+              type="button"
+              class="finding-select"
+              data-finding-id="{{id}}"
+              aria-controls="tui-inspector"
+              aria-pressed="false"
+            >
+              <span class="label">{{#label}}<strong>{{.}}</strong><small>{{target}}</small>{{/label}}{{^label}}<strong>{{target}}</strong>{{/label}}</span>
+              <span class="finding-rule">{{ruleLabel}}</span>
+              <span class="finding-outcome">{{outcome}}</span>
+            </button>
+          </li>
+          {{/findings}}
+        </ol>
+        {{^findings}}<p class="empty">No findings in this capture.</p>{{/findings}}
+        <aside
+          id="tui-inspector"
+          class="inspection"
+          aria-labelledby="inspection-title"
+          hidden
+        >
+          <header>
+            <h3 id="inspection-title"></h3>
+            <button type="button" class="text-action" id="dismiss">
+              Close
+            </button>
+          </header>
+          <p class="message"></p>
+          <dl>
+            <dt class="role-label">Declared role</dt>
+            <dd class="role"></dd>
+            <dt>Observed</dt>
+            <dd class="observed"></dd>
+            <dt>Expected</dt>
+            <dd class="expected"></dd>
+            <dt>Cell bounds</dt>
+            <dd class="coordinates"></dd>
+            <dt>Design rules</dt>
+            <dd class="policy"></dd>
+            <dt>Finding ID</dt>
+            <dd class="identity"></dd>
+          </dl>
+        </aside>
+      </section>
+      <details>
+        <summary>All observations</summary>
+        <ul class="observations">
+          {{#observations}}
+          <li>
+            <code>{{target}}</code> · {{ruleLabel}} · {{outcome}} — {{message}}
+          </li>
+          {{/observations}}
+        </ul>
+      </details>
+    </main>
+    <template id="report-data">{{json}}</template>
+    <script>
+      (() => {
+        const reportText =
+          document.getElementById("report-data").content.textContent;
+        const report = JSON.parse(reportText);
+        const findings = new Map(
+          report.findings.map((item) => [item.id, item]),
+        );
+        const buttons = [
+          ...document.querySelectorAll("button[data-finding-id]"),
+        ];
+        const panel = document.getElementById("tui-inspector");
+        const scroller = document.getElementById("frame-scroll");
+        const write = (selector, value) => {
+          panel.querySelector(selector).textContent = value;
+        };
+        function format(value) {
+          if (typeof value === "string") return value;
+          if (
+            value &&
+            Number.isInteger(value.width) &&
+            Number.isInteger(value.height)
+          )
+            return value.width + " × " + value.height + " cells";
+          if (value && Array.isArray(value.colors))
+            return (
+              [
+                ...value.colors,
+                ...(value.unresolved ? ["unresolved foreground"] : []),
+              ].join(", ") || "No measured foreground"
+            );
+          return JSON.stringify(value);
+        }
+        let activeButton;
+        function positionPanel() {
+          if (panel.hidden) return;
+          const r = activeButton.getBoundingClientRect();
+          let leftEdge = 0,
+            rightEdge = document.documentElement.clientWidth;
+          if (activeButton.classList.contains("terminal-mark")) {
+            const frame = scroller.getBoundingClientRect();
+            leftEdge = Math.max(leftEdge, frame.left);
+            rightEdge = Math.min(rightEdge, frame.right);
+          }
+          const width = document.documentElement.clientWidth;
+          const height = document.documentElement.clientHeight;
+          if (
+            r.bottom <= 0 ||
+            r.top >= height ||
+            r.left >= rightEdge ||
+            r.right <= leftEdge
+          ) {
+            dismiss();
+            return;
+          }
+          const gap = 8;
+          const panelWidth = panel.offsetWidth;
+          const panelHeight = panel.offsetHeight;
+          let x = Math.max(r.left, leftEdge);
+          let y = r.bottom + gap;
+          if (width - r.right >= panelWidth + 2 * gap) {
+            x = r.right + gap;
+            y = r.top;
+          } else if (r.left >= panelWidth + 2 * gap) {
+            x = r.left - panelWidth - gap;
+            y = r.top;
+          } else if (
+            height - r.bottom - gap < panelHeight &&
+            r.top > height - r.bottom
+          ) {
+            y = r.top - panelHeight - gap;
+          }
+          panel.style.left =
+            Math.max(gap, Math.min(x, width - panelWidth - gap)) + "px";
+          panel.style.top =
+            Math.max(gap, Math.min(y, height - panelHeight - gap)) + "px";
+        }
+        function select(button) {
+          activeButton = button;
+          const id = button.dataset.findingId;
+          const item = findings.get(id);
+          for (const other of buttons)
+            other.setAttribute(
+              "aria-pressed",
+              String(other.dataset.findingId === id),
+            );
+          write("h3", item.target + " · " + item.rule);
+          write(".message", item.message);
+          write(".role", item.role ?? "");
+          panel.querySelector(".role").hidden = !item.role;
+          panel.querySelector(".role-label").hidden = !item.role;
+          write(".observed", format(item.actual));
+          write(".expected", format(item.expected));
+          write(
+            ".coordinates",
+            item.boxes
+              .map(
+                (box) =>
+                  `(${box.x}, ${box.y}) · ${box.width} × ${box.height} cells`,
+              )
+              .join("\n") || "No cell bounds recorded",
+          );
+          write(".policy", item.designRules.join(", ") || "None cited");
+          write(".identity", item.id);
+          panel.dataset.findingId = id;
+          panel.hidden = false;
+          if (button.classList.contains("finding-select")) {
+            const mark = buttons.find(
+              (other) =>
+                other.dataset.findingId === id &&
+                other.classList.contains("terminal-mark"),
+            );
+            if (mark) {
+              const bounds = scroller.getBoundingClientRect();
+              const target = mark.getBoundingClientRect();
+              if (target.left < bounds.left || target.right > bounds.right)
+                scroller.scrollLeft += target.left - bounds.left - 16;
+            }
+          }
+          positionPanel();
+        }
+        window.addEventListener("resize", positionPanel);
+        window.addEventListener("scroll", positionPanel, {
+          capture: true,
+          passive: true,
+        });
+        for (const button of buttons) {
+          button.addEventListener("focus", () => select(button));
+          button.addEventListener("click", () => select(button));
+        }
+        function dismiss() {
+          if (panel.hidden) return;
+          if (panel.contains(document.activeElement))
+            activeButton?.focus({ preventScroll: true });
+          delete panel.dataset.findingId;
+          panel.hidden = true;
+          for (const button of buttons)
+            button.setAttribute("aria-pressed", "false");
+        }
+        document.getElementById("dismiss").addEventListener("click", dismiss);
+        document.addEventListener("keydown", (event) => {
+          if (event.key === "Escape") dismiss();
+        });
+        document
+          .getElementById("download-report")
+          .addEventListener("click", () => {
+            const url = URL.createObjectURL(
+              new Blob([JSON.stringify(report, null, 2) + "\n"], {
+                type: "application/json",
+              }),
+            );
+            const link = document.createElement("a");
+            link.href = url;
+            link.download = "terminal-report.json";
+            link.click();
+            setTimeout(() => URL.revokeObjectURL(url), 1000);
+          });
+      })();
+    </script>
+  </body>
+</html>

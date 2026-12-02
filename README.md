@@ -41,6 +41,10 @@ and reports with hashes. Optional recorded DOM regions supply numbered callouts;
 scoped measurements and authored interpretation stay separate. `--image` exports
 the annotated result. See [configuration, usage, and comparison limits](docs/saved-comparisons.md).
 
+## Terminal review prototype
+
+`viewrule tui --capture FILE --rules FILE --output DIR` reviews a Charmed terminal capture in display cells. Open the HTML to inspect the same findings, positions and observed values available in JSON. The [Charmed example](examples/charmed-tui/README.md) includes a reproducible failed-refresh screen, a repaired capture and their shared rules.
+
 ## Bounded local evidence
 
 Completed checks automatically retain at most three disposable runs, seven days
