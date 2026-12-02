@@ -109,7 +109,10 @@ try {
     );
   if (args.output !== undefined && !["compare", "tui"].includes(command))
     throw new Error("--output is only supported by compare and tui");
-  if ((args.capture !== undefined || args.rules !== undefined) && command !== "tui")
+  if (
+    (args.capture !== undefined || args.rules !== undefined) &&
+    command !== "tui"
+  )
     throw new Error("--capture and --rules are only supported by tui");
   const gitEvent = ["pre-commit", "pre-push"].includes(command);
   const project =
@@ -184,7 +187,9 @@ try {
     // A retry or concurrent run must not replace evidence.
     await mkdir(output);
     try {
-      await writeFile(paths.report, JSON.stringify(report, null, 2) + "\n", { flag: "wx" });
+      await writeFile(paths.report, JSON.stringify(report, null, 2) + "\n", {
+        flag: "wx",
+      });
       await writeFile(paths.html, html, { flag: "wx" });
     } catch (error) {
       for (const file of [paths.report, paths.html]) {
@@ -193,11 +198,13 @@ try {
       await rmdir(output).catch(() => {});
       throw error;
     }
-    console.log(JSON.stringify({
-      status: report.status,
-      findings: report.findings.length,
-      ...paths,
-    }));
+    console.log(
+      JSON.stringify({
+        status: report.status,
+        findings: report.findings.length,
+        ...paths,
+      }),
+    );
     process.exitCode = report.status === "pass" ? 0 : 1;
   } else if (command === "compare") {
     if (!args.before || !args.after || !args.output)

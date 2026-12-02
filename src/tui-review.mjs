@@ -91,9 +91,13 @@ function exceedsAllocation({ width, height, contentSize }) {
 
 function validate(capture, contract) {
   if (!validateCapture(capture))
-    throw new Error("Invalid TUI capture: " + ajv.errorsText(validateCapture.errors));
+    throw new Error(
+      "Invalid TUI capture: " + ajv.errorsText(validateCapture.errors),
+    );
   if (!validateContract(contract))
-    throw new Error("Invalid TUI contract: " + ajv.errorsText(validateContract.errors));
+    throw new Error(
+      "Invalid TUI contract: " + ajv.errorsText(validateContract.errors),
+    );
   const { columns, rows } = capture.viewport;
   if (columns * rows > 1_000_000)
     throw new Error("Terminal viewport exceeds one million cells");
@@ -112,22 +116,38 @@ function validate(capture, contract) {
   const regions = indexUnique(capture.regions, "id", "region");
   for (const { id, x, y, width, height } of regions.values()) {
     if (x > columns - width || y > rows - height)
-      throw new Error("Region " + id + " extends outside the terminal viewport");
+      throw new Error(
+        "Region " + id + " extends outside the terminal viewport",
+      );
   }
-  const diagnostics = indexUnique(capture.diagnostics, "scope", "clipping diagnostic for");
+  const diagnostics = indexUnique(
+    capture.diagnostics,
+    "scope",
+    "clipping diagnostic for",
+  );
   for (const { scope, regions: targets } of diagnostics.values()) {
     if (!regions.has(scope) || targets[0] !== scope)
-      throw new Error("Clipping diagnostic scope " + scope + " must match its captured region");
+      throw new Error(
+        "Clipping diagnostic scope " +
+          scope +
+          " must match its captured region",
+      );
   }
   const blocked = capture.diagnostics.some((d) => !d.exception.trim());
   if (capture.source.render === "native" && blocked)
-    throw new Error("An unexcepted native clipping diagnostic blocks the Charmed frame; capture it as a diagnostic replay");
+    throw new Error(
+      "An unexcepted native clipping diagnostic blocks the Charmed frame; capture it as a diagnostic replay",
+    );
   if (
     capture.source.render === "diagnostic-replay" &&
     !blocked &&
-    !capture.regions.some((region) => exceedsAllocation(region) && !diagnostics.has(region.id))
+    !capture.regions.some(
+      (region) => exceedsAllocation(region) && !diagnostics.has(region.id),
+    )
   )
-    throw new Error("A diagnostic replay requires evidence of a rejected native frame");
+    throw new Error(
+      "A diagnostic replay requires evidence of a rejected native frame",
+    );
   indexUnique(contract.foreground, "region", "foreground contract for");
   return { regions, diagnostics };
 }
@@ -141,10 +161,12 @@ function clippingObservation(region, diagnostic) {
     message = diagnostic.message;
   } else if (diagnostic) {
     outcome = "unassessed";
-    message = "The native clipping diagnostic conflicts with the measured content size.";
+    message =
+      "The native clipping diagnostic conflicts with the measured content size.";
   } else if (exceedsAllocation(region)) {
     outcome = "unassessed";
-    message = "Measured content exceeds its allocation, but the capture has no native clipping diagnostic.";
+    message =
+      "Measured content exceeds its allocation, but the capture has no native clipping diagnostic.";
   }
   return {
     target: region.id,
@@ -231,7 +253,11 @@ export function evaluateTuiCapture(capture, contract) {
       clippingObservation(region, diagnostics.get(region.id)),
     ),
     ...contract.foreground.map((declaration) =>
-      foregroundObservation(declaration, regions.get(declaration.region), capture.rows),
+      foregroundObservation(
+        declaration,
+        regions.get(declaration.region),
+        capture.rows,
+      ),
     ),
   ];
   const observations = results.map((result) => {
@@ -244,7 +270,12 @@ export function evaluateTuiCapture(capture, contract) {
       result.target,
       "role" in result ? result.role : null,
     ];
-    const id = "tui-" + createHash("sha256").update(JSON.stringify(parts)).digest("hex").slice(0, 16);
+    const id =
+      "tui-" +
+      createHash("sha256")
+        .update(JSON.stringify(parts))
+        .digest("hex")
+        .slice(0, 16);
     return { id, identity: id, ...result };
   });
   const findings = observations.filter(
@@ -253,7 +284,12 @@ export function evaluateTuiCapture(capture, contract) {
   return {
     format: "viewrule-tui-report/v1",
     status: findings.length ? "fail" : "pass",
-    coordinates: { unit: "cell", origin: "top-left", indexBase: 0, extent: "half-open" },
+    coordinates: {
+      unit: "cell",
+      origin: "top-left",
+      indexBase: 0,
+      extent: "half-open",
+    },
     contract,
     capture,
     observations,

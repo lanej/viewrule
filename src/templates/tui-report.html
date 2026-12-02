@@ -412,7 +412,8 @@
       <figure class="capture">
         <figcaption>
           <strong
-            >{{#replay}}Diagnostic replay{{/replay}}{{^replay}}Native frame{{/replay}}</strong
+            >{{#replay}}Diagnostic replay{{/replay}}{{^replay}}Native
+            frame{{/replay}}</strong
           >
           <span
             >{{viewport.columns}} × {{viewport.rows}} cells · zero-based</span
@@ -437,8 +438,7 @@
                 {{#rows}}
                 <!-- prettier-ignore -->
                 <div class="terminal-row">{{#runs}}<span style="left:{{x}}ch;width:{{width}}ch;{{#fg}}color:{{.}};{{/fg}}">{{text}}</span>{{/runs}}</div>
-                {{/rows}}
-                {{#findings}} {{#boxes}}
+                {{/rows}} {{#findings}} {{#boxes}}
                 <button
                   type="button"
                   class="terminal-mark"
@@ -475,14 +475,20 @@
               aria-controls="tui-inspector"
               aria-pressed="false"
             >
-              <span class="label">{{#label}}<strong>{{.}}</strong><small>{{target}}</small>{{/label}}{{^label}}<strong>{{target}}</strong>{{/label}}</span>
+              <span class="label"
+                >{{#label}}<strong>{{.}}</strong
+                ><small>{{target}}</small
+                >{{/label}}{{^label}}<strong>{{target}}</strong>{{/label}}</span
+              >
               <span class="finding-rule">{{ruleLabel}}</span>
               <span class="finding-outcome">{{outcome}}</span>
             </button>
           </li>
           {{/findings}}
         </ol>
-        {{^findings}}<p class="empty">No findings in this capture.</p>{{/findings}}
+        {{^findings}}
+        <p class="empty">No findings in this capture.</p>
+        {{/findings}}
         <aside
           id="tui-inspector"
           class="inspection"
