@@ -10,7 +10,7 @@ export async function runTuiScenario(cli, engine, output, page) {
   const contract = JSON.parse(await readFile(rules, "utf8"));
   const review = (capture, expectations, name) =>
     cli([
-      "tui",
+      "charmed",
       "--capture",
       capture,
       "--rules",

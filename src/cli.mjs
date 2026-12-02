@@ -42,7 +42,7 @@ const help = `viewrule — rendered UI checks and a versioned design feedback lo
                                        --target selects bundled Impeccable; otherwise use configured providers
   check [--url URL] [--incremental | --full]
                                        Validate the contract, capture pages, check rules, write HTML + JSON
-  tui --capture FILE --rules FILE --output DIR
+  charmed --capture FILE --rules FILE --output DIR
                                        Review a captured Charmed terminal frame and write HTML + JSON
   prune [--dry-run]                    Remove old disposable runs under configured count, age, and byte limits
   compare --before REPORT --after REPORT --output DIR [--annotations FILE] [--image]
@@ -59,7 +59,7 @@ const help = `viewrule — rendered UI checks and a versioned design feedback lo
                                        Verify affected pushed UI inputs; reads Git ref updates on stdin
 
 Common: --project DIR (exact application root), --help, --version
-Default: nearest configured parent within this checkout; init and lint use cwd.
+Default: nearest configured parent within this checkout; init, lint, and charmed use cwd.
 Project files: DESIGN.md (required for new projects), STYLE.md (optional); .ui-review/config.json, rules.json, feedback.jsonl, approved/
 Global files: $XDG_CONFIG_HOME/viewrule (default ~/.config/viewrule)
 Runtime URL: --url URL, then VIEWRULE_BASE_URL, then legacy config baseURL.
@@ -107,16 +107,16 @@ try {
     throw new Error(
       "--before, --after, --annotations, and --image are only supported by compare",
     );
-  if (args.output !== undefined && !["compare", "tui"].includes(command))
-    throw new Error("--output is only supported by compare and tui");
+  if (args.output !== undefined && !["compare", "charmed"].includes(command))
+    throw new Error("--output is only supported by compare and charmed");
   if (
     (args.capture !== undefined || args.rules !== undefined) &&
-    command !== "tui"
+    command !== "charmed"
   )
-    throw new Error("--capture and --rules are only supported by tui");
+    throw new Error("--capture and --rules are only supported by charmed");
   const gitEvent = ["pre-commit", "pre-push"].includes(command);
   const project =
-    args.project !== undefined || ["init", "lint", "tui"].includes(command)
+    args.project !== undefined || ["init", "lint", "charmed"].includes(command)
       ? path.resolve(args.project?.at(-1) ?? process.cwd())
       : await findProject(process.cwd());
   const globalDir = globalConfigDir();
@@ -167,9 +167,11 @@ try {
     process.exitCode = result.status === "fail" ? 1 : 0;
   } else if (positionals.length !== 1)
     throw new Error("Expected one command; use --help.");
-  else if (command === "tui") {
+  else if (command === "charmed") {
     if (!args.capture || !args.rules || !args.output)
-      throw new Error("tui requires --capture FILE --rules FILE --output DIR");
+      throw new Error(
+        "charmed requires --capture FILE --rules FILE --output DIR",
+      );
     const { evaluateTuiCapture } = await import("./tui-review.mjs");
     const { renderTuiReport } = await import("./tui-report.mjs");
     const [capture, contract] = await Promise.all([

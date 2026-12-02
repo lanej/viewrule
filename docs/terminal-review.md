@@ -1,6 +1,6 @@
 # Terminal review
 
-`viewrule tui --capture FILE --rules FILE --output DIR` evaluates an experimental, independently scoped terminal contract and writes a standalone `index.html` and `report.json`. The output directory must be new. Exit codes are 0 for satisfied or explicitly excepted requirements, 1 for violations or unassessed requirements, and 2 for invalid input or command failure.
+`viewrule charmed --capture FILE --rules FILE --output DIR` evaluates an experimental, independently scoped terminal contract and writes a standalone `index.html` and `report.json`. The output directory must be new. Exit codes are 0 for satisfied or explicitly excepted requirements, 1 for violations or unassessed requirements, and 2 for invalid input or command failure.
 
 The [Charmed example](../examples/charmed-tui/README.md) includes a rejected/repaired calibration pair and a capture of Charmed's actual Git browser. Its exporter uses `tui.Screen.InspectFrame` or `story.Inspect`; it does not reinterpret screenshots or emulate a terminal.
 

@@ -16,9 +16,9 @@ From the Viewrule checkout after installing dependencies:
 
 ```sh
 example=examples/charmed-tui
-node bin/viewrule.mjs tui --capture "$example/clipped.json" --rules "$example/rules.json" --output dist/tui-clipped
-node bin/viewrule.mjs tui --capture "$example/fits.json" --rules "$example/rules.json" --output dist/tui-fits
-node bin/viewrule.mjs tui --capture "$example/git-browser.json" --rules "$example/git-browser-rules.json" --output dist/tui-git-browser
+node bin/viewrule.mjs charmed --capture "$example/clipped.json" --rules "$example/rules.json" --output dist/tui-clipped
+node bin/viewrule.mjs charmed --capture "$example/fits.json" --rules "$example/rules.json" --output dist/tui-fits
+node bin/viewrule.mjs charmed --capture "$example/git-browser.json" --rules "$example/git-browser-rules.json" --output dist/tui-git-browser
 ```
 
 The rejected capture exits 1. The other commands exit 0. Output directories must be new. Open `index.html` to select a mark or finding and inspect its exact evidence. Download JSON exposes the same report saved as `report.json`. Coordinates are terminal cells, not pixels. Coverage and native exceptions remain visible even when no actionable findings remain.

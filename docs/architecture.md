@@ -108,7 +108,7 @@ change. Do not add a generic extension API before a concrete integration needs o
 
 ## Terminal evidence
 
-The experimental `tui` command imports native Charmed inspection rather than launching a browser. Charmed owns the actual rendering path, cell widths, region measurements, and original diagnostics. `src/tui-charmed.mjs` validates that producer's evidence; `src/tui-review.mjs` evaluates independently declared requirements and explicit coverage. Missing required evidence stays unassessed. Native exceptions retain their reason and authority and do not imply human approval.
+The experimental `charmed` command imports native Charmed inspection rather than launching a browser. Charmed owns the actual rendering path, cell widths, region measurements, and original diagnostics. `src/tui-charmed.mjs` validates that producer's evidence; `src/tui-review.mjs` evaluates independently declared requirements and explicit coverage. Missing required evidence stays unassessed. Native exceptions retain their reason and authority and do not imply human approval.
 
 `InspectionFinding` and `src/inspection.mjs` provide the shared result-to-inspector model for browser and terminal reports. Capture, measurement, and geometry projection remain surface-specific. Terminal cells never enter browser pixel measurements. Stable finding identity is separate from capture, contract, evaluator, and policy fingerprints. The isolated command does not update browser verification or approval state. See [terminal review](terminal-review.md).
 
