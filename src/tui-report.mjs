@@ -64,10 +64,21 @@ function runStyle(run, profile) {
 export async function renderTuiReport(report) {
   const { source, viewport, rows, profile } = report.capture;
   const formatName = (name) => name.replace(/[-_]+/g, " ");
-  const present = (observation) => ({
-    ...inspectionEvidence(observation, "cell"),
-    ruleLabel: formatName(observation.rule),
-  });
+  const present = (observation) => {
+    const evidence = inspectionEvidence(observation, "cell");
+    const hidden = observation.actual?.hidden === true;
+    return {
+      ...evidence,
+      ruleLabel: formatName(observation.rule),
+      observed: hidden ? "Hidden" : evidence.observed,
+      outcomeLabel:
+        observation.outcome === "excepted"
+          ? hidden
+            ? "Permitted omission"
+            : "Permitted exception"
+          : inspectionOutcome([observation]).shortOutcome,
+    };
+  };
   const { summary } = inspectionOutcome(report.observations);
   const findings = report.findings.map((finding) => ({
     ...present(finding),
@@ -106,6 +117,8 @@ export async function renderTuiReport(report) {
       (_, i) => ({ x: i * columnInterval }),
     ),
     findings,
+    hasFindings: findings.length > 0,
+    findingsSummary: inspectionOutcome(report.findings).summary,
     observations: report.observations.map(present),
     hasNativeDiagnostics: report.capture.diagnostics.length > 0,
     nativeDiagnostics: report.capture.diagnostics.map((diagnostic) => ({

@@ -328,11 +328,6 @@
         overflow-wrap: anywhere;
         min-width: 0;
       }
-      .empty {
-        padding: 12px 0;
-        font-size: 14px;
-        color: var(--quiet);
-      }
       details {
         margin-top: 22px;
         font-size: 13px;
@@ -344,6 +339,7 @@
       }
       .observations,
       .native-diagnostics-list {
+        margin: 0;
         padding: 8px 0 0;
         list-style: none;
       }
@@ -356,6 +352,39 @@
       .observations code,
       .native-diagnostics-list code {
         color: var(--text);
+      }
+      .observations > li {
+        padding: 12px 0;
+        border-bottom: 1px solid var(--line);
+        font-size: 13px;
+        line-height: 1.5;
+      }
+      .observation-heading {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        gap: 4px 16px;
+        font-size: 14px;
+      }
+      .observation-evidence {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 3px 20px;
+        margin-top: 4px;
+      }
+      .observation-evidence .observed,
+      .observation-evidence .expected,
+      .exception-reason {
+        color: var(--text);
+      }
+      .exception-reason {
+        margin-top: 4px;
+      }
+      .observation-details {
+        margin-top: 5px;
+      }
+      .observation-details p {
+        margin-top: 6px;
       }
       .observations .evidence-values,
       .native-diagnostics-list .evidence-values {
@@ -500,11 +529,11 @@
         Required coverage: {{assessed}} of {{required}} checks assessed ·
         {{passed}} passed · {{unassessed}} unassessed · {{excepted}} excepted.
       </p>
-      {{/coverage}}
+      {{/coverage}} {{#hasFindings}}
       <section class="review" aria-labelledby="findings-title">
         <header class="section-title">
           <h2 id="findings-title">Findings</h2>
-          <div class="summary">{{summary}}</div>
+          <div class="summary">{{findingsSummary}}</div>
         </header>
         <ol class="finding-list">
           {{#findings}}
@@ -527,79 +556,90 @@
           </li>
           {{/findings}}
         </ol>
-        {{^findings}}
-        <p class="empty">No findings in this capture.</p>
-        {{/findings}}
-        <aside
-          id="tui-inspector"
-          class="inspection"
-          aria-labelledby="inspection-title"
-          hidden
-        >
-          <header>
-            <h3 id="inspection-title"></h3>
-            <button type="button" class="text-action" id="dismiss">
-              Close
-            </button>
-          </header>
-          <div id="inspection-evidence"></div>
-        </aside>
-        {{#findings}}
-        <template class="inspection-source" data-finding-id="{{id}}">
-          <p class="message">{{message}}</p>
-          <dl>
-            {{#role}}
-            <dt>Declared role</dt>
-            <dd class="role">{{.}}</dd>
-            {{/role}}
-            <dt>Observed</dt>
-            <dd class="observed">{{observed}}</dd>
-            <dt>Expected</dt>
-            <dd class="expected">{{expectedLabel}}</dd>
-            <dt>Cell bounds</dt>
-            <!-- prettier-ignore -->
-            <dd class="coordinates">{{locationLabel}}{{^locationLabel}}No cell bounds recorded{{/locationLabel}}</dd>
-            <dt>Requirement</dt>
-            <dd class="requirement">{{requirementId}}</dd>
-            <dt>Design rules</dt>
-            <!-- prettier-ignore -->
-            <dd class="policy">{{#designRules}}{{.}} {{/designRules}}{{^designRules}}None cited{{/designRules}}</dd>
-            <dt>Evidence authority</dt>
-            <dd class="authority">{{authorityLabel}}</dd>
-            {{#exceptionReason}}
-            <dt>Native exception</dt>
-            <dd class="native-exception">{{.}}</dd>
-            {{/exceptionReason}}
-            <dt>Finding ID</dt>
-            <dd class="identity">{{identity}}</dd>
-          </dl>
-        </template>
-        {{/findings}}
       </section>
-      <details>
-        <summary>All observations</summary>
+      {{/hasFindings}}
+      <aside
+        id="tui-inspector"
+        class="inspection"
+        aria-labelledby="inspection-title"
+        hidden
+      >
+        <header>
+          <h3 id="inspection-title"></h3>
+          <button type="button" class="text-action" id="dismiss">Close</button>
+        </header>
+        <div id="inspection-evidence"></div>
+      </aside>
+      {{#findings}}
+      <template class="inspection-source" data-finding-id="{{id}}">
+        <p class="message">{{message}}</p>
+        <dl>
+          {{#role}}
+          <dt>Declared role</dt>
+          <dd class="role">{{.}}</dd>
+          {{/role}}
+          <dt>Observed</dt>
+          <dd class="observed">{{observed}}</dd>
+          <dt>Expected</dt>
+          <dd class="expected">{{expectedLabel}}</dd>
+          <dt>Cell bounds</dt>
+          <!-- prettier-ignore -->
+          <dd class="coordinates">{{locationLabel}}{{^locationLabel}}No cell bounds recorded{{/locationLabel}}</dd>
+          <dt>Requirement</dt>
+          <dd class="requirement">{{requirementId}}</dd>
+          <dt>Design rules</dt>
+          <!-- prettier-ignore -->
+          <dd class="policy">{{#designRules}}{{.}} {{/designRules}}{{^designRules}}None cited{{/designRules}}</dd>
+          <dt>Evidence authority</dt>
+          <dd class="authority">{{authorityLabel}}</dd>
+          {{#exceptionReason}}
+          <dt>Native exception</dt>
+          <dd class="native-exception">{{.}}</dd>
+          {{/exceptionReason}}
+          <dt>Finding ID</dt>
+          <dd class="identity">{{identity}}</dd>
+        </dl>
+      </template>
+      {{/findings}}
+      <section class="review" aria-labelledby="check-results-title">
+        <header class="section-title">
+          <h2 id="check-results-title">Check results</h2>
+          <div class="summary">{{summary}}</div>
+        </header>
         <ul class="observations">
           {{#observations}}
-          <li>
-            <code>{{target}}</code> · {{ruleLabel}} · {{outcome}} — {{message}}
-            <dl class="evidence-values">
-              <dt>Observed</dt>
-              <dd>{{observed}}</dd>
-              <dt>Expected</dt>
-              <dd>{{expectedLabel}}</dd>
-              <dt>Requirement</dt>
-              <dd>{{requirementId}}</dd>
-              <dt>Evidence authority</dt>
-              <dd>{{authorityLabel}}</dd>
-              {{#exceptionReason}}
-              <dt>Native exception</dt>
-              <dd>{{.}}</dd>
-              {{/exceptionReason}}
-            </dl>
+          <li data-observation-id="{{id}}">
+            <header class="observation-heading">
+              <code class="target">{{target}}</code>
+              <span class="outcome">{{outcomeLabel}}</span>
+            </header>
+            <p class="observation-evidence">
+              <span>Observed: <span class="observed">{{observed}}</span></span>
+              <span
+                >Expected: <span class="expected">{{expectedLabel}}</span></span
+              >
+            </p>
+            {{#exceptionReason}}
+            <p class="exception-reason">{{.}}</p>
+            {{/exceptionReason}}
+            <details class="observation-details">
+              <summary>Evidence</summary>
+              <p>{{message}}</p>
+              <dl class="evidence-values">
+                <dt>Check</dt>
+                <dd>{{ruleLabel}}</dd>
+                <dt>Requirement</dt>
+                <dd>{{requirementId}}</dd>
+                <dt>Evidence authority</dt>
+                <dd>{{authorityLabel}}</dd>
+                <dt>Observation ID</dt>
+                <dd>{{identity}}</dd>
+              </dl>
+            </details>
           </li>
           {{/observations}}
         </ul>
-      </details>
+      </section>
       {{#hasNativeDiagnostics}}
       <details id="native-diagnostics">
         <summary>Native diagnostics</summary>

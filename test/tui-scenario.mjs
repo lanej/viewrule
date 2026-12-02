@@ -306,6 +306,11 @@ export async function runTuiScenario(cli, engine, output, page) {
   assert.equal(authorizedReport.observations[0].diagnostic.exception, reason);
   assert.deepEqual(authorizedReport.findings, []);
   await page.goto(pathToFileURL(JSON.parse(authorized.stdout).html).href);
+  assert.equal(
+    await page.locator(".observations .exception-reason").isVisible(),
+    true,
+    "A permitted exception's reason is visible without opening a disclosure",
+  );
   assert.ok(
     (await page.locator(".observations").textContent()).includes(reason),
   );
@@ -392,6 +397,52 @@ export async function runTuiScenario(cli, engine, output, page) {
     nativeCapture.inspection.hidden,
   );
   assert.deepEqual(nativeReport.findings, []);
+  await page.goto(pathToFileURL(JSON.parse(native.stdout).html).href);
+  const results = page.locator(".observations > li");
+  assert.equal(await results.count(), nativeReport.observations.length);
+  assert.equal(
+    await page.getByRole("heading", { name: "Findings", exact: true }).count(),
+    0,
+  );
+  for (const observation of nativeReport.observations) {
+    const row = page.locator(
+      '.observations > li[data-observation-id="' + observation.id + '"]',
+    );
+    assert.equal(await row.isVisible(), true, observation.target);
+    assert.equal(
+      await row.locator(".target").textContent(),
+      observation.target,
+    );
+    assert.equal(await row.locator(".observed").isVisible(), true);
+    assert.equal(await row.locator(".expected").isVisible(), true);
+    if (observation.outcome === "excepted") {
+      assert.equal(
+        await row.locator(".outcome").textContent(),
+        "Permitted omission",
+      );
+      assert.equal(await row.locator(".exception-reason").isVisible(), true);
+      assert.equal(
+        await row.locator(".exception-reason").textContent(),
+        observation.diagnostic.exception,
+      );
+      assert.equal(await row.locator(".observed").textContent(), "Hidden");
+      assert.equal(
+        await row.locator(".expected").textContent(),
+        observation.expected,
+      );
+    } else {
+      assert.equal(await row.locator(".outcome").textContent(), "Pass");
+      for (const [selector, value] of [
+        [".observed", observation.actual],
+        [".expected", observation.expected],
+      ]) {
+        assert.equal(
+          await row.locator(selector).textContent(),
+          `${value.width} × ${value.height} cells`,
+        );
+      }
+    }
+  }
 
   // An explicitly hidden native pane still needs a contract permitting its absence.
   const nativeContract = JSON.parse(

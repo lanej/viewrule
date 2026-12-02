@@ -55,7 +55,7 @@ These checks cite DR-006/DR-007 for clipping and DR-021 for the declared foregro
 
 ## Review result and provenance
 
-`viewrule-tui-report/v2` contains the normalized capture, exact contract, all observations, actionable findings, and required/assessed/passed/violated/unassessed/excepted counts. The local inspector and downloaded JSON retain the same finding identity, requirement, outcome, expected/actual values, and cell bounds. Native exception reasons and their authority remain visible.
+`viewrule-tui-report/v2` contains the normalized capture, exact contract, all observations, actionable findings, and required/assessed/passed/violated/unassessed/excepted counts. The HTML shows every check's target, outcome, and observed/expected evidence by default. Permitted omissions and exceptions include their native reason beside the result; they are not presented as passes. Actionable findings appear separately when present. The local inspector and downloaded JSON retain the same finding identity, requirement, outcome, expected/actual values, and cell bounds. Native exception reasons and their authority remain visible.
 
 Finding identity depends on the scoped requirement, target, and authority, so a repaired observation retains its identity and a native diagnostic cannot collide with a project requirement. Evidence identity separately hashes the capture, contract, evaluator files/version, and design policy; the result retains the applicable policy text. Changing expected values changes the contract/evidence hashes without disguising the target as a new finding. These hashes identify the reviewed inputs; they are not cryptographic attestation of the application's runtime or permission to reuse an approval.
 
