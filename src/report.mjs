@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 import Mustache from "mustache";
 import { documentSource } from "./project-documents.mjs";
+import { inspectionEvidence, inspectionOutcome } from "./inspection.mjs";
 
 /** @param {string} name */
 const template = (name) =>
@@ -76,7 +77,7 @@ function semanticReview(page, pageNumber, findings, boxStyle, width, height) {
   for (const finding of findings) {
     const observation = observations.get(finding.observationId);
     if (!observation || !finding.outcome) continue;
-    const { box, actual, expected, outcome } = finding;
+    const { box, outcome } = finding;
     const key = JSON.stringify([observation.observationId, box]);
     if (!groups.has(key)) {
       const hasArea = box?.width > 0 && box.height > 0;
@@ -111,17 +112,7 @@ function semanticReview(page, pageNumber, findings, boxStyle, width, height) {
     const group = groups.get(key);
     findingCount++;
     if (outcome === "violation") violationCount++;
-    group.rows.push({
-      ...finding,
-      label:
-        actual?.property && actual?.value !== undefined
-          ? actual.property
-          : finding.message,
-      observed: actual?.value ?? JSON.stringify(actual),
-      expectedLabel: Array.isArray(expected)
-        ? expected.join(" or ")
-        : JSON.stringify(expected),
-    });
+    group.rows.push(inspectionEvidence(finding, "css-px"));
   }
   const displayName = (value, fallback) => {
     if (!value) return fallback;
@@ -129,8 +120,8 @@ function semanticReview(page, pageNumber, findings, boxStyle, width, height) {
     return label.charAt(0).toUpperCase() + label.slice(1);
   };
   const targets = [...groups.values()].map((group) => {
-    const outcomes = new Set(group.rows.map((row) => row.outcome));
-    const outcome = outcomes.size > 1 ? "mixed" : group.rows[0].outcome;
+    const { outcome, shortOutcome, outcomeLabel, rowCountLabel } =
+      inspectionOutcome(group.rows);
     const labels = [
       ...new Set(group.rows.map((row) => row.targetLabel).filter(Boolean)),
     ];
@@ -139,35 +130,21 @@ function semanticReview(page, pageNumber, findings, boxStyle, width, height) {
     ];
     return {
       ...group,
+      outcome,
+      shortOutcome,
+      outcomeLabel,
+      rowCountLabel,
       targetLabel: labels.join(" / "),
       targetNames: names.join(", "),
       hasMultipleNames: names.length > 1,
       roleLabel: displayName(group.observation.role, "Undeclared"),
       treatmentLabel: displayName(group.observation.treatment, "Undeclared"),
       rowCount: group.rows.length,
-      shortOutcome:
-        outcome === "mixed"
-          ? "Both"
-          : outcome === "unassessed"
-            ? "Unassessed"
-            : "Violation",
-      rowCountLabel: `${group.rows.length} finding${group.rows.length === 1 ? "" : "s"}`,
-      outcome,
-      outcomeLabel:
-        outcome === "mixed"
-          ? "Violation and unassessed evidence"
-          : outcome === "unassessed"
-            ? "Unassessed"
-            : "Violation",
     };
   });
-  const outcomeSet = new Set(targets.map((target) => target.outcome));
-  const hasDifferentOutcomes = outcomeSet.size > 1 || outcomeSet.has("mixed");
-  const countHeading = hasDifferentOutcomes
-    ? "Findings"
-    : outcomeSet.has("unassessed")
-      ? "Unassessed"
-      : "Violations";
+  const { hasDifferentOutcomes, countHeading } = inspectionOutcome(
+    targets.flatMap((target) => target.rows),
+  );
   const markers = targets.filter((target) => target.style);
   return {
     hasTargets: targets.length > 0,

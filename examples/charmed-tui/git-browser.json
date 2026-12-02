@@ -1,0 +1,3848 @@
+{
+  "inspection": {
+    "format": "charmed-inspection/v1",
+    "viewport": {
+      "columns": 80,
+      "rows": 24
+    },
+    "variant": "focused",
+    "registered": [
+      "header",
+      "tabs",
+      "context",
+      "main",
+      "details",
+      "footer"
+    ],
+    "regions": [
+      {
+        "id": "header",
+        "x": 0,
+        "y": 0,
+        "width": 80,
+        "height": 1,
+        "contentSize": {
+          "width": 80,
+          "height": 1
+        }
+      },
+      {
+        "id": "tabs",
+        "x": 0,
+        "y": 1,
+        "width": 80,
+        "height": 1,
+        "contentSize": {
+          "width": 80,
+          "height": 1
+        }
+      },
+      {
+        "id": "main",
+        "x": 0,
+        "y": 2,
+        "width": 80,
+        "height": 21,
+        "contentSize": {
+          "width": 80,
+          "height": 21
+        }
+      },
+      {
+        "id": "footer",
+        "x": 0,
+        "y": 23,
+        "width": 80,
+        "height": 1,
+        "contentSize": {
+          "width": 80,
+          "height": 1
+        }
+      }
+    ],
+    "hidden": [
+      {
+        "id": "context",
+        "reason": "Context rail is available in the wide layout."
+      },
+      {
+        "id": "details",
+        "reason": "Tab switches to the focused detail pane."
+      }
+    ],
+    "diagnostics": [],
+    "render": {
+      "status": "accepted",
+      "preview": false
+    },
+    "capabilities": {
+      "width": "grapheme",
+      "foreground": "rgb-or-unresolved",
+      "background": "rgb-or-unresolved",
+      "attributes": true,
+      "hyperlinks": "recorded"
+    },
+    "rows": [
+      [
+        {
+          "text": "Repository",
+          "width": 10,
+          "fg": "#acc8b7",
+          "attributes": [
+            "bold"
+          ],
+          "unresolved": [
+            "background:default"
+          ]
+        },
+        {
+          "text": " ",
+          "width": 1,
+          "fg": "#acc8b7",
+          "attributes": [
+            "bold"
+          ],
+          "unresolved": [
+            "background:default"
+          ]
+        },
+        {
+          "text": "browser",
+          "width": 7,
+          "fg": "#acc8b7",
+          "attributes": [
+            "bold"
+          ],
+          "unresolved": [
+            "background:default"
+          ]
+        },
+        {
+          "text": " ",
+          "width": 1,
+          "fg": "#acc8b7",
+          "attributes": [
+            "bold"
+          ],
+          "unresolved": [
+            "background:default"
+          ]
+        },
+        {
+          "text": "·",
+          "width": 1,
+          "fg": "#acc8b7",
+          "attributes": [
+            "bold"
+          ],
+          "unresolved": [
+            "background:default"
+          ]
+        },
+        {
+          "text": " ",
+          "width": 1,
+          "fg": "#acc8b7",
+          "attributes": [
+            "bold"
+          ],
+          "unresolved": [
+            "background:default"
+          ]
+        },
+        {
+          "text": "~/src/charmed",
+          "width": 13,
+          "fg": "#acc8b7",
+          "attributes": [
+            "bold"
+          ],
+          "unresolved": [
+            "background:default"
+          ]
+        },
+        {
+          "text": "                                              ",
+          "width": 46,
+          "unresolved": [
+            "foreground:default",
+            "background:default"
+          ]
+        }
+      ],
+      [
+        {
+          "text": " ",
+          "width": 1,
+          "unresolved": [
+            "foreground:default",
+            "background:default"
+          ]
+        },
+        {
+          "text": " ",
+          "width": 1,
+          "bg": "#c4b2d9",
+          "unresolved": [
+            "foreground:default"
+          ]
+        },
+        {
+          "text": "Status",
+          "width": 6,
+          "fg": "#0d1513",
+          "bg": "#c4b2d9",
+          "attributes": [
+            "bold"
+          ]
+        },
+        {
+          "text": " ",
+          "width": 1,
+          "bg": "#c4b2d9",
+          "unresolved": [
+            "foreground:default"
+          ]
+        },
+        {
+          "text": " ",
+          "width": 1,
+          "bg": "#0d1513",
+          "unresolved": [
+            "foreground:default"
+          ]
+        },
+        {
+          "text": "History",
+          "width": 7,
+          "fg": "#a3b1a7",
+          "bg": "#0d1513"
+        },
+        {
+          "text": "  ",
+          "width": 2,
+          "bg": "#0d1513",
+          "unresolved": [
+            "foreground:default"
+          ]
+        },
+        {
+          "text": "Branches",
+          "width": 8,
+          "fg": "#a3b1a7",
+          "bg": "#0d1513"
+        },
+        {
+          "text": "  ",
+          "width": 2,
+          "bg": "#0d1513",
+          "unresolved": [
+            "foreground:default"
+          ]
+        },
+        {
+          "text": "Stashes",
+          "width": 7,
+          "fg": "#a3b1a7",
+          "bg": "#0d1513"
+        },
+        {
+          "text": "  ",
+          "width": 2,
+          "bg": "#0d1513",
+          "unresolved": [
+            "foreground:default"
+          ]
+        },
+        {
+          "text": "Worktrees",
+          "width": 9,
+          "fg": "#a3b1a7",
+          "bg": "#0d1513"
+        },
+        {
+          "text": " ",
+          "width": 1,
+          "bg": "#0d1513",
+          "unresolved": [
+            "foreground:default"
+          ]
+        },
+        {
+          "text": "                                ",
+          "width": 32,
+          "unresolved": [
+            "foreground:default",
+            "background:default"
+          ]
+        }
+      ],
+      [
+        {
+          "text": "┌",
+          "width": 1,
+          "fg": "#c4b2d9",
+          "attributes": [
+            "bold"
+          ],
+          "unresolved": [
+            "background:default"
+          ]
+        },
+        {
+          "text": " ",
+          "width": 1,
+          "fg": "#acc8b7",
+          "attributes": [
+            "bold"
+          ],
+          "unresolved": [
+            "background:default"
+          ]
+        },
+        {
+          "text": "Status",
+          "width": 6,
+          "fg": "#acc8b7",
+          "attributes": [
+            "bold"
+          ],
+          "unresolved": [
+            "background:default"
+          ]
+        },
+        {
+          "text": " ",
+          "width": 1,
+          "fg": "#acc8b7",
+          "attributes": [
+            "bold"
+          ],
+          "unresolved": [
+            "background:default"
+          ]
+        },
+        {
+          "text": "─",
+          "width": 1,
+          "fg": "#c4b2d9",
+          "attributes": [
+            "bold"
+          ],
+          "unresolved": [
+            "background:default"
+          ]
+        },
+        {
+          "text": "─",
+          "width": 1,
+          "fg": "#c4b2d9",
+          "attributes": [
+            "bold"
+          ],
+          "unresolved": [
+            "background:default"
+          ]
+        },
+        {
+          "text": "─",
+          "width": 1,
+          "fg": "#c4b2d9",
+          "attributes": [
+            "bold"
+          ],
+          "unresolved": [
+            "background:default"
+          ]
+        },
+        {
+          "text": "─",
+          "width": 1,
+          "fg": "#c4b2d9",
+          "attributes": [
+            "bold"
+          ],
+          "unresolved": [
+            "background:default"
+          ]
+        },
+        {
+          "text": "─",
+          "width": 1,
+          "fg": "#c4b2d9",
+          "attributes": [
+            "bold"
+          ],
+          "unresolved": [
+            "background:default"
+          ]
+        },
+        {
+          "text": "─",
+          "width": 1,
+          "fg": "#c4b2d9",
+          "attributes": [
+            "bold"
+          ],
+          "unresolved": [
+            "background:default"
+          ]
+        },
+        {
+          "text": "─",
+          "width": 1,
+          "fg": "#c4b2d9",
+          "attributes": [
+            "bold"
+          ],
+          "unresolved": [
+            "background:default"
+          ]
+        },
+        {
+          "text": "─",
+          "width": 1,
+          "fg": "#c4b2d9",
+          "attributes": [
+            "bold"
+          ],
+          "unresolved": [
+            "background:default"
+          ]
+        },
+        {
+          "text": "─",
+          "width": 1,
+          "fg": "#c4b2d9",
+          "attributes": [
+            "bold"
+          ],
+          "unresolved": [
+            "background:default"
+          ]
+        },
+        {
+          "text": "─",
+          "width": 1,
+          "fg": "#c4b2d9",
+          "attributes": [
+            "bold"
+          ],
+          "unresolved": [
+            "background:default"
+          ]
+        },
+        {
+          "text": "─",
+          "width": 1,
+          "fg": "#c4b2d9",
+          "attributes": [
+            "bold"
+          ],
+          "unresolved": [
+            "background:default"
+          ]
+        },
+        {
+          "text": "─",
+          "width": 1,
+          "fg": "#c4b2d9",
+          "attributes": [
+            "bold"
+          ],
+          "unresolved": [
+            "background:default"
+          ]
+        },
+        {
+          "text": "─",
+          "width": 1,
+          "fg": "#c4b2d9",
+          "attributes": [
+            "bold"
+          ],
+          "unresolved": [
+            "background:default"
+          ]
+        },
+        {
+          "text": "─",
+          "width": 1,
+          "fg": "#c4b2d9",
+          "attributes": [
+            "bold"
+          ],
+          "unresolved": [
+            "background:default"
+          ]
+        },
+        {
+          "text": "─",
+          "width": 1,
+          "fg": "#c4b2d9",
+          "attributes": [
+            "bold"
+          ],
+          "unresolved": [
+            "background:default"
+          ]
+        },
+        {
+          "text": "─",
+          "width": 1,
+          "fg": "#c4b2d9",
+          "attributes": [
+            "bold"
+          ],
+          "unresolved": [
+            "background:default"
+          ]
+        },
+        {
+          "text": "─",
+          "width": 1,
+          "fg": "#c4b2d9",
+          "attributes": [
+            "bold"
+          ],
+          "unresolved": [
+            "background:default"
+          ]
+        },
+        {
+          "text": "─",
+          "width": 1,
+          "fg": "#c4b2d9",
+          "attributes": [
+            "bold"
+          ],
+          "unresolved": [
+            "background:default"
+          ]
+        },
+        {
+          "text": "─",
+          "width": 1,
+          "fg": "#c4b2d9",
+          "attributes": [
+            "bold"
+          ],
+          "unresolved": [
+            "background:default"
+          ]
+        },
+        {
+          "text": "─",
+          "width": 1,
+          "fg": "#c4b2d9",
+          "attributes": [
+            "bold"
+          ],
+          "unresolved": [
+            "background:default"
+          ]
+        },
+        {
+          "text": "─",
+          "width": 1,
+          "fg": "#c4b2d9",
+          "attributes": [
+            "bold"
+          ],
+          "unresolved": [
+            "background:default"
+          ]
+        },
+        {
+          "text": "─",
+          "width": 1,
+          "fg": "#c4b2d9",
+          "attributes": [
+            "bold"
+          ],
+          "unresolved": [
+            "background:default"
+          ]
+        },
+        {
+          "text": "─",
+          "width": 1,
+          "fg": "#c4b2d9",
+          "attributes": [
+            "bold"
+          ],
+          "unresolved": [
+            "background:default"
+          ]
+        },
+        {
+          "text": "─",
+          "width": 1,
+          "fg": "#c4b2d9",
+          "attributes": [
+            "bold"
+          ],
+          "unresolved": [
+            "background:default"
+          ]
+        },
+        {
+          "text": "─",
+          "width": 1,
+          "fg": "#c4b2d9",
+          "attributes": [
+            "bold"
+          ],
+          "unresolved": [
+            "background:default"
+          ]
+        },
+        {
+          "text": "─",
+          "width": 1,
+          "fg": "#c4b2d9",
+          "attributes": [
+            "bold"
+          ],
+          "unresolved": [
+            "background:default"
+          ]
+        },
+        {
+          "text": "─",
+          "width": 1,
+          "fg": "#c4b2d9",
+          "attributes": [
+            "bold"
+          ],
+          "unresolved": [
+            "background:default"
+          ]
+        },
+        {
+          "text": "─",
+          "width": 1,
+          "fg": "#c4b2d9",
+          "attributes": [
+            "bold"
+          ],
+          "unresolved": [
+            "background:default"
+          ]
+        },
+        {
+          "text": "─",
+          "width": 1,
+          "fg": "#c4b2d9",
+          "attributes": [
+            "bold"
+          ],
+          "unresolved": [
+            "background:default"
+          ]
+        },
+        {
+          "text": "─",
+          "width": 1,
+          "fg": "#c4b2d9",
+          "attributes": [
+            "bold"
+          ],
+          "unresolved": [
+            "background:default"
+          ]
+        },
+        {
+          "text": "─",
+          "width": 1,
+          "fg": "#c4b2d9",
+          "attributes": [
+            "bold"
+          ],
+          "unresolved": [
+            "background:default"
+          ]
+        },
+        {
+          "text": "─",
+          "width": 1,
+          "fg": "#c4b2d9",
+          "attributes": [
+            "bold"
+          ],
+          "unresolved": [
+            "background:default"
+          ]
+        },
+        {
+          "text": "─",
+          "width": 1,
+          "fg": "#c4b2d9",
+          "attributes": [
+            "bold"
+          ],
+          "unresolved": [
+            "background:default"
+          ]
+        },
+        {
+          "text": "─",
+          "width": 1,
+          "fg": "#c4b2d9",
+          "attributes": [
+            "bold"
+          ],
+          "unresolved": [
+            "background:default"
+          ]
+        },
+        {
+          "text": "─",
+          "width": 1,
+          "fg": "#c4b2d9",
+          "attributes": [
+            "bold"
+          ],
+          "unresolved": [
+            "background:default"
+          ]
+        },
+        {
+          "text": "─",
+          "width": 1,
+          "fg": "#c4b2d9",
+          "attributes": [
+            "bold"
+          ],
+          "unresolved": [
+            "background:default"
+          ]
+        },
+        {
+          "text": "─",
+          "width": 1,
+          "fg": "#c4b2d9",
+          "attributes": [
+            "bold"
+          ],
+          "unresolved": [
+            "background:default"
+          ]
+        },
+        {
+          "text": "─",
+          "width": 1,
+          "fg": "#c4b2d9",
+          "attributes": [
+            "bold"
+          ],
+          "unresolved": [
+            "background:default"
+          ]
+        },
+        {
+          "text": "─",
+          "width": 1,
+          "fg": "#c4b2d9",
+          "attributes": [
+            "bold"
+          ],
+          "unresolved": [
+            "background:default"
+          ]
+        },
+        {
+          "text": "─",
+          "width": 1,
+          "fg": "#c4b2d9",
+          "attributes": [
+            "bold"
+          ],
+          "unresolved": [
+            "background:default"
+          ]
+        },
+        {
+          "text": "─",
+          "width": 1,
+          "fg": "#c4b2d9",
+          "attributes": [
+            "bold"
+          ],
+          "unresolved": [
+            "background:default"
+          ]
+        },
+        {
+          "text": "─",
+          "width": 1,
+          "fg": "#c4b2d9",
+          "attributes": [
+            "bold"
+          ],
+          "unresolved": [
+            "background:default"
+          ]
+        },
+        {
+          "text": "─",
+          "width": 1,
+          "fg": "#c4b2d9",
+          "attributes": [
+            "bold"
+          ],
+          "unresolved": [
+            "background:default"
+          ]
+        },
+        {
+          "text": "─",
+          "width": 1,
+          "fg": "#c4b2d9",
+          "attributes": [
+            "bold"
+          ],
+          "unresolved": [
+            "background:default"
+          ]
+        },
+        {
+          "text": "─",
+          "width": 1,
+          "fg": "#c4b2d9",
+          "attributes": [
+            "bold"
+          ],
+          "unresolved": [
+            "background:default"
+          ]
+        },
+        {
+          "text": "─",
+          "width": 1,
+          "fg": "#c4b2d9",
+          "attributes": [
+            "bold"
+          ],
+          "unresolved": [
+            "background:default"
+          ]
+        },
+        {
+          "text": "─",
+          "width": 1,
+          "fg": "#c4b2d9",
+          "attributes": [
+            "bold"
+          ],
+          "unresolved": [
+            "background:default"
+          ]
+        },
+        {
+          "text": "─",
+          "width": 1,
+          "fg": "#c4b2d9",
+          "attributes": [
+            "bold"
+          ],
+          "unresolved": [
+            "background:default"
+          ]
+        },
+        {
+          "text": "─",
+          "width": 1,
+          "fg": "#c4b2d9",
+          "attributes": [
+            "bold"
+          ],
+          "unresolved": [
+            "background:default"
+          ]
+        },
+        {
+          "text": "─",
+          "width": 1,
+          "fg": "#c4b2d9",
+          "attributes": [
+            "bold"
+          ],
+          "unresolved": [
+            "background:default"
+          ]
+        },
+        {
+          "text": "─",
+          "width": 1,
+          "fg": "#c4b2d9",
+          "attributes": [
+            "bold"
+          ],
+          "unresolved": [
+            "background:default"
+          ]
+        },
+        {
+          "text": "─",
+          "width": 1,
+          "fg": "#c4b2d9",
+          "attributes": [
+            "bold"
+          ],
+          "unresolved": [
+            "background:default"
+          ]
+        },
+        {
+          "text": "─",
+          "width": 1,
+          "fg": "#c4b2d9",
+          "attributes": [
+            "bold"
+          ],
+          "unresolved": [
+            "background:default"
+          ]
+        },
+        {
+          "text": "─",
+          "width": 1,
+          "fg": "#c4b2d9",
+          "attributes": [
+            "bold"
+          ],
+          "unresolved": [
+            "background:default"
+          ]
+        },
+        {
+          "text": "─",
+          "width": 1,
+          "fg": "#c4b2d9",
+          "attributes": [
+            "bold"
+          ],
+          "unresolved": [
+            "background:default"
+          ]
+        },
+        {
+          "text": "─",
+          "width": 1,
+          "fg": "#c4b2d9",
+          "attributes": [
+            "bold"
+          ],
+          "unresolved": [
+            "background:default"
+          ]
+        },
+        {
+          "text": "─",
+          "width": 1,
+          "fg": "#c4b2d9",
+          "attributes": [
+            "bold"
+          ],
+          "unresolved": [
+            "background:default"
+          ]
+        },
+        {
+          "text": "─",
+          "width": 1,
+          "fg": "#c4b2d9",
+          "attributes": [
+            "bold"
+          ],
+          "unresolved": [
+            "background:default"
+          ]
+        },
+        {
+          "text": "─",
+          "width": 1,
+          "fg": "#c4b2d9",
+          "attributes": [
+            "bold"
+          ],
+          "unresolved": [
+            "background:default"
+          ]
+        },
+        {
+          "text": "─",
+          "width": 1,
+          "fg": "#c4b2d9",
+          "attributes": [
+            "bold"
+          ],
+          "unresolved": [
+            "background:default"
+          ]
+        },
+        {
+          "text": "─",
+          "width": 1,
+          "fg": "#c4b2d9",
+          "attributes": [
+            "bold"
+          ],
+          "unresolved": [
+            "background:default"
+          ]
+        },
+        {
+          "text": "─",
+          "width": 1,
+          "fg": "#c4b2d9",
+          "attributes": [
+            "bold"
+          ],
+          "unresolved": [
+            "background:default"
+          ]
+        },
+        {
+          "text": "─",
+          "width": 1,
+          "fg": "#c4b2d9",
+          "attributes": [
+            "bold"
+          ],
+          "unresolved": [
+            "background:default"
+          ]
+        },
+        {
+          "text": "─",
+          "width": 1,
+          "fg": "#c4b2d9",
+          "attributes": [
+            "bold"
+          ],
+          "unresolved": [
+            "background:default"
+          ]
+        },
+        {
+          "text": "─",
+          "width": 1,
+          "fg": "#c4b2d9",
+          "attributes": [
+            "bold"
+          ],
+          "unresolved": [
+            "background:default"
+          ]
+        },
+        {
+          "text": "─",
+          "width": 1,
+          "fg": "#c4b2d9",
+          "attributes": [
+            "bold"
+          ],
+          "unresolved": [
+            "background:default"
+          ]
+        },
+        {
+          "text": "─",
+          "width": 1,
+          "fg": "#c4b2d9",
+          "attributes": [
+            "bold"
+          ],
+          "unresolved": [
+            "background:default"
+          ]
+        },
+        {
+          "text": "─",
+          "width": 1,
+          "fg": "#c4b2d9",
+          "attributes": [
+            "bold"
+          ],
+          "unresolved": [
+            "background:default"
+          ]
+        },
+        {
+          "text": "─",
+          "width": 1,
+          "fg": "#c4b2d9",
+          "attributes": [
+            "bold"
+          ],
+          "unresolved": [
+            "background:default"
+          ]
+        },
+        {
+          "text": "─",
+          "width": 1,
+          "fg": "#c4b2d9",
+          "attributes": [
+            "bold"
+          ],
+          "unresolved": [
+            "background:default"
+          ]
+        },
+        {
+          "text": "┐",
+          "width": 1,
+          "fg": "#c4b2d9",
+          "attributes": [
+            "bold"
+          ],
+          "unresolved": [
+            "background:default"
+          ]
+        }
+      ],
+      [
+        {
+          "text": "│",
+          "width": 1,
+          "fg": "#c4b2d9",
+          "attributes": [
+            "bold"
+          ],
+          "unresolved": [
+            "background:default"
+          ]
+        },
+        {
+          "text": " ",
+          "width": 1,
+          "unresolved": [
+            "foreground:default",
+            "background:default"
+          ]
+        },
+        {
+          "text": "charmed",
+          "width": 7,
+          "fg": "#acc8b7",
+          "attributes": [
+            "bold"
+          ],
+          "unresolved": [
+            "background:default"
+          ]
+        },
+        {
+          "text": " ",
+          "width": 1,
+          "unresolved": [
+            "foreground:default",
+            "background:default"
+          ]
+        },
+        {
+          "text": " ",
+          "width": 1,
+          "bg": "#212d30",
+          "unresolved": [
+            "foreground:default"
+          ]
+        },
+        {
+          "text": "HEAD",
+          "width": 4,
+          "fg": "#95b5d3",
+          "bg": "#212d30"
+        },
+        {
+          "text": " ",
+          "width": 1,
+          "fg": "#95b5d3",
+          "bg": "#212d30"
+        },
+        {
+          "text": "→",
+          "width": 1,
+          "fg": "#95b5d3",
+          "bg": "#212d30"
+        },
+        {
+          "text": " ",
+          "width": 1,
+          "fg": "#95b5d3",
+          "bg": "#212d30"
+        },
+        {
+          "text": "main",
+          "width": 4,
+          "fg": "#95b5d3",
+          "bg": "#212d30"
+        },
+        {
+          "text": " ",
+          "width": 1,
+          "bg": "#212d30",
+          "unresolved": [
+            "foreground:default"
+          ]
+        },
+        {
+          "text": "                                                        ",
+          "width": 56,
+          "unresolved": [
+            "foreground:default",
+            "background:default"
+          ]
+        },
+        {
+          "text": "│",
+          "width": 1,
+          "fg": "#c4b2d9",
+          "attributes": [
+            "bold"
+          ],
+          "unresolved": [
+            "background:default"
+          ]
+        }
+      ],
+      [
+        {
+          "text": "│",
+          "width": 1,
+          "fg": "#c4b2d9",
+          "attributes": [
+            "bold"
+          ],
+          "unresolved": [
+            "background:default"
+          ]
+        },
+        {
+          "text": " ",
+          "width": 1,
+          "unresolved": [
+            "foreground:default",
+            "background:default"
+          ]
+        },
+        {
+          "text": "staged",
+          "width": 6,
+          "fg": "#a3b1a7",
+          "unresolved": [
+            "background:default"
+          ]
+        },
+        {
+          "text": " ",
+          "width": 1,
+          "fg": "#a3b1a7",
+          "unresolved": [
+            "background:default"
+          ]
+        },
+        {
+          "text": "2",
+          "width": 1,
+          "fg": "#a3b1a7",
+          "unresolved": [
+            "background:default"
+          ]
+        },
+        {
+          "text": " ",
+          "width": 1,
+          "fg": "#a3b1a7",
+          "unresolved": [
+            "background:default"
+          ]
+        },
+        {
+          "text": "·",
+          "width": 1,
+          "fg": "#a3b1a7",
+          "unresolved": [
+            "background:default"
+          ]
+        },
+        {
+          "text": " ",
+          "width": 1,
+          "fg": "#a3b1a7",
+          "unresolved": [
+            "background:default"
+          ]
+        },
+        {
+          "text": "unstaged",
+          "width": 8,
+          "fg": "#a3b1a7",
+          "unresolved": [
+            "background:default"
+          ]
+        },
+        {
+          "text": " ",
+          "width": 1,
+          "fg": "#a3b1a7",
+          "unresolved": [
+            "background:default"
+          ]
+        },
+        {
+          "text": "1",
+          "width": 1,
+          "fg": "#a3b1a7",
+          "unresolved": [
+            "background:default"
+          ]
+        },
+        {
+          "text": " ",
+          "width": 1,
+          "fg": "#a3b1a7",
+          "unresolved": [
+            "background:default"
+          ]
+        },
+        {
+          "text": "·",
+          "width": 1,
+          "fg": "#a3b1a7",
+          "unresolved": [
+            "background:default"
+          ]
+        },
+        {
+          "text": " ",
+          "width": 1,
+          "fg": "#a3b1a7",
+          "unresolved": [
+            "background:default"
+          ]
+        },
+        {
+          "text": "untracked",
+          "width": 9,
+          "fg": "#e8c88b",
+          "unresolved": [
+            "background:default"
+          ]
+        },
+        {
+          "text": " ",
+          "width": 1,
+          "fg": "#e8c88b",
+          "unresolved": [
+            "background:default"
+          ]
+        },
+        {
+          "text": "1",
+          "width": 1,
+          "fg": "#e8c88b",
+          "unresolved": [
+            "background:default"
+          ]
+        },
+        {
+          "text": " ",
+          "width": 1,
+          "fg": "#a3b1a7",
+          "unresolved": [
+            "background:default"
+          ]
+        },
+        {
+          "text": "·",
+          "width": 1,
+          "fg": "#a3b1a7",
+          "unresolved": [
+            "background:default"
+          ]
+        },
+        {
+          "text": " ",
+          "width": 1,
+          "fg": "#a3b1a7",
+          "unresolved": [
+            "background:default"
+          ]
+        },
+        {
+          "text": "conflicts",
+          "width": 9,
+          "fg": "#a3b1a7",
+          "unresolved": [
+            "background:default"
+          ]
+        },
+        {
+          "text": " ",
+          "width": 1,
+          "fg": "#a3b1a7",
+          "unresolved": [
+            "background:default"
+          ]
+        },
+        {
+          "text": "1",
+          "width": 1,
+          "fg": "#a3b1a7",
+          "unresolved": [
+            "background:default"
+          ]
+        },
+        {
+          "text": "                            ",
+          "width": 28,
+          "unresolved": [
+            "foreground:default",
+            "background:default"
+          ]
+        },
+        {
+          "text": "│",
+          "width": 1,
+          "fg": "#c4b2d9",
+          "attributes": [
+            "bold"
+          ],
+          "unresolved": [
+            "background:default"
+          ]
+        }
+      ],
+      [
+        {
+          "text": "│",
+          "width": 1,
+          "fg": "#c4b2d9",
+          "attributes": [
+            "bold"
+          ],
+          "unresolved": [
+            "background:default"
+          ]
+        },
+        {
+          "text": " ",
+          "width": 1,
+          "unresolved": [
+            "foreground:default",
+            "background:default"
+          ]
+        },
+        {
+          "text": "upstream",
+          "width": 8,
+          "fg": "#a3b1a7",
+          "unresolved": [
+            "background:default"
+          ]
+        },
+        {
+          "text": " ",
+          "width": 1,
+          "fg": "#a3b1a7",
+          "unresolved": [
+            "background:default"
+          ]
+        },
+        {
+          "text": "refs/remotes/origin/main",
+          "width": 24,
+          "fg": "#a3b1a7",
+          "unresolved": [
+            "background:default"
+          ]
+        },
+        {
+          "text": " ",
+          "width": 1,
+          "unresolved": [
+            "foreground:default",
+            "background:default"
+          ]
+        },
+        {
+          "text": "·",
+          "width": 1,
+          "unresolved": [
+            "foreground:default",
+            "background:default"
+          ]
+        },
+        {
+          "text": " ",
+          "width": 1,
+          "unresolved": [
+            "foreground:default",
+            "background:default"
+          ]
+        },
+        {
+          "text": "ahead",
+          "width": 5,
+          "fg": "#a6cd82",
+          "unresolved": [
+            "background:default"
+          ]
+        },
+        {
+          "text": " ",
+          "width": 1,
+          "fg": "#a6cd82",
+          "unresolved": [
+            "background:default"
+          ]
+        },
+        {
+          "text": "2",
+          "width": 1,
+          "fg": "#a6cd82",
+          "unresolved": [
+            "background:default"
+          ]
+        },
+        {
+          "text": " ",
+          "width": 1,
+          "unresolved": [
+            "foreground:default",
+            "background:default"
+          ]
+        },
+        {
+          "text": "·",
+          "width": 1,
+          "unresolved": [
+            "foreground:default",
+            "background:default"
+          ]
+        },
+        {
+          "text": " ",
+          "width": 1,
+          "unresolved": [
+            "foreground:default",
+            "background:default"
+          ]
+        },
+        {
+          "text": "behind",
+          "width": 6,
+          "fg": "#e8c88b",
+          "unresolved": [
+            "background:default"
+          ]
+        },
+        {
+          "text": " ",
+          "width": 1,
+          "fg": "#e8c88b",
+          "unresolved": [
+            "background:default"
+          ]
+        },
+        {
+          "text": "1",
+          "width": 1,
+          "fg": "#e8c88b",
+          "unresolved": [
+            "background:default"
+          ]
+        },
+        {
+          "text": "                       ",
+          "width": 23,
+          "unresolved": [
+            "foreground:default",
+            "background:default"
+          ]
+        },
+        {
+          "text": "│",
+          "width": 1,
+          "fg": "#c4b2d9",
+          "attributes": [
+            "bold"
+          ],
+          "unresolved": [
+            "background:default"
+          ]
+        }
+      ],
+      [
+        {
+          "text": "│",
+          "width": 1,
+          "fg": "#c4b2d9",
+          "attributes": [
+            "bold"
+          ],
+          "unresolved": [
+            "background:default"
+          ]
+        },
+        {
+          "text": "                                                                              ",
+          "width": 78,
+          "unresolved": [
+            "foreground:default",
+            "background:default"
+          ]
+        },
+        {
+          "text": "│",
+          "width": 1,
+          "fg": "#c4b2d9",
+          "attributes": [
+            "bold"
+          ],
+          "unresolved": [
+            "background:default"
+          ]
+        }
+      ],
+      [
+        {
+          "text": "│",
+          "width": 1,
+          "fg": "#c4b2d9",
+          "attributes": [
+            "bold"
+          ],
+          "unresolved": [
+            "background:default"
+          ]
+        },
+        {
+          "text": " ",
+          "width": 1,
+          "unresolved": [
+            "foreground:default",
+            "background:default"
+          ]
+        },
+        {
+          "text": "staged",
+          "width": 6,
+          "fg": "#acc8b7",
+          "attributes": [
+            "bold"
+          ],
+          "unresolved": [
+            "background:default"
+          ]
+        },
+        {
+          "text": " ",
+          "width": 1,
+          "fg": "#acc8b7",
+          "attributes": [
+            "bold"
+          ],
+          "unresolved": [
+            "background:default"
+          ]
+        },
+        {
+          "text": "(2)",
+          "width": 3,
+          "fg": "#acc8b7",
+          "attributes": [
+            "bold"
+          ],
+          "unresolved": [
+            "background:default"
+          ]
+        },
+        {
+          "text": "                                                                   ",
+          "width": 67,
+          "unresolved": [
+            "foreground:default",
+            "background:default"
+          ]
+        },
+        {
+          "text": "│",
+          "width": 1,
+          "fg": "#c4b2d9",
+          "attributes": [
+            "bold"
+          ],
+          "unresolved": [
+            "background:default"
+          ]
+        }
+      ],
+      [
+        {
+          "text": "│",
+          "width": 1,
+          "fg": "#c4b2d9",
+          "attributes": [
+            "bold"
+          ],
+          "unresolved": [
+            "background:default"
+          ]
+        },
+        {
+          "text": " ",
+          "width": 1,
+          "unresolved": [
+            "foreground:default",
+            "background:default"
+          ]
+        },
+        {
+          "text": "▸",
+          "width": 1,
+          "unresolved": [
+            "foreground:default",
+            "background:default"
+          ]
+        },
+        {
+          "text": " ",
+          "width": 1,
+          "unresolved": [
+            "foreground:default",
+            "background:default"
+          ]
+        },
+        {
+          "text": " ",
+          "width": 1,
+          "bg": "#243124",
+          "unresolved": [
+            "foreground:default"
+          ]
+        },
+        {
+          "text": "added",
+          "width": 5,
+          "fg": "#a6cd82",
+          "bg": "#243124"
+        },
+        {
+          "text": " ",
+          "width": 1,
+          "bg": "#243124",
+          "unresolved": [
+            "foreground:default"
+          ]
+        },
+        {
+          "text": " ",
+          "width": 1,
+          "unresolved": [
+            "foreground:default",
+            "background:default"
+          ]
+        },
+        {
+          "text": "gitui/status.go",
+          "width": 15,
+          "fg": "#d7dfd9",
+          "unresolved": [
+            "background:default"
+          ]
+        },
+        {
+          "text": "                                                    ",
+          "width": 52,
+          "unresolved": [
+            "foreground:default",
+            "background:default"
+          ]
+        },
+        {
+          "text": "│",
+          "width": 1,
+          "fg": "#c4b2d9",
+          "attributes": [
+            "bold"
+          ],
+          "unresolved": [
+            "background:default"
+          ]
+        }
+      ],
+      [
+        {
+          "text": "│",
+          "width": 1,
+          "fg": "#c4b2d9",
+          "attributes": [
+            "bold"
+          ],
+          "unresolved": [
+            "background:default"
+          ]
+        },
+        {
+          "text": "   ",
+          "width": 3,
+          "unresolved": [
+            "foreground:default",
+            "background:default"
+          ]
+        },
+        {
+          "text": " ",
+          "width": 1,
+          "bg": "#202f2f",
+          "unresolved": [
+            "foreground:default"
+          ]
+        },
+        {
+          "text": "renamed",
+          "width": 7,
+          "fg": "#8cc5cc",
+          "bg": "#202f2f"
+        },
+        {
+          "text": " ",
+          "width": 1,
+          "bg": "#202f2f",
+          "unresolved": [
+            "foreground:default"
+          ]
+        },
+        {
+          "text": " ",
+          "width": 1,
+          "unresolved": [
+            "foreground:default",
+            "background:default"
+          ]
+        },
+        {
+          "text": "docs/git.md",
+          "width": 11,
+          "fg": "#d7dfd9",
+          "unresolved": [
+            "background:default"
+          ]
+        },
+        {
+          "text": " ",
+          "width": 1,
+          "fg": "#d7dfd9",
+          "unresolved": [
+            "background:default"
+          ]
+        },
+        {
+          "text": "→",
+          "width": 1,
+          "fg": "#d7dfd9",
+          "unresolved": [
+            "background:default"
+          ]
+        },
+        {
+          "text": " ",
+          "width": 1,
+          "fg": "#d7dfd9",
+          "unresolved": [
+            "background:default"
+          ]
+        },
+        {
+          "text": "docs/git-components.md",
+          "width": 22,
+          "fg": "#d7dfd9",
+          "unresolved": [
+            "background:default"
+          ]
+        },
+        {
+          "text": "                             ",
+          "width": 29,
+          "unresolved": [
+            "foreground:default",
+            "background:default"
+          ]
+        },
+        {
+          "text": "│",
+          "width": 1,
+          "fg": "#c4b2d9",
+          "attributes": [
+            "bold"
+          ],
+          "unresolved": [
+            "background:default"
+          ]
+        }
+      ],
+      [
+        {
+          "text": "│",
+          "width": 1,
+          "fg": "#c4b2d9",
+          "attributes": [
+            "bold"
+          ],
+          "unresolved": [
+            "background:default"
+          ]
+        },
+        {
+          "text": " ",
+          "width": 1,
+          "unresolved": [
+            "foreground:default",
+            "background:default"
+          ]
+        },
+        {
+          "text": "unstaged",
+          "width": 8,
+          "fg": "#acc8b7",
+          "attributes": [
+            "bold"
+          ],
+          "unresolved": [
+            "background:default"
+          ]
+        },
+        {
+          "text": " ",
+          "width": 1,
+          "fg": "#acc8b7",
+          "attributes": [
+            "bold"
+          ],
+          "unresolved": [
+            "background:default"
+          ]
+        },
+        {
+          "text": "(1)",
+          "width": 3,
+          "fg": "#acc8b7",
+          "attributes": [
+            "bold"
+          ],
+          "unresolved": [
+            "background:default"
+          ]
+        },
+        {
+          "text": "                                                                 ",
+          "width": 65,
+          "unresolved": [
+            "foreground:default",
+            "background:default"
+          ]
+        },
+        {
+          "text": "│",
+          "width": 1,
+          "fg": "#c4b2d9",
+          "attributes": [
+            "bold"
+          ],
+          "unresolved": [
+            "background:default"
+          ]
+        }
+      ],
+      [
+        {
+          "text": "│",
+          "width": 1,
+          "fg": "#c4b2d9",
+          "attributes": [
+            "bold"
+          ],
+          "unresolved": [
+            "background:default"
+          ]
+        },
+        {
+          "text": "   ",
+          "width": 3,
+          "unresolved": [
+            "foreground:default",
+            "background:default"
+          ]
+        },
+        {
+          "text": " ",
+          "width": 1,
+          "bg": "#2e3025",
+          "unresolved": [
+            "foreground:default"
+          ]
+        },
+        {
+          "text": "modified",
+          "width": 8,
+          "fg": "#e8c88b",
+          "bg": "#2e3025"
+        },
+        {
+          "text": " ",
+          "width": 1,
+          "bg": "#2e3025",
+          "unresolved": [
+            "foreground:default"
+          ]
+        },
+        {
+          "text": " ",
+          "width": 1,
+          "unresolved": [
+            "foreground:default",
+            "background:default"
+          ]
+        },
+        {
+          "text": "gitui/status.go",
+          "width": 15,
+          "fg": "#d7dfd9",
+          "unresolved": [
+            "background:default"
+          ]
+        },
+        {
+          "text": "                                                 ",
+          "width": 49,
+          "unresolved": [
+            "foreground:default",
+            "background:default"
+          ]
+        },
+        {
+          "text": "│",
+          "width": 1,
+          "fg": "#c4b2d9",
+          "attributes": [
+            "bold"
+          ],
+          "unresolved": [
+            "background:default"
+          ]
+        }
+      ],
+      [
+        {
+          "text": "│",
+          "width": 1,
+          "fg": "#c4b2d9",
+          "attributes": [
+            "bold"
+          ],
+          "unresolved": [
+            "background:default"
+          ]
+        },
+        {
+          "text": " ",
+          "width": 1,
+          "unresolved": [
+            "foreground:default",
+            "background:default"
+          ]
+        },
+        {
+          "text": "untracked",
+          "width": 9,
+          "fg": "#acc8b7",
+          "attributes": [
+            "bold"
+          ],
+          "unresolved": [
+            "background:default"
+          ]
+        },
+        {
+          "text": " ",
+          "width": 1,
+          "fg": "#acc8b7",
+          "attributes": [
+            "bold"
+          ],
+          "unresolved": [
+            "background:default"
+          ]
+        },
+        {
+          "text": "(1)",
+          "width": 3,
+          "fg": "#acc8b7",
+          "attributes": [
+            "bold"
+          ],
+          "unresolved": [
+            "background:default"
+          ]
+        },
+        {
+          "text": "                                                                ",
+          "width": 64,
+          "unresolved": [
+            "foreground:default",
+            "background:default"
+          ]
+        },
+        {
+          "text": "│",
+          "width": 1,
+          "fg": "#c4b2d9",
+          "attributes": [
+            "bold"
+          ],
+          "unresolved": [
+            "background:default"
+          ]
+        }
+      ],
+      [
+        {
+          "text": "│",
+          "width": 1,
+          "fg": "#c4b2d9",
+          "attributes": [
+            "bold"
+          ],
+          "unresolved": [
+            "background:default"
+          ]
+        },
+        {
+          "text": "   ",
+          "width": 3,
+          "unresolved": [
+            "foreground:default",
+            "background:default"
+          ]
+        },
+        {
+          "text": " ",
+          "width": 1,
+          "bg": "#212d30",
+          "unresolved": [
+            "foreground:default"
+          ]
+        },
+        {
+          "text": "untracked",
+          "width": 9,
+          "fg": "#95b5d3",
+          "bg": "#212d30"
+        },
+        {
+          "text": " ",
+          "width": 1,
+          "bg": "#212d30",
+          "unresolved": [
+            "foreground:default"
+          ]
+        },
+        {
+          "text": " ",
+          "width": 1,
+          "unresolved": [
+            "foreground:default",
+            "background:default"
+          ]
+        },
+        {
+          "text": "notes.txt",
+          "width": 9,
+          "fg": "#d7dfd9",
+          "unresolved": [
+            "background:default"
+          ]
+        },
+        {
+          "text": "                                                      ",
+          "width": 54,
+          "unresolved": [
+            "foreground:default",
+            "background:default"
+          ]
+        },
+        {
+          "text": "│",
+          "width": 1,
+          "fg": "#c4b2d9",
+          "attributes": [
+            "bold"
+          ],
+          "unresolved": [
+            "background:default"
+          ]
+        }
+      ],
+      [
+        {
+          "text": "│",
+          "width": 1,
+          "fg": "#c4b2d9",
+          "attributes": [
+            "bold"
+          ],
+          "unresolved": [
+            "background:default"
+          ]
+        },
+        {
+          "text": " ",
+          "width": 1,
+          "unresolved": [
+            "foreground:default",
+            "background:default"
+          ]
+        },
+        {
+          "text": "conflicts",
+          "width": 9,
+          "fg": "#acc8b7",
+          "attributes": [
+            "bold"
+          ],
+          "unresolved": [
+            "background:default"
+          ]
+        },
+        {
+          "text": " ",
+          "width": 1,
+          "fg": "#acc8b7",
+          "attributes": [
+            "bold"
+          ],
+          "unresolved": [
+            "background:default"
+          ]
+        },
+        {
+          "text": "(1)",
+          "width": 3,
+          "fg": "#acc8b7",
+          "attributes": [
+            "bold"
+          ],
+          "unresolved": [
+            "background:default"
+          ]
+        },
+        {
+          "text": "                                                                ",
+          "width": 64,
+          "unresolved": [
+            "foreground:default",
+            "background:default"
+          ]
+        },
+        {
+          "text": "│",
+          "width": 1,
+          "fg": "#c4b2d9",
+          "attributes": [
+            "bold"
+          ],
+          "unresolved": [
+            "background:default"
+          ]
+        }
+      ],
+      [
+        {
+          "text": "│",
+          "width": 1,
+          "fg": "#c4b2d9",
+          "attributes": [
+            "bold"
+          ],
+          "unresolved": [
+            "background:default"
+          ]
+        },
+        {
+          "text": "   ",
+          "width": 3,
+          "unresolved": [
+            "foreground:default",
+            "background:default"
+          ]
+        },
+        {
+          "text": " ",
+          "width": 1,
+          "bg": "#2f2727",
+          "unresolved": [
+            "foreground:default"
+          ]
+        },
+        {
+          "text": "conflicted",
+          "width": 10,
+          "fg": "#f18c96",
+          "bg": "#2f2727"
+        },
+        {
+          "text": " ",
+          "width": 1,
+          "bg": "#2f2727",
+          "unresolved": [
+            "foreground:default"
+          ]
+        },
+        {
+          "text": " ",
+          "width": 1,
+          "unresolved": [
+            "foreground:default",
+            "background:default"
+          ]
+        },
+        {
+          "text": "theme/theme.go",
+          "width": 14,
+          "fg": "#d7dfd9",
+          "unresolved": [
+            "background:default"
+          ]
+        },
+        {
+          "text": " ",
+          "width": 1,
+          "unresolved": [
+            "foreground:default",
+            "background:default"
+          ]
+        },
+        {
+          "text": "·",
+          "width": 1,
+          "unresolved": [
+            "foreground:default",
+            "background:default"
+          ]
+        },
+        {
+          "text": " ",
+          "width": 1,
+          "unresolved": [
+            "foreground:default",
+            "background:default"
+          ]
+        },
+        {
+          "text": "both",
+          "width": 4,
+          "fg": "#a3b1a7",
+          "unresolved": [
+            "background:default"
+          ]
+        },
+        {
+          "text": " ",
+          "width": 1,
+          "fg": "#a3b1a7",
+          "unresolved": [
+            "background:default"
+          ]
+        },
+        {
+          "text": "modified",
+          "width": 8,
+          "fg": "#a3b1a7",
+          "unresolved": [
+            "background:default"
+          ]
+        },
+        {
+          "text": "                                ",
+          "width": 32,
+          "unresolved": [
+            "foreground:default",
+            "background:default"
+          ]
+        },
+        {
+          "text": "│",
+          "width": 1,
+          "fg": "#c4b2d9",
+          "attributes": [
+            "bold"
+          ],
+          "unresolved": [
+            "background:default"
+          ]
+        }
+      ],
+      [
+        {
+          "text": "│",
+          "width": 1,
+          "fg": "#c4b2d9",
+          "attributes": [
+            "bold"
+          ],
+          "unresolved": [
+            "background:default"
+          ]
+        },
+        {
+          "text": "                                                                              ",
+          "width": 78,
+          "unresolved": [
+            "foreground:default",
+            "background:default"
+          ]
+        },
+        {
+          "text": "│",
+          "width": 1,
+          "fg": "#c4b2d9",
+          "attributes": [
+            "bold"
+          ],
+          "unresolved": [
+            "background:default"
+          ]
+        }
+      ],
+      [
+        {
+          "text": "│",
+          "width": 1,
+          "fg": "#c4b2d9",
+          "attributes": [
+            "bold"
+          ],
+          "unresolved": [
+            "background:default"
+          ]
+        },
+        {
+          "text": "                                                                              ",
+          "width": 78,
+          "unresolved": [
+            "foreground:default",
+            "background:default"
+          ]
+        },
+        {
+          "text": "│",
+          "width": 1,
+          "fg": "#c4b2d9",
+          "attributes": [
+            "bold"
+          ],
+          "unresolved": [
+            "background:default"
+          ]
+        }
+      ],
+      [
+        {
+          "text": "│",
+          "width": 1,
+          "fg": "#c4b2d9",
+          "attributes": [
+            "bold"
+          ],
+          "unresolved": [
+            "background:default"
+          ]
+        },
+        {
+          "text": "                                                                              ",
+          "width": 78,
+          "unresolved": [
+            "foreground:default",
+            "background:default"
+          ]
+        },
+        {
+          "text": "│",
+          "width": 1,
+          "fg": "#c4b2d9",
+          "attributes": [
+            "bold"
+          ],
+          "unresolved": [
+            "background:default"
+          ]
+        }
+      ],
+      [
+        {
+          "text": "│",
+          "width": 1,
+          "fg": "#c4b2d9",
+          "attributes": [
+            "bold"
+          ],
+          "unresolved": [
+            "background:default"
+          ]
+        },
+        {
+          "text": "                                                                              ",
+          "width": 78,
+          "unresolved": [
+            "foreground:default",
+            "background:default"
+          ]
+        },
+        {
+          "text": "│",
+          "width": 1,
+          "fg": "#c4b2d9",
+          "attributes": [
+            "bold"
+          ],
+          "unresolved": [
+            "background:default"
+          ]
+        }
+      ],
+      [
+        {
+          "text": "│",
+          "width": 1,
+          "fg": "#c4b2d9",
+          "attributes": [
+            "bold"
+          ],
+          "unresolved": [
+            "background:default"
+          ]
+        },
+        {
+          "text": " ",
+          "width": 1,
+          "unresolved": [
+            "foreground:default",
+            "background:default"
+          ]
+        },
+        {
+          "text": "↑",
+          "width": 1,
+          "fg": "#a3b1a7",
+          "unresolved": [
+            "background:default"
+          ]
+        },
+        {
+          "text": "/",
+          "width": 1,
+          "fg": "#a3b1a7",
+          "unresolved": [
+            "background:default"
+          ]
+        },
+        {
+          "text": "↓",
+          "width": 1,
+          "fg": "#a3b1a7",
+          "unresolved": [
+            "background:default"
+          ]
+        },
+        {
+          "text": " ",
+          "width": 1,
+          "fg": "#a3b1a7",
+          "unresolved": [
+            "background:default"
+          ]
+        },
+        {
+          "text": "j/k",
+          "width": 3,
+          "fg": "#a3b1a7",
+          "unresolved": [
+            "background:default"
+          ]
+        },
+        {
+          "text": " ",
+          "width": 1,
+          "fg": "#a3b1a7",
+          "unresolved": [
+            "background:default"
+          ]
+        },
+        {
+          "text": "·",
+          "width": 1,
+          "fg": "#a3b1a7",
+          "unresolved": [
+            "background:default"
+          ]
+        },
+        {
+          "text": " ",
+          "width": 1,
+          "fg": "#a3b1a7",
+          "unresolved": [
+            "background:default"
+          ]
+        },
+        {
+          "text": "/",
+          "width": 1,
+          "fg": "#a3b1a7",
+          "unresolved": [
+            "background:default"
+          ]
+        },
+        {
+          "text": " ",
+          "width": 1,
+          "fg": "#a3b1a7",
+          "unresolved": [
+            "background:default"
+          ]
+        },
+        {
+          "text": "search",
+          "width": 6,
+          "fg": "#a3b1a7",
+          "unresolved": [
+            "background:default"
+          ]
+        },
+        {
+          "text": " ",
+          "width": 1,
+          "fg": "#a3b1a7",
+          "unresolved": [
+            "background:default"
+          ]
+        },
+        {
+          "text": "·",
+          "width": 1,
+          "fg": "#a3b1a7",
+          "unresolved": [
+            "background:default"
+          ]
+        },
+        {
+          "text": " ",
+          "width": 1,
+          "fg": "#a3b1a7",
+          "unresolved": [
+            "background:default"
+          ]
+        },
+        {
+          "text": "Enter",
+          "width": 5,
+          "fg": "#a3b1a7",
+          "unresolved": [
+            "background:default"
+          ]
+        },
+        {
+          "text": " ",
+          "width": 1,
+          "fg": "#a3b1a7",
+          "unresolved": [
+            "background:default"
+          ]
+        },
+        {
+          "text": "select",
+          "width": 6,
+          "fg": "#a3b1a7",
+          "unresolved": [
+            "background:default"
+          ]
+        },
+        {
+          "text": "                                            ",
+          "width": 44,
+          "unresolved": [
+            "foreground:default",
+            "background:default"
+          ]
+        },
+        {
+          "text": "│",
+          "width": 1,
+          "fg": "#c4b2d9",
+          "attributes": [
+            "bold"
+          ],
+          "unresolved": [
+            "background:default"
+          ]
+        }
+      ],
+      [
+        {
+          "text": "│",
+          "width": 1,
+          "fg": "#c4b2d9",
+          "attributes": [
+            "bold"
+          ],
+          "unresolved": [
+            "background:default"
+          ]
+        },
+        {
+          "text": "                                                                              ",
+          "width": 78,
+          "unresolved": [
+            "foreground:default",
+            "background:default"
+          ]
+        },
+        {
+          "text": "│",
+          "width": 1,
+          "fg": "#c4b2d9",
+          "attributes": [
+            "bold"
+          ],
+          "unresolved": [
+            "background:default"
+          ]
+        }
+      ],
+      [
+        {
+          "text": "└",
+          "width": 1,
+          "fg": "#c4b2d9",
+          "attributes": [
+            "bold"
+          ],
+          "unresolved": [
+            "background:default"
+          ]
+        },
+        {
+          "text": "─",
+          "width": 1,
+          "fg": "#c4b2d9",
+          "attributes": [
+            "bold"
+          ],
+          "unresolved": [
+            "background:default"
+          ]
+        },
+        {
+          "text": "─",
+          "width": 1,
+          "fg": "#c4b2d9",
+          "attributes": [
+            "bold"
+          ],
+          "unresolved": [
+            "background:default"
+          ]
+        },
+        {
+          "text": "─",
+          "width": 1,
+          "fg": "#c4b2d9",
+          "attributes": [
+            "bold"
+          ],
+          "unresolved": [
+            "background:default"
+          ]
+        },
+        {
+          "text": "─",
+          "width": 1,
+          "fg": "#c4b2d9",
+          "attributes": [
+            "bold"
+          ],
+          "unresolved": [
+            "background:default"
+          ]
+        },
+        {
+          "text": "─",
+          "width": 1,
+          "fg": "#c4b2d9",
+          "attributes": [
+            "bold"
+          ],
+          "unresolved": [
+            "background:default"
+          ]
+        },
+        {
+          "text": "─",
+          "width": 1,
+          "fg": "#c4b2d9",
+          "attributes": [
+            "bold"
+          ],
+          "unresolved": [
+            "background:default"
+          ]
+        },
+        {
+          "text": "─",
+          "width": 1,
+          "fg": "#c4b2d9",
+          "attributes": [
+            "bold"
+          ],
+          "unresolved": [
+            "background:default"
+          ]
+        },
+        {
+          "text": "─",
+          "width": 1,
+          "fg": "#c4b2d9",
+          "attributes": [
+            "bold"
+          ],
+          "unresolved": [
+            "background:default"
+          ]
+        },
+        {
+          "text": "─",
+          "width": 1,
+          "fg": "#c4b2d9",
+          "attributes": [
+            "bold"
+          ],
+          "unresolved": [
+            "background:default"
+          ]
+        },
+        {
+          "text": "─",
+          "width": 1,
+          "fg": "#c4b2d9",
+          "attributes": [
+            "bold"
+          ],
+          "unresolved": [
+            "background:default"
+          ]
+        },
+        {
+          "text": "─",
+          "width": 1,
+          "fg": "#c4b2d9",
+          "attributes": [
+            "bold"
+          ],
+          "unresolved": [
+            "background:default"
+          ]
+        },
+        {
+          "text": "─",
+          "width": 1,
+          "fg": "#c4b2d9",
+          "attributes": [
+            "bold"
+          ],
+          "unresolved": [
+            "background:default"
+          ]
+        },
+        {
+          "text": "─",
+          "width": 1,
+          "fg": "#c4b2d9",
+          "attributes": [
+            "bold"
+          ],
+          "unresolved": [
+            "background:default"
+          ]
+        },
+        {
+          "text": "─",
+          "width": 1,
+          "fg": "#c4b2d9",
+          "attributes": [
+            "bold"
+          ],
+          "unresolved": [
+            "background:default"
+          ]
+        },
+        {
+          "text": "─",
+          "width": 1,
+          "fg": "#c4b2d9",
+          "attributes": [
+            "bold"
+          ],
+          "unresolved": [
+            "background:default"
+          ]
+        },
+        {
+          "text": "─",
+          "width": 1,
+          "fg": "#c4b2d9",
+          "attributes": [
+            "bold"
+          ],
+          "unresolved": [
+            "background:default"
+          ]
+        },
+        {
+          "text": "─",
+          "width": 1,
+          "fg": "#c4b2d9",
+          "attributes": [
+            "bold"
+          ],
+          "unresolved": [
+            "background:default"
+          ]
+        },
+        {
+          "text": "─",
+          "width": 1,
+          "fg": "#c4b2d9",
+          "attributes": [
+            "bold"
+          ],
+          "unresolved": [
+            "background:default"
+          ]
+        },
+        {
+          "text": "─",
+          "width": 1,
+          "fg": "#c4b2d9",
+          "attributes": [
+            "bold"
+          ],
+          "unresolved": [
+            "background:default"
+          ]
+        },
+        {
+          "text": "─",
+          "width": 1,
+          "fg": "#c4b2d9",
+          "attributes": [
+            "bold"
+          ],
+          "unresolved": [
+            "background:default"
+          ]
+        },
+        {
+          "text": "─",
+          "width": 1,
+          "fg": "#c4b2d9",
+          "attributes": [
+            "bold"
+          ],
+          "unresolved": [
+            "background:default"
+          ]
+        },
+        {
+          "text": "─",
+          "width": 1,
+          "fg": "#c4b2d9",
+          "attributes": [
+            "bold"
+          ],
+          "unresolved": [
+            "background:default"
+          ]
+        },
+        {
+          "text": "─",
+          "width": 1,
+          "fg": "#c4b2d9",
+          "attributes": [
+            "bold"
+          ],
+          "unresolved": [
+            "background:default"
+          ]
+        },
+        {
+          "text": "─",
+          "width": 1,
+          "fg": "#c4b2d9",
+          "attributes": [
+            "bold"
+          ],
+          "unresolved": [
+            "background:default"
+          ]
+        },
+        {
+          "text": "─",
+          "width": 1,
+          "fg": "#c4b2d9",
+          "attributes": [
+            "bold"
+          ],
+          "unresolved": [
+            "background:default"
+          ]
+        },
+        {
+          "text": "─",
+          "width": 1,
+          "fg": "#c4b2d9",
+          "attributes": [
+            "bold"
+          ],
+          "unresolved": [
+            "background:default"
+          ]
+        },
+        {
+          "text": "─",
+          "width": 1,
+          "fg": "#c4b2d9",
+          "attributes": [
+            "bold"
+          ],
+          "unresolved": [
+            "background:default"
+          ]
+        },
+        {
+          "text": "─",
+          "width": 1,
+          "fg": "#c4b2d9",
+          "attributes": [
+            "bold"
+          ],
+          "unresolved": [
+            "background:default"
+          ]
+        },
+        {
+          "text": "─",
+          "width": 1,
+          "fg": "#c4b2d9",
+          "attributes": [
+            "bold"
+          ],
+          "unresolved": [
+            "background:default"
+          ]
+        },
+        {
+          "text": "─",
+          "width": 1,
+          "fg": "#c4b2d9",
+          "attributes": [
+            "bold"
+          ],
+          "unresolved": [
+            "background:default"
+          ]
+        },
+        {
+          "text": "─",
+          "width": 1,
+          "fg": "#c4b2d9",
+          "attributes": [
+            "bold"
+          ],
+          "unresolved": [
+            "background:default"
+          ]
+        },
+        {
+          "text": "─",
+          "width": 1,
+          "fg": "#c4b2d9",
+          "attributes": [
+            "bold"
+          ],
+          "unresolved": [
+            "background:default"
+          ]
+        },
+        {
+          "text": "─",
+          "width": 1,
+          "fg": "#c4b2d9",
+          "attributes": [
+            "bold"
+          ],
+          "unresolved": [
+            "background:default"
+          ]
+        },
+        {
+          "text": "─",
+          "width": 1,
+          "fg": "#c4b2d9",
+          "attributes": [
+            "bold"
+          ],
+          "unresolved": [
+            "background:default"
+          ]
+        },
+        {
+          "text": "─",
+          "width": 1,
+          "fg": "#c4b2d9",
+          "attributes": [
+            "bold"
+          ],
+          "unresolved": [
+            "background:default"
+          ]
+        },
+        {
+          "text": "─",
+          "width": 1,
+          "fg": "#c4b2d9",
+          "attributes": [
+            "bold"
+          ],
+          "unresolved": [
+            "background:default"
+          ]
+        },
+        {
+          "text": "─",
+          "width": 1,
+          "fg": "#c4b2d9",
+          "attributes": [
+            "bold"
+          ],
+          "unresolved": [
+            "background:default"
+          ]
+        },
+        {
+          "text": "─",
+          "width": 1,
+          "fg": "#c4b2d9",
+          "attributes": [
+            "bold"
+          ],
+          "unresolved": [
+            "background:default"
+          ]
+        },
+        {
+          "text": "─",
+          "width": 1,
+          "fg": "#c4b2d9",
+          "attributes": [
+            "bold"
+          ],
+          "unresolved": [
+            "background:default"
+          ]
+        },
+        {
+          "text": "─",
+          "width": 1,
+          "fg": "#c4b2d9",
+          "attributes": [
+            "bold"
+          ],
+          "unresolved": [
+            "background:default"
+          ]
+        },
+        {
+          "text": "─",
+          "width": 1,
+          "fg": "#c4b2d9",
+          "attributes": [
+            "bold"
+          ],
+          "unresolved": [
+            "background:default"
+          ]
+        },
+        {
+          "text": "─",
+          "width": 1,
+          "fg": "#c4b2d9",
+          "attributes": [
+            "bold"
+          ],
+          "unresolved": [
+            "background:default"
+          ]
+        },
+        {
+          "text": "─",
+          "width": 1,
+          "fg": "#c4b2d9",
+          "attributes": [
+            "bold"
+          ],
+          "unresolved": [
+            "background:default"
+          ]
+        },
+        {
+          "text": "─",
+          "width": 1,
+          "fg": "#c4b2d9",
+          "attributes": [
+            "bold"
+          ],
+          "unresolved": [
+            "background:default"
+          ]
+        },
+        {
+          "text": "─",
+          "width": 1,
+          "fg": "#c4b2d9",
+          "attributes": [
+            "bold"
+          ],
+          "unresolved": [
+            "background:default"
+          ]
+        },
+        {
+          "text": "─",
+          "width": 1,
+          "fg": "#c4b2d9",
+          "attributes": [
+            "bold"
+          ],
+          "unresolved": [
+            "background:default"
+          ]
+        },
+        {
+          "text": "─",
+          "width": 1,
+          "fg": "#c4b2d9",
+          "attributes": [
+            "bold"
+          ],
+          "unresolved": [
+            "background:default"
+          ]
+        },
+        {
+          "text": "─",
+          "width": 1,
+          "fg": "#c4b2d9",
+          "attributes": [
+            "bold"
+          ],
+          "unresolved": [
+            "background:default"
+          ]
+        },
+        {
+          "text": "─",
+          "width": 1,
+          "fg": "#c4b2d9",
+          "attributes": [
+            "bold"
+          ],
+          "unresolved": [
+            "background:default"
+          ]
+        },
+        {
+          "text": "─",
+          "width": 1,
+          "fg": "#c4b2d9",
+          "attributes": [
+            "bold"
+          ],
+          "unresolved": [
+            "background:default"
+          ]
+        },
+        {
+          "text": "─",
+          "width": 1,
+          "fg": "#c4b2d9",
+          "attributes": [
+            "bold"
+          ],
+          "unresolved": [
+            "background:default"
+          ]
+        },
+        {
+          "text": "─",
+          "width": 1,
+          "fg": "#c4b2d9",
+          "attributes": [
+            "bold"
+          ],
+          "unresolved": [
+            "background:default"
+          ]
+        },
+        {
+          "text": "─",
+          "width": 1,
+          "fg": "#c4b2d9",
+          "attributes": [
+            "bold"
+          ],
+          "unresolved": [
+            "background:default"
+          ]
+        },
+        {
+          "text": "─",
+          "width": 1,
+          "fg": "#c4b2d9",
+          "attributes": [
+            "bold"
+          ],
+          "unresolved": [
+            "background:default"
+          ]
+        },
+        {
+          "text": "─",
+          "width": 1,
+          "fg": "#c4b2d9",
+          "attributes": [
+            "bold"
+          ],
+          "unresolved": [
+            "background:default"
+          ]
+        },
+        {
+          "text": "─",
+          "width": 1,
+          "fg": "#c4b2d9",
+          "attributes": [
+            "bold"
+          ],
+          "unresolved": [
+            "background:default"
+          ]
+        },
+        {
+          "text": "─",
+          "width": 1,
+          "fg": "#c4b2d9",
+          "attributes": [
+            "bold"
+          ],
+          "unresolved": [
+            "background:default"
+          ]
+        },
+        {
+          "text": "─",
+          "width": 1,
+          "fg": "#c4b2d9",
+          "attributes": [
+            "bold"
+          ],
+          "unresolved": [
+            "background:default"
+          ]
+        },
+        {
+          "text": "─",
+          "width": 1,
+          "fg": "#c4b2d9",
+          "attributes": [
+            "bold"
+          ],
+          "unresolved": [
+            "background:default"
+          ]
+        },
+        {
+          "text": "─",
+          "width": 1,
+          "fg": "#c4b2d9",
+          "attributes": [
+            "bold"
+          ],
+          "unresolved": [
+            "background:default"
+          ]
+        },
+        {
+          "text": "─",
+          "width": 1,
+          "fg": "#c4b2d9",
+          "attributes": [
+            "bold"
+          ],
+          "unresolved": [
+            "background:default"
+          ]
+        },
+        {
+          "text": "─",
+          "width": 1,
+          "fg": "#c4b2d9",
+          "attributes": [
+            "bold"
+          ],
+          "unresolved": [
+            "background:default"
+          ]
+        },
+        {
+          "text": "─",
+          "width": 1,
+          "fg": "#c4b2d9",
+          "attributes": [
+            "bold"
+          ],
+          "unresolved": [
+            "background:default"
+          ]
+        },
+        {
+          "text": "─",
+          "width": 1,
+          "fg": "#c4b2d9",
+          "attributes": [
+            "bold"
+          ],
+          "unresolved": [
+            "background:default"
+          ]
+        },
+        {
+          "text": "─",
+          "width": 1,
+          "fg": "#c4b2d9",
+          "attributes": [
+            "bold"
+          ],
+          "unresolved": [
+            "background:default"
+          ]
+        },
+        {
+          "text": "─",
+          "width": 1,
+          "fg": "#c4b2d9",
+          "attributes": [
+            "bold"
+          ],
+          "unresolved": [
+            "background:default"
+          ]
+        },
+        {
+          "text": "─",
+          "width": 1,
+          "fg": "#c4b2d9",
+          "attributes": [
+            "bold"
+          ],
+          "unresolved": [
+            "background:default"
+          ]
+        },
+        {
+          "text": "─",
+          "width": 1,
+          "fg": "#c4b2d9",
+          "attributes": [
+            "bold"
+          ],
+          "unresolved": [
+            "background:default"
+          ]
+        },
+        {
+          "text": "─",
+          "width": 1,
+          "fg": "#c4b2d9",
+          "attributes": [
+            "bold"
+          ],
+          "unresolved": [
+            "background:default"
+          ]
+        },
+        {
+          "text": "─",
+          "width": 1,
+          "fg": "#c4b2d9",
+          "attributes": [
+            "bold"
+          ],
+          "unresolved": [
+            "background:default"
+          ]
+        },
+        {
+          "text": "─",
+          "width": 1,
+          "fg": "#c4b2d9",
+          "attributes": [
+            "bold"
+          ],
+          "unresolved": [
+            "background:default"
+          ]
+        },
+        {
+          "text": "─",
+          "width": 1,
+          "fg": "#c4b2d9",
+          "attributes": [
+            "bold"
+          ],
+          "unresolved": [
+            "background:default"
+          ]
+        },
+        {
+          "text": "─",
+          "width": 1,
+          "fg": "#c4b2d9",
+          "attributes": [
+            "bold"
+          ],
+          "unresolved": [
+            "background:default"
+          ]
+        },
+        {
+          "text": "─",
+          "width": 1,
+          "fg": "#c4b2d9",
+          "attributes": [
+            "bold"
+          ],
+          "unresolved": [
+            "background:default"
+          ]
+        },
+        {
+          "text": "─",
+          "width": 1,
+          "fg": "#c4b2d9",
+          "attributes": [
+            "bold"
+          ],
+          "unresolved": [
+            "background:default"
+          ]
+        },
+        {
+          "text": "─",
+          "width": 1,
+          "fg": "#c4b2d9",
+          "attributes": [
+            "bold"
+          ],
+          "unresolved": [
+            "background:default"
+          ]
+        },
+        {
+          "text": "─",
+          "width": 1,
+          "fg": "#c4b2d9",
+          "attributes": [
+            "bold"
+          ],
+          "unresolved": [
+            "background:default"
+          ]
+        },
+        {
+          "text": "─",
+          "width": 1,
+          "fg": "#c4b2d9",
+          "attributes": [
+            "bold"
+          ],
+          "unresolved": [
+            "background:default"
+          ]
+        },
+        {
+          "text": "┘",
+          "width": 1,
+          "fg": "#c4b2d9",
+          "attributes": [
+            "bold"
+          ],
+          "unresolved": [
+            "background:default"
+          ]
+        }
+      ],
+      [
+        {
+          "text": "Ctrl+Left/Right",
+          "width": 15,
+          "fg": "#a3b1a7",
+          "unresolved": [
+            "background:default"
+          ]
+        },
+        {
+          "text": " ",
+          "width": 1,
+          "fg": "#a3b1a7",
+          "unresolved": [
+            "background:default"
+          ]
+        },
+        {
+          "text": "section",
+          "width": 7,
+          "fg": "#a3b1a7",
+          "unresolved": [
+            "background:default"
+          ]
+        },
+        {
+          "text": " ",
+          "width": 1,
+          "fg": "#a3b1a7",
+          "unresolved": [
+            "background:default"
+          ]
+        },
+        {
+          "text": "·",
+          "width": 1,
+          "fg": "#a3b1a7",
+          "unresolved": [
+            "background:default"
+          ]
+        },
+        {
+          "text": " ",
+          "width": 1,
+          "fg": "#a3b1a7",
+          "unresolved": [
+            "background:default"
+          ]
+        },
+        {
+          "text": "Tab",
+          "width": 3,
+          "fg": "#a3b1a7",
+          "unresolved": [
+            "background:default"
+          ]
+        },
+        {
+          "text": " ",
+          "width": 1,
+          "fg": "#a3b1a7",
+          "unresolved": [
+            "background:default"
+          ]
+        },
+        {
+          "text": "focus",
+          "width": 5,
+          "fg": "#a3b1a7",
+          "unresolved": [
+            "background:default"
+          ]
+        },
+        {
+          "text": " ",
+          "width": 1,
+          "fg": "#a3b1a7",
+          "unresolved": [
+            "background:default"
+          ]
+        },
+        {
+          "text": "·",
+          "width": 1,
+          "fg": "#a3b1a7",
+          "unresolved": [
+            "background:default"
+          ]
+        },
+        {
+          "text": " ",
+          "width": 1,
+          "fg": "#a3b1a7",
+          "unresolved": [
+            "background:default"
+          ]
+        },
+        {
+          "text": "Alt+L",
+          "width": 5,
+          "fg": "#a3b1a7",
+          "unresolved": [
+            "background:default"
+          ]
+        },
+        {
+          "text": " ",
+          "width": 1,
+          "fg": "#a3b1a7",
+          "unresolved": [
+            "background:default"
+          ]
+        },
+        {
+          "text": "layout",
+          "width": 6,
+          "fg": "#a3b1a7",
+          "unresolved": [
+            "background:default"
+          ]
+        },
+        {
+          "text": " ",
+          "width": 1,
+          "fg": "#a3b1a7",
+          "unresolved": [
+            "background:default"
+          ]
+        },
+        {
+          "text": "·",
+          "width": 1,
+          "fg": "#a3b1a7",
+          "unresolved": [
+            "background:default"
+          ]
+        },
+        {
+          "text": " ",
+          "width": 1,
+          "fg": "#a3b1a7",
+          "unresolved": [
+            "background:default"
+          ]
+        },
+        {
+          "text": "Ctrl+L",
+          "width": 6,
+          "fg": "#a3b1a7",
+          "unresolved": [
+            "background:default"
+          ]
+        },
+        {
+          "text": " ",
+          "width": 1,
+          "fg": "#a3b1a7",
+          "unresolved": [
+            "background:default"
+          ]
+        },
+        {
+          "text": "map",
+          "width": 3,
+          "fg": "#a3b1a7",
+          "unresolved": [
+            "background:default"
+          ]
+        },
+        {
+          "text": " ",
+          "width": 1,
+          "fg": "#a3b1a7",
+          "unresolved": [
+            "background:default"
+          ]
+        },
+        {
+          "text": "·",
+          "width": 1,
+          "fg": "#a3b1a7",
+          "unresolved": [
+            "background:default"
+          ]
+        },
+        {
+          "text": " ",
+          "width": 1,
+          "fg": "#a3b1a7",
+          "unresolved": [
+            "background:default"
+          ]
+        },
+        {
+          "text": "Ctrl+Tab",
+          "width": 8,
+          "fg": "#a3b1a7",
+          "unresolved": [
+            "background:default"
+          ]
+        },
+        {
+          "text": " ",
+          "width": 1,
+          "fg": "#a3b1a7",
+          "unresolved": [
+            "background:default"
+          ]
+        },
+        {
+          "text": "patch",
+          "width": 5,
+          "fg": "#a3b1a7",
+          "unresolved": [
+            "background:default"
+          ]
+        }
+      ]
+    ]
+  },
+  "profile": {
+    "background": "#0d1513",
+    "foreground": "#d7dfd9",
+    "theme": "sage-midnight"
+  },
+  "source": {
+    "adapter": {
+      "name": "viewrule-charmed-example",
+      "revision": "sha256:d69c90bb51cf2144ecccf8a8ae06dee415cfcd90fc5a42693e1f765d6f02ae0a",
+      "version": "2"
+    },
+    "application": "charmed",
+    "fixture": "git/browser",
+    "framework": "charmed",
+    "frameworkRevision": "7d86a6b318c940acde76c3e462d3d86225ed2e1f",
+    "revision": "7d86a6b318c940acde76c3e462d3d86225ed2e1f",
+    "state": "ready",
+    "variant": "git-browser"
+  },
+  "version": 2
+}

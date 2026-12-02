@@ -41,6 +41,10 @@ and reports with hashes. Optional recorded DOM regions supply numbered callouts;
 scoped measurements and authored interpretation stay separate. `--image` exports
 the annotated result. See [configuration, usage, and comparison limits](docs/saved-comparisons.md).
 
+## Terminal review prototype
+
+`viewrule charmed --capture FILE --rules FILE --output DIR` reviews native Charmed evidence against independently declared terminal requirements. Required coverage, cell bounds, exceptions, and observed/expected values remain consistent in JSON and the shared visual inspector. The [Charmed example](examples/charmed-tui/README.md) includes a rejected/repaired calibration pair and an actual Git browser capture. See [terminal review](docs/terminal-review.md) for the experimental format, provenance, and supported checks.
+
 ## Bounded local evidence
 
 Completed checks automatically retain at most three disposable runs, seven days
