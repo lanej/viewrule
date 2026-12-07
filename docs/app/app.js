@@ -153,13 +153,17 @@ function renderQueue() {
       field.textContent = fields[field.getAttribute("data-field")];
     });
     const item = row.querySelector(".shipment-item");
-    item.dataset.status = shipment.status;
-    const trigger = row.querySelector(".shipment-row");
-    trigger.dataset.key = shipment.id;
+    item.setAttribute("data-status", shipment.status);
+    const trigger = /** @type {HTMLButtonElement} */ (
+      row.querySelector(".shipment-row")
+    );
+    trigger.setAttribute("data-key", shipment.id);
     trigger.classList.toggle("is-selected", shipment.id === state.parcel);
-    trigger.querySelector(".carrier-name").dataset.carrier = shipment.carrier;
-    trigger.querySelector(".shipment-status").dataset.status = shipment.status;
-    const disclosure = row.querySelector(".shipment-disclosure");
+    trigger.querySelector(".carrier-name").setAttribute("data-carrier", shipment.carrier);
+    trigger.querySelector(".shipment-status").setAttribute("data-status", shipment.status);
+    const disclosure = /** @type {HTMLElement} */ (
+      row.querySelector(".shipment-disclosure")
+    );
     disclosure.id = `disclosure-${shipment.id.replace(" ", "-")}`;
     disclosure.hidden = !state.expanded.has(shipment.id);
     trigger.setAttribute("aria-expanded", String(!disclosure.hidden));
