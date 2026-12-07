@@ -2159,12 +2159,15 @@ test(
       await page.waitForSelector("#application[data-ready]");
       await page.locator('[data-view="attention"]').click();
       assert.equal(await page.locator(".shipment-row").count(), 3);
-      await page.locator(".select-parcel").nth(1).click();
+      await page.locator(".shipment-row").nth(1).click();
       assert.equal(
         await page.locator("#parcel-heading").textContent(),
         "EP 1047",
       );
-      await page.locator(".expand-parcel").nth(1).click();
+      assert.equal(
+        await page.locator(".shipment-row").nth(1).getAttribute("aria-expanded"),
+        "true",
+      );
       await page.locator("#tab-events").click();
       assert.match(
         await page.locator("#event-list").textContent(),
