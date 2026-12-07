@@ -139,7 +139,7 @@ function renderQueue() {
     state.parcel = filtered[0].id;
   const list = $("#shipment-list");
   list.replaceChildren();
-  filtered.forEach((shipment) => {
+  filtered.forEach((shipment, index) => {
     const row = clone("#shipment-template");
     const fields = {
       ...shipment,
@@ -179,7 +179,7 @@ function renderQueue() {
       if (!wasOpen) state.expanded.add(shipment.id);
       render();
       /** @type {HTMLButtonElement} */ (
-        document.querySelectorAll(".shipment-row")[filtered.indexOf(shipment)]
+        list.querySelectorAll(".shipment-row")[index]
       ).focus();
     });
     list.append(row);
