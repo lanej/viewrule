@@ -82,7 +82,7 @@ function noteFor(shipment) {
     return "Address review required. Confirm the recipient's details before the next dispatch. Delivery timing is at risk.";
   if (shipment.status === "delivered")
     return "Delivered to the receiving desk. No action needed.";
-  return `On schedule. Last reported at ${shipment.facility}; the next scan has not been reported yet.`;
+  return "No subsequent scan has been reported; delivery remains estimated.";
 }
 function renderCharts() {
   const charts = $("#carrier-charts");
