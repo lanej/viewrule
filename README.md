@@ -155,7 +155,8 @@ Start your application's development server normally. In its repository:
 viewrule init --preset analytical
 # Edit .ui-review/config.json and .ui-review/rules.json for your app.
 viewrule contract
-# APP_URL is the actual URL printed by your running development server.
+# Use the actual URL printed by your running app (port shown here is an example).
+export APP_URL="http://localhost:5173"
 viewrule check --url "$APP_URL"
 ```
 
@@ -220,7 +221,7 @@ the application.
 | --- | --- | --- |
 | **Layout & relationships** | Clipping, overlap, peer alignment, spacing rhythm, element presence | Requires the relevant elements and peer relationships to be declared |
 | **Comparison & density** | Visible item counts and identities, text separation, viewport-growth yield, bounded empty space | Counts and occupied area do not establish useful information by themselves |
-| **Visual semantics** | Declared styles, attribute consistency, color/containment contracts, text and SVG geometry | DOM evidence cannot prove that a chart or its semantics are truthful |
+| **Visual semantics** | Declared style/attribute consistency, text and SVG geometry | Correct color and containment meaning still needs human assessment |
 | **Interaction & resilience** | Configured page states/checkpoints, control bounds, content variation | Not every behavioral property is natively measurable |
 | **Accessibility** | Automatically detectable axe findings | Automated accessibility tests do not replace manual review |
 | **Source** | Optional Impeccable diagnostics via `viewrule lint` | Source diagnostics do not satisfy rendered-evidence review |
@@ -259,7 +260,8 @@ Incremental reuse requires explicit dependency scopes, a nonsecret environment
 identity, a maximum evidence age, and intact passing artifacts. Shared changes
 invalidate dependents; a complete report must still cover required obligations.
 The default retention policy bounds disposable history while preserving approved
-references.
+references. Pass `--url` on incremental checks too, or set `VIEWRULE_BASE_URL`,
+when the application does not configure a base URL.
 
 [Incremental review](docs/incremental-review.md) ·
 [Saved comparisons](docs/saved-comparisons.md) ·
