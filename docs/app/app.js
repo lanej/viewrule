@@ -145,46 +145,34 @@ function renderQueue() {
       ...shipment,
       carrier: carrierFor(shipment).name,
       status: statuses[shipment.status],
-      eta: `${shipment.eta}${shipment.status === "delivered" ? " · Delivered" : " · Estimated"}`,
-      scan: `Last scan: ${shipment.facility}, Sep 13 at ${shipment.time} PDT. ${noteFor(shipment)}`,
+      etaQualifier: shipment.status === "delivered" ? "Actual" : "Estimated",
+      scan: `${shipment.facility} · Sep 13, ${shipment.time} PDT`,
+      note: noteFor(shipment),
     };
     row.querySelectorAll("[data-field]").forEach((field) => {
       field.textContent = fields[field.getAttribute("data-field")];
     });
-    row.querySelector(".shipment-row").setAttribute("data-key", shipment.id);
-    row
-      .querySelector(".shipment-row")
-      .classList.toggle("is-selected", shipment.id === state.parcel);
-    row
-      .querySelector(".carrier-name")
-      .setAttribute("data-carrier", shipment.carrier);
-    row
-      .querySelector(".status-badge")
-      .setAttribute("data-status", shipment.status);
-    const select = row.querySelector(".select-parcel");
-    select.setAttribute("aria-pressed", String(shipment.id === state.parcel));
-    select.addEventListener("click", () => {
-      state.parcel = shipment.id;
-      render();
-      /** @type {HTMLButtonElement} */ (
-        $(`.shipment-row[data-key="${shipment.id}"] .select-parcel`)
-      ).focus();
-    });
-    const expand = row.querySelector(".expand-parcel");
-    const disclosure = /** @type {HTMLElement} */ (
-      row.querySelector(".shipment-disclosure")
-    );
+    const item = row.querySelector(".shipment-item");
+    item.dataset.status = shipment.status;
+    const trigger = row.querySelector(".shipment-row");
+    trigger.dataset.key = shipment.id;
+    trigger.classList.toggle("is-selected", shipment.id === state.parcel);
+    trigger.querySelector(".carrier-name").dataset.carrier = shipment.carrier;
+    trigger.querySelector(".shipment-status").dataset.status = shipment.status;
+    const disclosure = row.querySelector(".shipment-disclosure");
     disclosure.id = `disclosure-${shipment.id.replace(" ", "-")}`;
     disclosure.hidden = !state.expanded.has(shipment.id);
-    expand.setAttribute("aria-expanded", String(!disclosure.hidden));
-    expand.setAttribute("aria-controls", disclosure.id);
-    expand.setAttribute("aria-label", `Shipment details for ${shipment.id}`);
-    expand.addEventListener("click", () => {
-      if (state.expanded.has(shipment.id)) state.expanded.delete(shipment.id);
-      else state.expanded.add(shipment.id);
-      disclosure.hidden = !state.expanded.has(shipment.id);
-      expand.setAttribute("aria-expanded", String(!disclosure.hidden));
-      saveURL();
+    trigger.setAttribute("aria-expanded", String(!disclosure.hidden));
+    trigger.setAttribute("aria-controls", disclosure.id);
+    trigger.addEventListener("click", () => {
+      const wasOpen = state.expanded.has(shipment.id);
+      state.parcel = shipment.id;
+      state.expanded.clear();
+      if (!wasOpen) state.expanded.add(shipment.id);
+      render();
+      /** @type {HTMLButtonElement} */ (
+        document.querySelectorAll(".shipment-row")[filtered.indexOf(shipment)]
+      ).focus();
     });
     list.append(row);
   });
