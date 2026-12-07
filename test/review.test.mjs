@@ -1356,9 +1356,9 @@ test(
     );
     appConfig.baseURL = baseURL;
     appConfig.sourcePaths = ["src"];
-    appConfig.pages = appConfig.pages.filter(
-      (page) => page.name === "reference",
-    );
+    appConfig.pages = appConfig.pages
+      .filter((page) => page.name === "reference")
+      .map((page) => ({ ...page, viewports: ["desktop"] }));
     appConfig.viewports = appConfig.viewports.filter(
       (v) => v.name === "desktop",
     );
