@@ -1,12 +1,15 @@
 # DR-007 — Rule of Useful Space
 
-**Principle:** Larger screens expose useful detail and preserve legibility.
+**Principle:** Responsive layouts preserve useful evidence, relationships, and
+legibility across supported viewports.
 
-**Requirement:** For the same task and data state, moving to a larger supported
-viewport must preserve the critical comparison set. Where additional evidence
-helps the task, define which extra rows, columns, time history, or comparison
-panels become visible at larger sizes. Preserve readable type and interaction
-targets as density changes.
+**Requirement:** For the same task and data state, every supported viewport
+must retain the evidence, relationships, and interaction needed for the task.
+Moving to a larger viewport must preserve the critical comparison set; where
+additional evidence helps, declare which rows, columns, history, or comparison
+panels become visible. Moving to a narrower viewport must recompose the same
+semantic records without disconnecting task-critical qualifiers. Preserve readable
+type and usable interaction targets as density changes.
 
 **Why:** Additional screen area is an opportunity to improve comparison and
 inspection. Stretching containers alone does not demonstrate that improvement.
