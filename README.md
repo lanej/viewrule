@@ -52,7 +52,8 @@ component library, a universal aesthetic score, or a substitute for user researc
 ### One review loop
 
 ```mermaid
-%%{init: { "theme": "dark" }}%%
+%% Palette: Sage Midnight — design-system/generated/sage-midnight.mermaid.json
+%%{init: { "theme": "base", "look": "classic", "themeVariables": { "darkMode": true, "background": "#0D1513", "primaryColor": "#17231E", "primaryTextColor": "#EEF1EE", "primaryBorderColor": "#6B8575", "secondaryColor": "#26352D", "secondaryTextColor": "#D7DFD9", "secondaryBorderColor": "#6B8575", "tertiaryColor": "#0D1513", "tertiaryTextColor": "#D7DFD9", "tertiaryBorderColor": "#6B8575", "textColor": "#D7DFD9", "lineColor": "#A3B1A7", "edgeLabelBackground": "#0D1513" } }}%%
 flowchart TD
     A["Define the task and required evidence"] --> B["Consult relevant guidance"]
     B --> C["Author DESIGN.md and inspect project rules"]
