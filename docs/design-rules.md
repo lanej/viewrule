@@ -73,7 +73,7 @@ Related evidence stays visible together.
 
 ## DR-007 — Rule of Useful Space
 
-Larger screens expose useful detail and preserve legibility.
+Responsive layouts preserve useful evidence, relationships, and legibility.
 
 [Canonical rule →](design-rules/DR-007-responsive-detail.md)
 
