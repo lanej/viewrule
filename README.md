@@ -9,7 +9,7 @@ evidence and design-rule references, and preserves human feedback across revisio
 The agent implements and repairs the UI. **Viewrule measures what can be measured;
 people decide what good design means for the task.**
 
-[Explore the live example](https://lanej.github.io/viewrule/) ·
+[Open the live application](https://lanej.io/viewrule/app/) ·
 [Browse the design rules](docs/design-rules.md) ·
 [Read the design guide](skills/viewrule/guide/v1/index.md) ·
 [See the CLI reference](docs/ui-review.md)
@@ -74,13 +74,13 @@ design quality outside the requirements actually tested.
 
 ## Explore the examples
 
-**[Parcel desk — complete reference application](https://lanej.github.io/viewrule/app/)**
+**[Parcel desk — complete reference application](https://lanej.io/viewrule/app/)**
 
 A synthetic shipping workspace with search, filters, charts, expandable details,
 carrier comparisons, and a deliberate-violation Design lab. It demonstrates how
 individual rules work together in a complete task. No live shipment data is used.
 
-**[Good / bad pattern gallery](https://lanej.github.io/viewrule/examples/)**
+**[Good / bad pattern gallery](https://lanej.io/viewrule/examples/index.html)**
 
 Paired examples hold the task and data constant while changing a design property.
 For deeper cases, inspect the [decision surface](docs/examples/decision.html),
