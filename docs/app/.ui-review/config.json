@@ -2,11 +2,50 @@
   "version": 1,
   "baseURL": "http://127.0.0.1:4173",
   "enforceOnStop": false,
-  "sourcePaths": ["."],
+  "sourcePaths": [
+    "."
+  ],
   "accessibility": true,
-  "pages": [{ "name": "reference", "path": "/app/", "ready": "#application[data-ready]" }],
+  "pages": [
+    {
+      "name": "reference",
+      "path": "/app/",
+      "ready": "#application[data-ready]",
+      "viewports": [
+        "desktop",
+        "4k"
+      ]
+    },
+    {
+      "name": "shipment-mobile",
+      "path": "/app/?page=shipments&theme=dark&nav=closed",
+      "ready": "#application[data-ready]",
+      "viewports": [
+        "mobile",
+        "mobile-small"
+      ]
+    }
+  ],
   "viewports": [
-    { "name": "desktop", "width": 1440, "height": 1000 },
-    { "name": "4k", "width": 3840, "height": 2160 }
+    {
+      "name": "desktop",
+      "width": 1440,
+      "height": 1000
+    },
+    {
+      "name": "4k",
+      "width": 3840,
+      "height": 2160
+    },
+    {
+      "name": "mobile",
+      "width": 390,
+      "height": 844
+    },
+    {
+      "name": "mobile-small",
+      "width": 320,
+      "height": 720
+    }
   ]
 }

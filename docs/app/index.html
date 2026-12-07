@@ -388,38 +388,56 @@
         >
       </p></noscript
     >
-    <template id="shipment-template"
-      ><li class="shipment-item">
-        <div class="shipment-row">
-          <button class="select-parcel" type="button" aria-pressed="false">
-            <strong data-field="id"></strong
-            ><span class="secondary" data-field="destination"></span></button
-          ><span class="carrier-name" data-field="carrier"></span>
-          <div class="shipment-state">
-            <span class="status-badge" data-field="status"></span
-            ><span class="secondary" data-field="eta"></span>
-          </div>
-          <button
-            class="expand-parcel icon-button"
-            type="button"
-            aria-expanded="false"
+    <template id="shipment-template">
+      <li class="shipment-item">
+        <button class="shipment-row" type="button" aria-expanded="false">
+          <span class="shipment-identity">
+            <strong class="shipment-id" data-field="id"></strong>
+            <span
+              class="shipment-destination secondary"
+              data-field="destination"
+            ></span>
+          </span>
+          <span class="carrier-name" data-field="carrier"></span>
+          <span class="shipment-state">
+            <span
+              class="shipment-status status-badge"
+              data-field="status"
+            ></span>
+            <span class="shipment-eta secondary">
+              <span data-field="eta"></span> ·
+              <span data-field="etaQualifier"></span>
+            </span>
+          </span>
+          <svg
+            class="shipment-chevron"
+            viewBox="0 0 20 20"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.5"
+            aria-hidden="true"
           >
-            <svg
-              viewBox="0 0 20 20"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="1.5"
-              aria-hidden="true"
-            >
-              <path d="m5 8 5 5 5-5" />
-            </svg>
-          </button>
-        </div>
+            <path d="m5 8 5 5 5-5" />
+          </svg>
+        </button>
         <div class="shipment-disclosure" hidden>
-          <strong data-field="customer"></strong>
-          <p data-field="scan"></p>
-        </div></li
-    ></template>
+          <dl class="disclosure-facts">
+            <div>
+              <dt>Customer</dt>
+              <dd data-field="customer"></dd>
+            </div>
+            <div>
+              <dt>Last reported scan</dt>
+              <dd data-field="scan"></dd>
+            </div>
+          </dl>
+          <p class="shipment-assessment" data-field="note"></p>
+          <a class="disclosure-detail-link" href="#parcel-section"
+            >Full shipment details</a
+          >
+        </div>
+      </li>
+    </template>
     <template id="chart-template"
       ><figure
         class="carrier-chart"

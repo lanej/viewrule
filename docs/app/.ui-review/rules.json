@@ -60,6 +60,9 @@
     "reason": "Align comparable quote amounts on a common edge.",
     "designRules": [
       "DR-006"
+    ],
+    "pages": [
+      "reference"
     ]
   },
   {
@@ -70,7 +73,10 @@
       ".chart-context"
     ],
     "severity": "error",
-    "reason": "Keep the chart units, period, denominator, and source visible."
+    "reason": "Keep the chart units, period, denominator, and source visible.",
+    "pages": [
+      "reference"
+    ]
   },
   {
     "id": "app-zero-baseline",
@@ -84,7 +90,10 @@
       "DR-002"
     ],
     "severity": "error",
-    "reason": "The renderer must declare a zero baseline for these ordinary bars; inspect the actual bars as well."
+    "reason": "The renderer must declare a zero baseline for these ordinary bars; inspect the actual bars as well.",
+    "pages": [
+      "reference"
+    ]
   },
   {
     "id": "app-shared-scale",
@@ -101,6 +110,122 @@
     "designRules": [
       "DR-001",
       "DR-005"
+    ],
+    "pages": [
+      "reference"
     ]
+  },
+  {
+    "id": "app-mobile-record-completeness",
+    "type": "required-elements",
+    "selector": ".shipment-row",
+    "required": [
+      ".shipment-id",
+      ".shipment-destination",
+      ".carrier-name",
+      ".shipment-status",
+      ".shipment-eta",
+      ".shipment-chevron"
+    ],
+    "pages": [
+      "shipment-mobile"
+    ],
+    "viewports": [
+      "mobile",
+      "mobile-small"
+    ],
+    "severity": "error",
+    "designRules": [
+      "DR-006",
+      "DR-007"
+    ],
+    "reason": "Identity, destination, carrier, status and delivery qualifier belong together in each compact shipment."
+  },
+  {
+    "id": "app-mobile-record-legibility",
+    "type": "no-text-overlap",
+    "selector": ".shipment-row",
+    "items": ".shipment-id, .shipment-destination, .shipment-status, .shipment-eta",
+    "tolerance": 1,
+    "pages": [
+      "shipment-mobile"
+    ],
+    "viewports": [
+      "mobile",
+      "mobile-small"
+    ],
+    "severity": "error",
+    "designRules": [
+      "DR-006",
+      "DR-007"
+    ],
+    "reason": "Identity and delivery evidence must remain independently legible after semantic reflow."
+  },
+  {
+    "id": "app-mobile-row-economy",
+    "type": "max-height",
+    "selector": ".shipment-row",
+    "max": 132,
+    "pages": [
+      "shipment-mobile"
+    ],
+    "viewports": [
+      "mobile",
+      "mobile-small"
+    ],
+    "severity": "error",
+    "designRules": [
+      "DR-007",
+      "DR-019"
+    ],
+    "reason": "Compact mobile records must retain the evidence within a declared height budget; the rejected stacked layout must fail."
+  },
+  {
+    "id": "app-mobile-identity-state-pair",
+    "type": "relative-position",
+    "selector": ".shipment-row",
+    "from": ".shipment-id",
+    "to": ".shipment-status",
+    "relation": "left-of",
+    "minGap": 0,
+    "maxGap": 320,
+    "tolerance": 1,
+    "pages": [
+      "shipment-mobile"
+    ],
+    "viewports": [
+      "mobile",
+      "mobile-small"
+    ],
+    "severity": "error",
+    "designRules": [
+      "DR-006",
+      "DR-007"
+    ],
+    "reason": "Shipment identity and operational state must occupy the same mobile reading band rather than separate stacked desktop columns."
+  },
+  {
+    "id": "app-mobile-destination-delivery-pair",
+    "type": "relative-position",
+    "selector": ".shipment-row",
+    "from": ".shipment-destination",
+    "to": ".shipment-eta",
+    "relation": "left-of",
+    "minGap": 0,
+    "maxGap": 320,
+    "tolerance": 1,
+    "pages": [
+      "shipment-mobile"
+    ],
+    "viewports": [
+      "mobile",
+      "mobile-small"
+    ],
+    "severity": "error",
+    "designRules": [
+      "DR-006",
+      "DR-007"
+    ],
+    "reason": "Keep the destination alongside its estimated/actual delivery qualifier at narrow widths."
   }
 ]

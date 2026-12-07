@@ -179,25 +179,25 @@ export async function runSavedComparisonScenario({
       );
       await page.locator("#clear-filters").click();
       const row = page.locator('.shipment-row[data-key="EP 1047"]');
-      await row.locator(".select-parcel").click();
-      await row.locator(".expand-parcel").focus();
+      await row.focus();
       await page.keyboard.press("Enter");
+      assert.equal(await row.getAttribute("aria-expanded"), "true");
       assert.equal(
-        await row.locator(".expand-parcel").getAttribute("aria-expanded"),
-        "true",
+        await row.getAttribute("aria-controls"),
+        "disclosure-EP-1047",
+      );
+      assert.equal(
+        await page.locator("#parcel-heading").textContent(),
+        "EP 1047",
       );
       await page.locator('[data-tab="events"]').click();
       const restoredURL = page.url();
       await page.reload();
       await page.locator("#application[data-ready]").waitFor();
       assert.equal(page.url(), restoredURL);
-      assert.equal(
-        await row.locator(".select-parcel").getAttribute("aria-pressed"),
-        "true",
-      );
-      assert.equal(
-        await row.locator(".expand-parcel").getAttribute("aria-expanded"),
-        "true",
+      assert.equal(await row.getAttribute("aria-expanded"), "true");
+      assert.ok(
+        await row.evaluate((el) => el.classList.contains("is-selected")),
       );
       assert.equal(
         await page.locator('[data-tab="events"]').getAttribute("aria-selected"),

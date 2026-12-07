@@ -1356,6 +1356,9 @@ test(
     );
     appConfig.baseURL = baseURL;
     appConfig.sourcePaths = ["src"];
+    appConfig.pages = appConfig.pages
+      .filter((page) => page.name === "reference")
+      .map((page) => ({ ...page, viewports: ["desktop"] }));
     appConfig.viewports = appConfig.viewports.filter(
       (v) => v.name === "desktop",
     );
@@ -1365,7 +1368,11 @@ test(
     );
     await writeFile(
       path.join(project, ".ui-review/rules.json"),
-      JSON.stringify(appRules),
+      JSON.stringify(
+        appRules.filter(
+          (rule) => !rule.pages || rule.pages.includes("reference"),
+        ),
+      ),
     );
     const referenceApp = await cli(["check"]);
     assert.equal(
@@ -1400,6 +1407,51 @@ test(
         appFindings.some((f) => f.rule === id),
         `Mock app should expose ${id}`,
       );
+    // The narrow reference must pass its own scope; the rejected presentation
+    // retains the same data but fails the declared row-height budget.
+    appConfig.pages = [
+      {
+        name: "shipment-mobile",
+        path: "/app/?page=shipments&theme=dark&nav=closed",
+        ready: "#application[data-ready]",
+        viewports: ["mobile", "mobile-small"],
+      },
+    ];
+    appConfig.viewports = [
+      { name: "mobile", width: 390, height: 844 },
+      { name: "mobile-small", width: 320, height: 720 },
+    ];
+    await writeFile(
+      path.join(project, ".ui-review/config.json"),
+      JSON.stringify(appConfig),
+    );
+    await writeFile(
+      path.join(project, ".ui-review/rules.json"),
+      JSON.stringify(
+        appRules.filter(
+          (rule) => !rule.pages || rule.pages.includes("shipment-mobile"),
+        ),
+      ),
+    );
+    const mobileReference = await cli(["check"]);
+    assert.equal(
+      mobileReference.code,
+      0,
+      mobileReference.stderr || mobileReference.stdout,
+    );
+    appConfig.pages[0].path += "&defects=mobile-stack";
+    await writeFile(
+      path.join(project, ".ui-review/config.json"),
+      JSON.stringify(appConfig),
+    );
+    const mobileRejected = await cli(["check"]);
+    assert.equal(mobileRejected.code, 1, mobileRejected.stderr);
+    assert.ok(
+      JSON.parse(mobileRejected.stdout).findings.some(
+        (finding) => finding.rule === "app-mobile-row-economy",
+      ),
+      "Stacking the original desktop columns must fail the mobile contract",
+    );
     await runSavedComparisonScenario({
       cli,
       baseURL,
@@ -2159,12 +2211,18 @@ test(
       await page.waitForSelector("#application[data-ready]");
       await page.locator('[data-view="attention"]').click();
       assert.equal(await page.locator(".shipment-row").count(), 3);
-      await page.locator(".select-parcel").nth(1).click();
+      await page.locator(".shipment-row").nth(1).click();
       assert.equal(
         await page.locator("#parcel-heading").textContent(),
         "EP 1047",
       );
-      await page.locator(".expand-parcel").nth(1).click();
+      assert.equal(
+        await page
+          .locator(".shipment-row")
+          .nth(1)
+          .getAttribute("aria-expanded"),
+        "true",
+      );
       await page.locator("#tab-events").click();
       assert.match(
         await page.locator("#event-list").textContent(),
@@ -2197,6 +2255,25 @@ test(
       assert.equal(await page.locator("#empty-state").isVisible(), true);
       await page.locator("#clear-filters").click();
       assert.equal(await page.locator(".shipment-row").count(), 12);
+      await page.setViewportSize({ width: 390, height: 844 });
+      await page.goto(`${baseURL}/app/?page=shipments&theme=dark&nav=closed`);
+      await page.waitForSelector("#application[data-ready]");
+      const mobileRow = page.locator('.shipment-row[data-key="EP 1047"]');
+      assert.ok((await mobileRow.boundingBox()).height <= 132);
+      await mobileRow.click();
+      assert.equal(await mobileRow.getAttribute("aria-expanded"), "true");
+      assert.equal(
+        await page.locator("#parcel-heading").textContent(),
+        "EP 1047",
+      );
+      assert.equal(
+        await page.locator(".shipment-disclosure:visible").count(),
+        1,
+      );
+      assert.equal(
+        await page.locator(".disclosure-detail-link:visible").count(),
+        1,
+      );
       assert.deepEqual(pageErrors, []);
 
       // The optional gallery still loads the shared implementation.

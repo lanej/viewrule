@@ -228,4 +228,13 @@ export const defects = [
       "Spend more height on the workspace heading and row padding, with no new evidence.",
     detector: "Project max-height limit; density still requires task judgment.",
   },
+  {
+    id: "mobile-stack",
+    rule: "DR-007 / DR-006",
+    title: "Stack desktop columns on mobile",
+    description:
+      "Turn each compact shipment into three disconnected fields while preserving its data.",
+    detector:
+      "Mobile row-height contract rejects the wasted space; visual review validates the intended relationships.",
+  },
 ];
