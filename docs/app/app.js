@@ -159,8 +159,12 @@ function renderQueue() {
     );
     trigger.setAttribute("data-key", shipment.id);
     trigger.classList.toggle("is-selected", shipment.id === state.parcel);
-    trigger.querySelector(".carrier-name").setAttribute("data-carrier", shipment.carrier);
-    trigger.querySelector(".shipment-status").setAttribute("data-status", shipment.status);
+    trigger
+      .querySelector(".carrier-name")
+      .setAttribute("data-carrier", shipment.carrier);
+    trigger
+      .querySelector(".shipment-status")
+      .setAttribute("data-status", shipment.status);
     const disclosure = /** @type {HTMLElement} */ (
       row.querySelector(".shipment-disclosure")
     );

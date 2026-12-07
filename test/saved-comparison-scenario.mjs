@@ -182,15 +182,23 @@ export async function runSavedComparisonScenario({
       await row.focus();
       await page.keyboard.press("Enter");
       assert.equal(await row.getAttribute("aria-expanded"), "true");
-      assert.equal(await row.getAttribute("aria-controls"), "disclosure-EP-1047");
-      assert.equal(await page.locator("#parcel-heading").textContent(), "EP 1047");
+      assert.equal(
+        await row.getAttribute("aria-controls"),
+        "disclosure-EP-1047",
+      );
+      assert.equal(
+        await page.locator("#parcel-heading").textContent(),
+        "EP 1047",
+      );
       await page.locator('[data-tab="events"]').click();
       const restoredURL = page.url();
       await page.reload();
       await page.locator("#application[data-ready]").waitFor();
       assert.equal(page.url(), restoredURL);
       assert.equal(await row.getAttribute("aria-expanded"), "true");
-      assert.ok(await row.evaluate((el) => el.classList.contains("is-selected")));
+      assert.ok(
+        await row.evaluate((el) => el.classList.contains("is-selected")),
+      );
       assert.equal(
         await page.locator('[data-tab="events"]').getAttribute("aria-selected"),
         "true",

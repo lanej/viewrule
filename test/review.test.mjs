@@ -1356,7 +1356,9 @@ test(
     );
     appConfig.baseURL = baseURL;
     appConfig.sourcePaths = ["src"];
-    appConfig.pages = appConfig.pages.filter((page) => page.name === "reference");
+    appConfig.pages = appConfig.pages.filter(
+      (page) => page.name === "reference",
+    );
     appConfig.viewports = appConfig.viewports.filter(
       (v) => v.name === "desktop",
     );
@@ -1366,7 +1368,11 @@ test(
     );
     await writeFile(
       path.join(project, ".ui-review/rules.json"),
-      JSON.stringify(appRules.filter((rule) => !rule.pages || rule.pages.includes("reference"))),
+      JSON.stringify(
+        appRules.filter(
+          (rule) => !rule.pages || rule.pages.includes("reference"),
+        ),
+      ),
     );
     const referenceApp = await cli(["check"]);
     assert.equal(
@@ -1403,12 +1409,14 @@ test(
       );
     // The narrow reference must pass its own scope; the rejected presentation
     // retains the same data but fails the declared row-height budget.
-    appConfig.pages = [{
-      name: "shipment-mobile",
-      path: "/app/?page=shipments&theme=dark&nav=closed",
-      ready: "#application[data-ready]",
-      viewports: ["mobile"],
-    }];
+    appConfig.pages = [
+      {
+        name: "shipment-mobile",
+        path: "/app/?page=shipments&theme=dark&nav=closed",
+        ready: "#application[data-ready]",
+        viewports: ["mobile"],
+      },
+    ];
     appConfig.viewports = [{ name: "mobile", width: 390, height: 844 }];
     await writeFile(
       path.join(project, ".ui-review/config.json"),
@@ -1416,7 +1424,11 @@ test(
     );
     await writeFile(
       path.join(project, ".ui-review/rules.json"),
-      JSON.stringify(appRules.filter((rule) => !rule.pages || rule.pages.includes("shipment-mobile"))),
+      JSON.stringify(
+        appRules.filter(
+          (rule) => !rule.pages || rule.pages.includes("shipment-mobile"),
+        ),
+      ),
     );
     const mobileReference = await cli(["check"]);
     assert.equal(
@@ -2202,7 +2214,10 @@ test(
         "EP 1047",
       );
       assert.equal(
-        await page.locator(".shipment-row").nth(1).getAttribute("aria-expanded"),
+        await page
+          .locator(".shipment-row")
+          .nth(1)
+          .getAttribute("aria-expanded"),
         "true",
       );
       await page.locator("#tab-events").click();
@@ -2244,7 +2259,10 @@ test(
       assert.ok((await mobileRow.boundingBox()).height <= 132);
       await mobileRow.click();
       assert.equal(await mobileRow.getAttribute("aria-expanded"), "true");
-      assert.equal(await page.locator("#parcel-heading").textContent(), "EP 1047");
+      assert.equal(
+        await page.locator("#parcel-heading").textContent(),
+        "EP 1047",
+      );
       assert.equal(
         await page.locator(".shipment-disclosure:visible").count(),
         1,
