@@ -30,17 +30,18 @@ A screen can look polished and still make its primary task harder.
 - A review screenshot looks acceptable when scaled down, concealing clipping and
   unreadable details at native resolution.
 
-“Make it cleaner” is not a reproducible instruction. **“Keep eight complete carrier
-rows visible at desktop width, with their labels and units intact”** is a testable
-contract. Viewrule exists to make that distinction operational.
+“Make it cleaner” is not a reproducible instruction. **“Show at least eight
+carrier alternatives in the desktop viewport”** is a measurable condition.
+Keeping their labels, context, and units usable requires additional checks and review.
+Viewrule makes that difference operational.
 
 ## The model: guidance, policy, contract, evidence
 
 | Layer | What it establishes | Source of authority |
 | --- | --- | --- |
 | **Guide** | Patterns worth considering before implementation: decision context, disclosure, action lists, graphical perception | [Versioned design guide](skills/viewrule/guide/v1/index.md) |
-| **Design policy** | Named principles for meaning, interaction, composition, and color scope (`DR-001–DR-021) | [Canonical rules](docs/design-rules.md) |
-| **Application contract** | Which pages, states, viewports, elements, and measurable limits matter *here* | The application's `.ui-review/` configuration and rule files |
+| **Design policy** | Named principles for meaning, interaction, composition, and color scope (DR-001–DR-021) | [Canonical rules](docs/design-rules.md) |
+| **Application contract** | Which pages, states, viewports, elements, and measurable limits matter *here* | The application's authored `DESIGN.md` and `.ui-review/` configuration/rules |
 | **Evidence** | What the running interface actually rendered, what passed, what failed, and what was not assessed | Local Chromium captures, source diagnostics, and HTML/JSON reports |
 | **Judgment** | Whether the result supports the real task and is approved | Explicit human review and feedback |
 
@@ -51,16 +52,20 @@ component library, a universal aesthetic score, or a substitute for user researc
 ### One review loop
 
 ```mermaid
+%%{init: { "theme": "dark" }}%%
 flowchart TD
-    A["Task and decision"] --> B["Consult relevant guidance"]
-    B --> C["Inspect the effective contract"]
-    C --> D["Implement in the app's own components and tokens"]
-    D --> E["Capture real pages, states, and viewports"]
-    E --> F["Measure rules and inspect native-resolution evidence"]
-    F --> G{"Meets the task?"}
+    A["Define the task and required evidence"] --> B["Consult relevant guidance"]
+    B --> C["Author DESIGN.md and inspect project rules"]
+    C --> D["Implement using the application's components and tokens"]
+    D --> E["Capture pages, states, and viewports"]
+    E --> F["Measure configured rules and inspect full-resolution evidence"]
+    F --> G{"Configured checks pass?"}
     G -- "No" --> H["Repair the UI"]
     H --> E
-    G -- "Yes" --> I["Record human feedback or approval"]
+    G -- "Yes" --> I{"Human review: is the design fit for the task?"}
+    I -- "Revise" --> J["Record feedback and reconsider the design"]
+    J --> C
+    I -- "Approve" --> K["Approve the reviewed report"]
 ```
 
 Different layouts can satisfy the same contract. A green check does not establish
@@ -148,38 +153,47 @@ published to npm. To exercise the fixtures from a source checkout, use
 
 ### First review in an application
 
-Start your application's development server normally. In its repository:
+From your application repository:
 
 ```sh
-viewrule init --preset analytical
-# Edit .ui-review/config.json and .ui-review/rules.json for your app.
+viewrule init
+# For comparison-heavy interfaces, instead choose: viewrule init --preset analytical
+# Author DESIGN.md; remove scaffold markers and replace every TODO.
+# Calibrate .ui-review/config.json and .ui-review/rules.json for actual routes,
+# readiness selectors, viewports, comparison groups, and UI source paths.
 viewrule contract
-# Use the actual URL printed by your running app (port shown here is an example).
-export APP_URL="http://localhost:5173"
+
+# Start the app separately; use the URL it actually prints.
+export APP_URL="http://localhost:5173"  # Example only
 viewrule check --url "$APP_URL"
 ```
 
-- `init` generates starter configuration without overwriting existing files.
-  The **baseline** preset is less opinionated; **analytical** adds comparison
-  constraints. Neither is a design certification.
-- `contract` displays the effective rules **before** implementation or review.
-- `check` captures the declared pages, states, and CSS-pixel viewports, evaluates
-  configured requirements, and prints paths to the local HTML and JSON reports.
-- Open the HTML report and inspect relevant **full-resolution detail tiles**, not
-  only the scaled overview. The engine cannot prove they were examined.
+- `init` creates non-overwriting starter files, including a **`DESIGN.md`
+  scaffold**. **`contract` and `check` reject the unfinished scaffold**: author
+  the document before running either. It records the task, intent, constraints,
+  visual-system ownership, and verification responsibilities.
+- The **baseline** preset is the default. **Analytical** adds comparison-specific
+  starter constraints that must be calibrated to actual data and task scope;
+  neither preset is a design certification.
+- `contract` displays the effective authored documents and executable rules
+  before implementation. `check` captures declared pages, states, and CSS-pixel
+  viewports, evaluates configured requirements, and prints HTML/JSON report paths.
+- Inspect relevant **full-resolution detail tiles**, not just the scaled report
+  overview. The engine cannot prove a person or agent examined them.
 
-Viewrule does **not** start the application server. Set `APP_URL` to the actual
-running address or use `VIEWRULE_BASE_URL`. Commit calibrated configuration,
-but keep local run artifacts and authentication state out of Git.
+Viewrule does **not** start the application server. Use your real running address,
+not the example port, or set `VIEWRULE_BASE_URL`. Commit the authored `DESIGN.md`
+and calibrated setup; keep run artifacts and authentication state out of Git.
 
-[Detailed setup and configuration](docs/ui-review.md) ·
+[Authoring DESIGN.md](docs/project-documents.md) ·
+[Detailed configuration](docs/ui-review.md) ·
 [Worktree isolation](docs/worktrees.md)
 
 ## Write a rule that protects the task
 
-Suppose the primary task is to compare carrier offers without scrolling. Add this
-object to the array in `.ui-review/rules.json`, using your application's real
-selectors, pages, and viewport names:
+Suppose the primary task is to compare carrier offers without scrolling. Save
+this **single JSON object** as `carrier-rows.json`, adapting selectors, pages,
+and viewport names to the running application:
 
 ```json
 {
@@ -200,16 +214,20 @@ The selector identifies the evidence, `min` defines a falsifiable boundary,
 `severity` determines enforcement, and `designRules` explains *why* the rule
 exists. Use a `comparison-set` rule when identities must survive across viewports.
 
-Preview new rules before adding them:
+Validate the rule, preview the addition, then write it to the project's
+`.ui-review/rules.json`:
 
 ```sh
 viewrule schema --type visible-count
-viewrule add-rule --rule rule.json --dry-run
+viewrule add-rule --rule carrier-rows.json --dry-run
+viewrule add-rule --rule carrier-rows.json
 ```
 
-New rules do not silently replace project rules with the same ID. Reports preserve
-the evaluated contract so changing a threshold is distinguishable from repairing
-the application.
+`visible-count` verifies that eight complete element boxes fit in the initial
+viewport. It **does not** establish that labels, units, or context are present
+or meaningful; add independent requirements for those concerns. New rule IDs
+cannot silently replace existing ones. Reports preserve the evaluated contract
+so threshold changes remain distinguishable from application repairs.
 
 [Rule authoring](docs/rule-authoring.md) ·
 [Full schema and rule reference](docs/ui-review.md#rules)
@@ -218,7 +236,7 @@ the application.
 
 | Concern | Examples of evidence | Important limit |
 | --- | --- | --- |
-| **Layout & relationships** | Clipping, overlap, peer alignment, spacing rhythm, element presence | Requires the relevant elements and peer relationships to be declared |
+| **Layout & relationships** | Page overflow, clipping, overlap, declared peer alignment, spacing rhythm | Relational measurements require explicit peers; overflow has independent checks |
 | **Comparison & density** | Visible item counts and identities, text separation, viewport-growth yield, bounded empty space | Counts and occupied area do not establish useful information by themselves |
 | **Visual semantics** | Declared style/attribute consistency, text and SVG geometry | Correct color and containment meaning still needs human assessment |
 | **Interaction & resilience** | Configured page states/checkpoints, control bounds, content variation | Not every behavioral property is natively measurable |
@@ -273,8 +291,8 @@ Review the actual report first. Then record feedback *against that report*:
 ```sh
 viewrule feedback --report .ui-review/runs/RUN/report.json \
   --decision adjust --note 'Keep eight complete carrier rows visible on desktop.'
-# After preparing the complete single-rule object in rule.json:
-viewrule learn --feedback FEEDBACK_ID --rule rule.json
+# After saving a revised single-rule object as revised-rule.json:
+viewrule learn --feedback FEEDBACK_ID --rule revised-rule.json
 ```
 
 `learn` validates a supplied rule and connects it to the feedback; it **does not**
@@ -301,20 +319,6 @@ For a required merge gate, run the full browser review in application CI.
 [Git gates and verification](docs/git-gates.md)
 
 ## Architecture and boundaries
-
-```text
-Codex / Claude Code / other agent / CI
-                │
-           Viewrule CLI
-                │
-   Project contract + design policy
-                │
-     Chromium + source providers
-                │
-   Measurements, captures, reports
-                │
-       Human feedback / approval
-```
 
 The CLI is a local Node.js program using Playwright/Chromium, Ajv for contract
 validation, axe for browser accessibility findings, and optional Impeccable source
