@@ -179,5 +179,53 @@
       "DR-019"
     ],
     "reason": "Compact mobile records must retain the evidence within a declared height budget; the rejected stacked layout must fail."
+  },
+  {
+    "id": "app-mobile-identity-state-pair",
+    "type": "relative-position",
+    "selector": ".shipment-row",
+    "from": ".shipment-id",
+    "to": ".shipment-status",
+    "relation": "left-of",
+    "minGap": 0,
+    "maxGap": 320,
+    "tolerance": 1,
+    "pages": [
+      "shipment-mobile"
+    ],
+    "viewports": [
+      "mobile",
+      "mobile-small"
+    ],
+    "severity": "error",
+    "designRules": [
+      "DR-006",
+      "DR-007"
+    ],
+    "reason": "Shipment identity and operational state must occupy the same mobile reading band rather than separate stacked desktop columns."
+  },
+  {
+    "id": "app-mobile-destination-delivery-pair",
+    "type": "relative-position",
+    "selector": ".shipment-row",
+    "from": ".shipment-destination",
+    "to": ".shipment-eta",
+    "relation": "left-of",
+    "minGap": 0,
+    "maxGap": 320,
+    "tolerance": 1,
+    "pages": [
+      "shipment-mobile"
+    ],
+    "viewports": [
+      "mobile",
+      "mobile-small"
+    ],
+    "severity": "error",
+    "designRules": [
+      "DR-006",
+      "DR-007"
+    ],
+    "reason": "Keep the destination alongside its estimated/actual delivery qualifier at narrow widths."
   }
 ]
