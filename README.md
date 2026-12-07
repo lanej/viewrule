@@ -50,18 +50,17 @@ component library, a universal aesthetic score, or a substitute for user researc
 
 ### One review loop
 
-```text
-Task and decision
-    ↓
-Consult relevant guidance → inspect the effective design contract
-    ↓
-Implement in the application's own components and tokens
-    ↓
-Capture real pages, states, and viewports
-    ↓
-Measure rules + inspect native-resolution evidence
-    ↓
-Repair the UI → review again → record human feedback
+```mermaid
+flowchart TD
+    A["Task and decision"] --> B["Consult relevant guidance"]
+    B --> C["Inspect the effective contract"]
+    C --> D["Implement in the app's own components and tokens"]
+    D --> E["Capture real pages, states, and viewports"]
+    E --> F["Measure rules and inspect native-resolution evidence"]
+    F --> G{"Meets the task?"}
+    G -- "No" --> H["Repair the UI"]
+    H --> E
+    G -- "Yes" --> I["Record human feedback or approval"]
 ```
 
 Different layouts can satisfy the same contract. A green check does not establish
