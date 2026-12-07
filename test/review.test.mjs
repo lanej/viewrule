@@ -1414,10 +1414,13 @@ test(
         name: "shipment-mobile",
         path: "/app/?page=shipments&theme=dark&nav=closed",
         ready: "#application[data-ready]",
-        viewports: ["mobile"],
+        viewports: ["mobile", "mobile-small"],
       },
     ];
-    appConfig.viewports = [{ name: "mobile", width: 390, height: 844 }];
+    appConfig.viewports = [
+      { name: "mobile", width: 390, height: 844 },
+      { name: "mobile-small", width: 320, height: 720 },
+    ];
     await writeFile(
       path.join(project, ".ui-review/config.json"),
       JSON.stringify(appConfig),
