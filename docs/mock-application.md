@@ -16,8 +16,10 @@ shown by the `pages` job in [the existing workflow](https://github.com/lanej/vie
 2. Choose **Needs attention** in the sidebar. The queue, count, and selected parcel
    respond to the filter. Search an ID, destination, customer, or carrier; sort by
    shipment ID or destination. Clear restores the unfiltered queue.
+   On mobile, each record groups identity with status, destination with its
+   delivery qualifier, and carrier with the disclosure affordance.
    Persistent captions identify the status and sort controls at narrow widths.
-3. Select **EP 1047**, expand its row, and inspect the journey, latest facility,
+3. Activate **EP 1047** to select and expand its row; inspect the journey, latest facility,
    and address issue. Switch to **Delivery events** or **Charges**; arrow keys,
    Home, and End work in the tab bar.
 4. Open **Carrier comparison** to inspect three offers for the same selected
@@ -50,6 +52,7 @@ Changes are local to the browser and are not saved as human design approvals.
 | [DR-006](design-rules.md#dr-006--related-evidence-stays-visible-together) | Navigation has its own space; full tab labels and aligned quote amounts retain context | Overlap navigation, truncate tabs, or left-align amounts | `app-navigation-context`, `app-complete-tabs`, and `app-amount-alignment` check the declared geometry/styles. |
 | [DR-007](design-rules.md#dr-007--larger-screens-expose-useful-detail-and-preserve-legibility) | Readable type and controls; larger screens expose quotes alongside the task | Fade supporting text | Built-in axe contrast checks and a scoped control-bounds warning. These do not prove overall density or usefulness. |
 | [DR-008](design-rules.md#dr-008--decoration-earns-its-space-and-visual-weight) | A bounded heading leaves room for the task | Inflate header and shipment-row padding | `app-bounded-framing` applies a project-specific 112 CSS px heading limit at the configured desktop sizes. |
+| [DR-007](design-rules.md#dr-007--larger-screens-expose-useful-detail-and-preserve-legibility), semantic reflow | Mobile records preserve their primary relationships in a compact single trigger; expanded details add scan context | `mobile-stack` splits related values into tall desktop-column fragments | `app-mobile-record-completeness`, `app-mobile-record-legibility`, and `app-mobile-row-economy` partially assess the compact records; visual review still judges meaning. |
 
 “Reference” describes the intended example. It is not a certification that every
 possible layout state or design principle passes. Defect switches change presentation;
@@ -59,7 +62,9 @@ checks but does not execute the Node/Playwright engine in the browser.
 ## Viewport behavior and evidence
 
 The application uses native CSS pixels with 14px body text. It reflows below 1200px
-and moves navigation above the task below 800px. At 1800px and wider, the queue,
+and moves navigation above the task below 800px. Below 800px, shipment records
+are deliberately recomposed rather than vertically stacking desktop columns.
+At 1800px and wider, the queue,
 selected parcel, and quotes use three adjacent columns. This exposes existing
 useful context without inventing more data. Charts remain comparable across widths.
 
@@ -103,10 +108,11 @@ node ../../bin/viewrule.mjs check
 ```
 
 Install Chromium once with `node bin/viewrule.mjs install-browser` from the repository
-root. The supplied configuration assesses the reference Overview at 1440×1000 and
-3840×2160 CSS px. To assess a defect, put its query string in the configured page
-path and keep the rule limits unchanged. Other pages need their own scoped contract:
-for example, the Shipments page intentionally hides the performance charts.
+root. The supplied configuration assesses Overview at 1440×1000 and 3840×2160
+CSS px, plus the mobile Shipments page at 390×844 and 320×720 CSS px. To assess a defect, put its query string in the configured page
+path and keep the rule limits unchanged. The Shipments page has its own scoped contract because it intentionally hides
+performance charts. Toggle `mobile-stack` on the mobile page to reproduce the
+rejected layout; `app-mobile-row-economy` should reject it.
 
 ## Architecture and lifecycle
 
